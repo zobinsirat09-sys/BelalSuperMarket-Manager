@@ -1,1 +1,145 @@
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  direction: rtl;
+  background: #f1f5f4;
+  color: #26332f;
+}
+
+.header {
+  background: #123b32;
+  color: white;
+  text-align: center;
+  padding: 22px 10px;
+}
+
+.header h1 {
+  margin: 0 0 8px;
+}
+
+.header p {
+  margin: 0;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+  box-shadow: 0 2px 5px #0001;
+}
+
+button {
+  border: none;
+  border-radius: 6px;
+  padding: 11px 18px;
+  background: #176b50;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0e503b;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 15px;
+}
+
+.page {
+  display: none;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0001;
+}
+
+.page.active {
+  display: block;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  padding: 20px;
+  text-align: center;
+  background: #e4f3ed;
+  border-radius: 8px;
+}
+
+.card p {
+  font-size: 28px;
+  font-weight: bold;
+  color: #176b50;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 500px;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: #e4f3ed;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+@media (max-width: 600px) {
+  .menu button {
+    flex: 1 1 40%;
+  }
+
+  .container {
+    padding: 10px;
+  }
+
+  .page {
+    padding: 12px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+}
+

@@ -1,1 +1,22 @@
 
+{
+  "name": "مدیریت سوپرمارکیت بلال",
+  "short_name": "سوپرمارکیت بلال",
+  "description": "سیستم مدیریت فروشگاه و سوپرمارکیت",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f4",
+  "theme_color": "#123b32",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
+

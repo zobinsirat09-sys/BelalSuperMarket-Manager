@@ -780,6 +780,12 @@ try {
 
   } catch (error) {
     alert("خطا در ثبت خرید: " + error.message);
+  } finally {
+    purchaseForm.dataset.submitting = "no";
+
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
   }
 }
 

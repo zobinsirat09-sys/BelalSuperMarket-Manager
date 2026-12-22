@@ -382,13 +382,14 @@ function renderCustomers() {
       <td>${safeText(c.phone)}</td>
       <td>${money(c.debt)}</td>
     </tr>`)
-  ); const debtSel = $("debtCustomerId");
-if (debtSel) {
-  const debtors = appData.customers.filter(c => Number(c.debt || 0) > 0);
-  debtSel.innerHTML = '<option value="">انتخاب مشتری قرض‌دار</option>' +
-    debtors.map(c => `<option value="${c.id}">${safeText(c.name)} (${money(c.debt)})</option>`).join("");
-}
+  );
 
+  const debtSel = $("debtCustomerId");
+  if (debtSel) {
+    const debtors = appData.customers.filter(c => Number(c.debt || 0) > 0);
+    debtSel.innerHTML = '<option value="">انتخاب مشتری قرض‌دار</option>' +
+      debtors.map(c => `<option value="${c.id}">${safeText(c.name)} (${money(c.debt)})</option>`).join("");
+  }
 }
 
 async function submitCustomer(event) {
@@ -413,6 +414,40 @@ async function submitCustomer(event) {
     alert("خطا: " + error.message);
   }
 }
+
+async function submitPayDebt(event) {
+  event.preventDefault();
+
+  const id = Number($("debtCustomerId")?.value || 0);
+  const amount = Number($("debtPayAmount")?.value || 0);
+  const cust = appData.customers.find(c => Number(c.id) === id);
+
+  if (!cust || amount <= 0 || amount > Number(cust.debt || 0)) {
+    alert("مبلغ یا مشتری نامعتبر است.");
+    return;
+  }
+
+  try {
+    await updateRecord("customers", {
+      ...cust,
+      debt: Number(cust.debt) - amount
+    });
+
+    await addRecord("cashTransactions", {
+      description: `دریافت قرض از ${cust.name}`,
+      type: "income",
+      amount,
+      createdAt: nowISO()
+    });
+
+    event.target.reset();
+    await refreshApp();
+    alert("دریافت قرض با موفقیت ثبت شد.");
+  } catch (error) {
+    alert("خطا: " + error.message);
+  }
+}
+
 
 // ==========================================
 // فروش (نقدی و نسیه)
@@ -508,7 +543,7 @@ async function submitSale(event) {
   const total = unitPrice * quantity;
   const customerName = customer ? customer.name : "مشتری گذری";
 
-  try {
+   try {
     await recordSaleAtomic(productId, quantity, {
       productName: product.name,
       customerId: customer ? customer.id : null,
@@ -529,6 +564,15 @@ async function submitSale(event) {
       createdAt: nowISO()
     });
 
+    if (paymentType === "cash") {
+      await addRecord("cashTransactions", {
+        description: `فروش نقدی: ${product.name}`,
+        type: "income",
+        amount: total,
+        createdAt: nowISO()
+      });
+    }
+
     if (paymentType === "credit" && customer) {
       await updateRecord("customers", {
         ...customer,
@@ -543,6 +587,7 @@ async function submitSale(event) {
     alert("خطا در ثبت فروش: " + error.message);
   }
 }
+
 
 
 // ==========================================

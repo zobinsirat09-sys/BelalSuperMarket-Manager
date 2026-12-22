@@ -486,6 +486,26 @@ function renderSales() {
   if (!area) return;
 
   area.innerHTML = tableHTML(
+    ["شماره", "جنس", "مشتری", "نوع", "تعداد", "قیمت واحد", "مجموع", "تاریخ", "عملیات"],
+    appData.sales.map(s => `<tr>
+      <td>${s.id}</td>
+      <td>${safeText(s.productName)}</td>
+      <td>${safeText(s.customerName || "مشتری گذری")}</td>
+      <td>${s.paymentType === "credit" ? "نسیه" : "نقدی"}</td>
+      <td>${Number(s.quantity || 0)}</td>
+      <td>${money(s.unitPrice)}</td>
+      <td>${money(s.total)}</td>
+      <td>${safeText(s.createdAt || "")}</td>
+      <td>${actionButton("چاپ بل", "print-sale", s.id)}</td>
+    </tr>`)
+  );
+}
+
+
+  const area = $("salesList");
+  if (!area) return;
+
+  area.innerHTML = tableHTML(
     ["شماره", "جنس", "مشتری", "نوع", "تعداد", "قیمت واحد", "مجموع", "تاریخ"],
     appData.sales.map(s => `<tr>
       <td>${s.id}</td>

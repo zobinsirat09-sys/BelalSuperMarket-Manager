@@ -971,12 +971,18 @@ try {
 }
 
 // رویدادهای جست‌وجوی جنس در خرید
-document.addEventListener("input", event => {
-  if (event.target.id === "purchaseProductSearch") {
-    if ($("purchaseProductId")) $("purchaseProductId").value = "";
-    renderPurchaseProductSearch(event.target.value);
+document.addEventListener("DOMContentLoaded", () => {
+  setSystemVisibility(false); // 👈 در همان لحظه اول همه بخش‌ها مخفی بمانند
+  createExtraForms();
+  connectAllForms();
+
+  if (window.firebaseAuth) {
+    connectAuthentication();
+  } else {
+    alert("اتصال Firebase برقرار نیست.");
   }
 });
+
 
 document.addEventListener("change", event => {
   if (event.target.id === "purchaseNewProduct") {

@@ -1,4 +1,3 @@
-
 // ==========================================
 // سوپرمارکیت بلال - سیستم مدیریت اصلی
 // ==========================================
@@ -158,13 +157,14 @@ function renderDashboard() {
   const profit = appData.sales.reduce(
     (s, x) => s + Number(x.total || 0) - Number(x.costTotal || 0), 0
   ) - expensesAll;
-// محاسبه مفاد خالص امروز
-const todaySalesItems = appData.sales.filter(
-  x => String(x.createdAt || "").slice(0, 10) === today
-);
-const todayProfitAmount = todaySalesItems.reduce(
-  (s, x) => s + (Number(x.total || 0) - Number(x.costTotal || 0)), 0
-) - expensesToday;
+
+  // محاسبه مفاد خالص امروز
+  const todaySalesItems = appData.sales.filter(
+    x => String(x.createdAt || "").slice(0, 10) === today
+  );
+  const todayProfitAmount = todaySalesItems.reduce(
+    (s, x) => s + (Number(x.total || 0) - Number(x.costTotal || 0)), 0
+  ) - expensesToday;
 
   const values = {
     productCount: appData.products.length,
@@ -210,16 +210,17 @@ const todayProfitAmount = todaySalesItems.reduce(
         <td>${safeText(s.createdAt || "")}</td>
       </tr>`)
     );
-  }if ($("expiringList")) {
-  const limit = new Date();
-  limit.setDate(limit.getDate() + 30);
-  const soon = appData.products.filter(p => p.expiry && new Date(p.expiry) <= limit);
-  $("expiringList").innerHTML = tableHTML(
-    ["جنس", "موجودی", "انقضا"],
-    soon.map(p => `<tr><td>${safeText(p.name)}</td><td>${p.quantity}</td><td>${safeText(p.expiry)}</td></tr>`)
-  );
-}
+  }
 
+  if ($("expiringList")) {
+    const limit = new Date();
+    limit.setDate(limit.getDate() + 30);
+    const soon = appData.products.filter(p => p.expiry && new Date(p.expiry) <= limit);
+    $("expiringList").innerHTML = tableHTML(
+      ["جنس", "موجودی", "انقضا"],
+      soon.map(p => `<tr><td>${safeText(p.name)}</td><td>${p.quantity}</td><td>${safeText(p.expiry)}</td></tr>`)
+    );
+  }
 }
 
 // ==========================================
@@ -408,7 +409,7 @@ async function submitCustomer(event) {
 }
 
 // ==========================================
-// فروش
+// فروش (نقدی و نسیه)
 // ==========================================
 
 function renderSales() {
@@ -430,14 +431,26 @@ function renderSales() {
     }
   }
 
+  const custSelect = $("saleCustomerId");
+  if (custSelect) {
+    const oldCust = custSelect.value;
+    custSelect.innerHTML = '<option value="">مشتری گذری (فروش نقدی)</option>' +
+      appData.customers.map(c => `<option value="${c.id}">${safeText(c.name)}</option>`).join("");
+    if (appData.customers.some(c => String(c.id) === oldCust)) {
+      custSelect.value = oldCust;
+    }
+  }
+
   const area = $("salesList");
   if (!area) return;
 
   area.innerHTML = tableHTML(
-    ["شماره", "جنس", "تعداد", "قیمت واحد", "مجموع", "تاریخ"],
+    ["شماره", "جنس", "مشتری", "نوع", "تعداد", "قیمت واحد", "مجموع", "تاریخ"],
     appData.sales.map(s => `<tr>
       <td>${s.id}</td>
       <td>${safeText(s.productName)}</td>
+      <td>${safeText(s.customerName || "مشتری گذری")}</td>
+      <td>${s.paymentType === "credit" ? "نسیه" : "نقدی"}</td>
       <td>${Number(s.quantity || 0)}</td>
       <td>${money(s.unitPrice)}</td>
       <td>${money(s.total)}</td>
@@ -451,6 +464,8 @@ async function submitSale(event) {
 
   const productId = Number($("saleProductId").value);
   const quantity = Number($("saleQuantity").value);
+  const customerId = Number($("saleCustomerId")?.value || 0);
+  const paymentType = $("salePaymentType")?.value || "cash";
 
   if (!Number.isInteger(productId) || productId < 1) {
     alert("لطفاً جنس را از فهرست انتخاب کنید.");
@@ -476,13 +491,23 @@ async function submitSale(event) {
     return;
   }
 
+  const customer = appData.customers.find(c => Number(c.id) === customerId);
+  if (paymentType === "credit" && !customer) {
+    alert("برای فروش نسیه باید یک مشتری را از فهرست انتخاب کنید.");
+    return;
+  }
+
   const unitPrice = Number(product.price || 0);
   const costPrice = Number(product.costPrice || 0);
   const total = unitPrice * quantity;
+  const customerName = customer ? customer.name : "مشتری گذری";
 
   try {
     await recordSaleAtomic(productId, quantity, {
       productName: product.name,
+      customerId: customer ? customer.id : null,
+      customerName,
+      paymentType,
       unitPrice,
       total,
       costTotal: costPrice * quantity,
@@ -494,9 +519,16 @@ async function submitSale(event) {
       productName: product.name,
       type: "sale",
       quantity,
-      note: "فروش جنس",
+      note: paymentType === "credit" ? `فروش نسیه به ${customerName}` : "فروش نقدی",
       createdAt: nowISO()
     });
+
+    if (paymentType === "credit" && customer) {
+      await updateRecord("customers", {
+        ...customer,
+        debt: Number(customer.debt || 0) + total
+      });
+    }
 
     event.target.reset();
     await refreshApp();
@@ -505,6 +537,7 @@ async function submitSale(event) {
     alert("خطا در ثبت فروش: " + error.message);
   }
 }
+
 
 // ==========================================
 // عمده‌فروشان

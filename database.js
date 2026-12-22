@@ -1,10 +1,9 @@
 
-const DB_NAME = "BelalSuperMarketDB";
-const DB_VERSION = 1;
+// Belal SuperMarket - Firebase Firestore Database
 
-let db;
+const DATABASE_OWNER_UID = "uhCE2eQzK9NmOKCeNKRrVyq1pla2";
 
-const tables = [
+const DATABASE_TABLES = [
   "products",
   "categories",
   "purchases",
@@ -16,80 +15,125 @@ const tables = [
   "expenses"
 ];
 
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+// بررسی دسترسی مالک
+function checkDatabaseOwner() {
+  const user = window.firebaseAuth?.currentUser;
 
-    request.onupgradeneeded = (event) => {
-      const database = event.target.result;
+  if (!user || user.uid !== DATABASE_OWNER_UID) {
+    throw new Error("دسترسی غیرمجاز به دیتابیس.");
+  }
 
-      tables.forEach((table) => {
-        if (!database.objectStoreNames.contains(table)) {
-          database.createObjectStore(table, {
-            keyPath: "id",
-            autoIncrement: true
-          });
-        }
-      });
-    };
+  if (!window.firebaseDB) {
+    throw new Error("اتصال Firebase برقرار نیست.");
+  }
 
-    request.onsuccess = (event) => {
-      db = event.target.result;
-      console.log("Database opened successfully");
-      resolve(db);
-    };
-
-    request.onerror = () => {
-      reject(request.error);
-    };
-  });
+  return user;
 }
 
+// بررسی نام جدول
+function checkDatabaseTable(table) {
+  if (!DATABASE_TABLES.includes(table)) {
+    throw new Error("نام بخش دیتابیس معتبر نیست.");
+  }
+}
+
+// آماده‌سازی دیتابیس
+async function openDatabase() {
+  if (!window.firebaseDB) {
+    throw new Error("Firebase هنوز بارگذاری نشده است.");
+  }
+
+  return true;
+}
+
+// ثبت معلومات جدید
 async function addRecord(table, data) {
-  const database = db || await openDatabase();
+  checkDatabaseTable(table);
+  checkDatabaseOwner();
 
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(table, "readwrite");
-    const request = transaction.objectStore(table).add(data);
+  const firestore = window.firebaseDB;
+  const counterRef = firestore.collection("systemCounters").doc(table);
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+  let newId = 0;
+
+  await firestore.runTransaction(async (transaction) => {
+    const counterDoc = await transaction.get(counterRef);
+
+    const currentId = counterDoc.exists
+      ? Number(counterDoc.data().lastId || 0)
+      : 0;
+
+    newId = currentId + 1;
+
+    const recordRef = firestore
+      .collection(table)
+      .doc(String(newId));
+
+    transaction.set(counterRef, {
+      lastId: newId
+    });
+
+    transaction.set(recordRef, {
+      ...data,
+      id: newId
+    });
   });
+
+  return newId;
 }
 
+// خواندن تمام معلومات
 async function getAllRecords(table) {
-  const database = db || await openDatabase();
+  checkDatabaseTable(table);
 
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(table, "readonly");
-    const request = transaction.objectStore(table).getAll();
+  const user = window.firebaseAuth?.currentUser;
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  // پیش از ورود، اطلاعاتی خوانده نمی‌شود
+  if (!user) {
+    return [];
+  }
+
+  checkDatabaseOwner();
+
+  const snapshot = await window.firebaseDB
+    .collection(table)
+    .get();
+
+  const records = snapshot.docs.map(doc => doc.data());
+
+  records.sort((a, b) => Number(a.id) - Number(b.id));
+
+  return records;
 }
 
+// حذف معلومات
 async function deleteRecord(table, id) {
-  const database = db || await openDatabase();
+  checkDatabaseTable(table);
+  checkDatabaseOwner();
 
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(table, "readwrite");
-    const request = transaction.objectStore(table).delete(id);
+  await window.firebaseDB
+    .collection(table)
+    .doc(String(id))
+    .delete();
 
-    request.onsuccess = () => resolve(true);
-    request.onerror = () => reject(request.error);
-  });
+  return true;
 }
 
+// اصلاح معلومات
 async function updateRecord(table, data) {
-  const database = db || await openDatabase();
+  checkDatabaseTable(table);
+  checkDatabaseOwner();
 
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(table, "readwrite");
-    const request = transaction.objectStore(table).put(data);
+  if (data.id === undefined || data.id === null) {
+    throw new Error("شماره معلومات برای اصلاح موجود نیست.");
+  }
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  await window.firebaseDB
+    .collection(table)
+    .doc(String(data.id))
+    .set(data);
+
+  return data.id;
 }
 
+console.log("Belal SuperMarket Firestore Database Ready");

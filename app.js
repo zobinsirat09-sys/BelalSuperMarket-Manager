@@ -302,3 +302,75 @@ document.addEventListener("DOMContentLoaded", async function() {
   }
 });
 
+// ورود و خروج مالک با Firebase Authentication
+
+const OWNER_UID = "uhCE2eQzK9NmOKCeNKRrVyq1pla2";
+
+const loginSection = document.getElementById("loginSection");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+
+function setSystemVisibility(isLoggedIn) {
+  document.querySelector(".header").style.display =
+    isLoggedIn ? "" : "none";
+
+  document.querySelector(".menu").style.display =
+    isLoggedIn ? "" : "none";
+
+  document.querySelector(".container").style.display =
+    isLoggedIn ? "" : "none";
+
+  document.querySelector("footer").style.display =
+    isLoggedIn ? "" : "none";
+
+  loginSection.style.display =
+    isLoggedIn ? "none" : "block";
+}
+
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  loginMessage.textContent = "در حال بررسی معلومات ورود...";
+
+  try {
+    const result = await window.firebaseAuth
+      .signInWithEmailAndPassword(email, password);
+
+    if (result.user.uid !== OWNER_UID) {
+      await window.firebaseAuth.signOut();
+      loginMessage.textContent = "این حساب اجازه ورود مالک را ندارد.";
+      return;
+    }
+
+    loginMessage.textContent = "ورود موفقانه انجام شد.";
+  } catch (error) {
+    loginMessage.textContent =
+      "ورود ناکام شد. ایمیل و رمز عبور را بررسی کنید.";
+  }
+});
+
+// بررسی وضعیت ورود کاربر
+window.firebaseAuth.onAuthStateChanged(async function(user) {
+  if (user && user.uid === OWNER_UID) {
+    setSystemVisibility(true);
+    showPage("dashboard");
+
+    try {
+      await openDatabase();
+      await refreshApp();
+    } catch (error) {
+      alert("خطا در بازکردن سیستم: " + error.message);
+    }
+
+  } else {
+    setSystemVisibility(false);
+
+    if (user) {
+      await window.firebaseAuth.signOut();
+    }
+  }
+});
+

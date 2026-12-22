@@ -249,6 +249,11 @@ function renderProducts() {
       <td>${safeText(p.expiry || "")}</td>
       <td>${safeText(p.location || "")}</td>
       <td>${actionButton("حذف", "delete-product", p.id)}</td>
+            <td>
+        ${actionButton("ویرایش", "edit-product", p.id)}
+        ${actionButton("حذف", "delete-product", p.id)}
+      </td>
+
     </tr>`)
   );
 }
@@ -1244,6 +1249,45 @@ function createExtraForms() {
 document.addEventListener("click", async event => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
+  if (button.dataset.action === "edit-product") {
+    const id = Number(button.dataset.id);
+    const p = appData.products.find(x => Number(x.id) === id);
+    if (!p) return;
+
+    const newPriceStr = prompt(`قیمت فروش جدید برای «${p.name}» (فعلی: ${p.price}):`, p.price);
+    if (newPriceStr === null) return;
+    const newPrice = Number(newPriceStr);
+
+    const newCostStr = prompt(`قیمت خرید جدید برای «${p.name}» (فعلی: ${p.costPrice}):`, p.costPrice);
+    if (newCostStr === null) return;
+    const newCost = Number(newCostStr);
+
+    const newMinStr = prompt(`حداقل موجودی هشدار (فعلی: ${p.minimumStock || 0}):`, p.minimumStock || 0);
+    if (newMinStr === null) return;
+    const newMin = Number(newMinStr);
+
+    const newExpiry = prompt(`تاریخ انقضا جدید (مثال: 2027-05-20 یا خالی بگذارید):`, p.expiry || "");
+    if (newExpiry === null) return;
+
+    if (!Number.isFinite(newPrice) || newPrice < 0 || !Number.isFinite(newCost) || newCost < 0 || !Number.isInteger(newMin) || newMin < 0) {
+      alert("اعداد واردشده معتبر نیستند.");
+      return;
+    }
+
+    try {
+      await updateRecord("products", {
+        ...p,
+        price: newPrice,
+        costPrice: newCost,
+        minimumStock: newMin,
+        expiry: newExpiry.trim()
+      });
+      await refreshApp();
+      alert("مشخصات و قیمت جنس با موفقیت به‌روز شد.");
+    } catch (error) {
+      alert("خطا در ویرایش: " + error.message);
+    }
+  }
 
   if (button.dataset.action === "delete-product") {
     const id = Number(button.dataset.id);

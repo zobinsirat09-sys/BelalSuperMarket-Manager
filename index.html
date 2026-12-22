@@ -168,30 +168,6 @@
 
         <button type="submit">ثبت جنس</button>
       </form>
-      <!-- مشتریان -->
-<section id="customers" class="page">
-  <h2>مدیریت مشتریان</h2>
-
-  <form id="customerForm">
-    <input id="customerName" type="text" placeholder="نام مشتری" required>
-    <input id="customerPhone" type="tel" placeholder="شماره تماس">
-    <button type="submit">ثبت مشتری</button>
-  </form>
-
-  <hr style="margin: 20px 0;">
-
-  <h3>دریافت قرض از مشتری (تسویه حساب)</h3>
-  <form id="payDebtForm">
-    <select id="debtCustomerId" required>
-      <option value="">انتخاب مشتری قرض‌دار</option>
-    </select>
-    <input id="debtPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
-    <button type="submit">ثبت دریافت پول</button>
-  </form>
-
-  <div id="customersList"></div>
-</section>
-
 
       <div id="productsList"></div>
     </section>
@@ -286,6 +262,17 @@
         <button type="submit">ثبت مشتری</button>
       </form>
 
+      <hr style="margin: 20px 0;">
+
+      <h3>دریافت قرض از مشتری (تسویه حساب)</h3>
+      <form id="payDebtForm">
+        <select id="debtCustomerId" required>
+          <option value="">انتخاب مشتری قرض‌دار</option>
+        </select>
+        <input id="debtPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
+        <button type="submit">ثبت دریافت پول</button>
+      </form>
+
       <div id="customersList"></div>
     </section>
 
@@ -297,6 +284,18 @@
         <input id="supplierPhone" type="tel" placeholder="شماره تماس">
         <button type="submit">ثبت عمده‌فروش</button>
       </form>
+
+      <hr style="margin: 20px 0;">
+
+      <h3>پرداخت بدهی به عمده‌فروش</h3>
+      <form id="paySupplierForm">
+        <select id="debtSupplierId" required>
+          <option value="">انتخاب عمده‌فروش طلبکار</option>
+        </select>
+        <input id="supplierPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
+        <button type="submit">ثبت پرداخت بدهی</button>
+      </form>
+
       <div id="supplierTable">هنوز عمده‌فروشی ثبت نشده است.</div>
     </section>
 
@@ -309,6 +308,15 @@
     <!-- صندوق و سرمایه -->
     <section id="capital" class="page">
       <h2>صندوق و سرمایه</h2>
+      <form id="capitalForm">
+        <input id="capitalDescription" type="text" placeholder="شرح دریافت یا پرداخت" required>
+        <select id="capitalType">
+          <option value="income">دریافت پول</option>
+          <option value="expense">پرداخت پول</option>
+        </select>
+        <input id="capitalAmount" type="number" min="0.01" step="0.01" placeholder="مبلغ" required>
+        <button type="submit">ثبت حرکت صندوق</button>
+      </form>
       <div id="capitalTable">معلومات صندوق در این بخش نمایش داده می‌شود.</div>
     </section>
 

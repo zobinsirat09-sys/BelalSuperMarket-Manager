@@ -222,11 +222,14 @@
       <div id="purchaseTable">هنوز خریدی ثبت نشده است.</div>
     </section>
 
-    <!-- فروش -->
+      <!-- فروش -->
     <section id="sales" class="page">
       <h2>ثبت فروش</h2>
 
       <form id="saleForm">
+        <label for="saleBarcodeSearch">جست‌وجو یا اسکن بارکد جنس</label>
+        <input id="saleBarcodeSearch" type="text" placeholder="بارکد را اسکن کنید یا نام جنس را بنویسید..." autocomplete="off">
+
         <label for="saleProductId">انتخاب جنس</label>
         <select id="saleProductId" required>
           <option value="">ابتدا جنس را انتخاب کنید</option>
@@ -251,6 +254,7 @@
 
       <div id="salesList"></div>
     </section>
+
 
     <!-- مشتریان -->
     <section id="customers" class="page">

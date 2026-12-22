@@ -1,6 +1,6 @@
 
 // ==========================================
-// سوپرمارکیت بلال - برنامه اصلی
+// سوپرمارکیت بلال - سیستم مدیریت اصلی
 // ==========================================
 
 const OWNER_UID = "uhCE2eQzK9NmOKCeNKRrVyq1pla2";
@@ -13,19 +13,21 @@ let appData = {
   categories: [],
   purchases: [],
   suppliers: [],
-  inventory: []
+  inventory: [],
+  cashTransactions: []
 };
 
 const $ = id => document.getElementById(id);
 
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+const nowISO = () => new Date().toISOString();
+
+function todayISO() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
 function money(value) {
@@ -34,27 +36,32 @@ function money(value) {
   }) + " افغانی";
 }
 
-function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[c]);
 }
 
-function showPage(pageId) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("active");
   });
 
-  const page = $(pageId);
-  if (page) page.classList.add("active");
+  if ($(id)) $(id).classList.add("active");
 }
 
-function setSystemVisibility(isLoggedIn) {
+function setSystemVisibility(loggedIn) {
   [".header", ".menu", ".container", "footer"].forEach(selector => {
-    const element = document.querySelector(selector);
-    if (element) element.style.display = isLoggedIn ? "" : "none";
+    const el = document.querySelector(selector);
+    if (el) el.style.display = loggedIn ? "" : "none";
   });
 
   if ($("loginSection")) {
-    $("loginSection").style.display = isLoggedIn ? "none" : "block";
+    $("loginSection").style.display = loggedIn ? "none" : "block";
   }
 }
 
@@ -64,25 +71,42 @@ function tableHTML(headers, rows) {
   return `
     <div class="table-wrap">
       <table>
-        <thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <thead>
+          <tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr>
+        </thead>
         <tbody>${rows.join("")}</tbody>
       </table>
     </div>`;
 }
 
-function addActionButton(text, action, id) {
-  return `<button type="button" data-action="${action}" data-id="${id}">${text}</button>`;
+function actionButton(label, action, id) {
+  return `<button type="button"
+    data-action="${action}" data-id="${id}">${label}</button>`;
+}
+
+function numberValue(id) {
+  return Number($(id)?.value || 0);
 }
 
 // ==========================================
-// بارگذاری معلومات
+// بارگذاری دیتابیس
 // ==========================================
 
 async function refreshApp() {
   if (!window.firebaseAuth?.currentUser ||
       window.firebaseAuth.currentUser.uid !== OWNER_UID) return;
 
-  const tables = Object.keys(appData);
+  const tables = [
+    "products",
+    "customers",
+    "sales",
+    "expenses",
+    "categories",
+    "purchases",
+    "suppliers",
+    "inventory",
+    "cashTransactions"
+  ];
 
   for (const table of tables) {
     appData[table] = await getAllRecords(table);
@@ -99,10 +123,12 @@ function renderAll() {
   renderCategories();
   renderPurchases();
   renderSuppliers();
-  renderDashboard();
   renderWarehouse();
+  renderCapital();
+  renderDashboard();
   renderAccounting();
   renderReports();
+  updateProductCategoryOptions();
 }
 
 // ==========================================
@@ -112,75 +138,76 @@ function renderAll() {
 function renderDashboard() {
   const today = todayISO();
 
-  const todaySales = appData.sales
-    .filter(s => String(s.createdAt || "").slice(0, 10) === today)
-    .reduce((sum, s) => sum + Number(s.total || 0), 0);
+  const salesToday = appData.sales
+    .filter(x => String(x.createdAt || "").slice(0, 10) === today)
+    .reduce((s, x) => s + Number(x.total || 0), 0);
 
-  const todayPurchases = appData.purchases
-    .filter(p => String(p.createdAt || "").slice(0, 10) === today)
-    .reduce((sum, p) => sum + Number(p.total || 0), 0);
+  const purchasesToday = appData.purchases
+    .filter(x => String(x.createdAt || "").slice(0, 10) === today)
+    .reduce((s, x) => s + Number(x.total || 0), 0);
 
-  const todayExpenses = appData.expenses
-    .filter(e => String(e.createdAt || "").slice(0, 10) === today)
-    .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+  const expensesToday = appData.expenses
+    .filter(x => String(x.createdAt || "").slice(0, 10) === today)
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
 
-  const inventoryValue = appData.products.reduce(
-    (sum, p) => sum + Number(p.quantity || 0) * Number(p.costPrice || 0), 0
+  const stockValue = appData.products.reduce(
+    (s, p) => s +
+      Number(p.quantity || 0) * Number(p.costPrice || 0), 0
   );
 
   const customerDebt = appData.customers.reduce(
-    (sum, c) => sum + Number(c.debt || 0), 0
+    (s, c) => s + Number(c.debt || 0), 0
   );
 
   const supplierDebt = appData.suppliers.reduce(
-    (sum, s) => sum + Number(s.debt || 0), 0
+    (s, x) => s + Number(x.debt || 0), 0
   );
 
-  const totalExpenses = appData.expenses.reduce(
-    (sum, e) => sum + Number(e.amount || 0), 0
+  const expensesAll = appData.expenses.reduce(
+    (s, x) => s + Number(x.amount || 0), 0
   );
 
-  const estimatedProfit = appData.sales.reduce(
-    (sum, s) => sum + Number(s.total || 0) -
-      Number(s.costTotal || 0), 0
-  ) - totalExpenses;
+  const profit = appData.sales.reduce(
+    (s, x) => s +
+      Number(x.total || 0) -
+      Number(x.costTotal || 0), 0
+  ) - expensesAll;
 
   const values = {
     productCount: appData.products.length,
     customerCount: appData.customers.length,
     salesCount: appData.sales.length,
-    todaySales: money(todaySales),
-    todayPurchases: money(todayPurchases),
-    todayExpenses: money(todayExpenses),
-    inventoryValue: money(inventoryValue),
+    todaySales: money(salesToday),
+    todayPurchases: money(purchasesToday),
+    todayExpenses: money(expensesToday),
+    inventoryValue: money(stockValue),
     customerDebt: money(customerDebt),
     supplierDebt: money(supplierDebt),
-    netProfit: money(estimatedProfit)
+    netProfit: money(profit)
   };
 
   Object.entries(values).forEach(([id, value]) => {
     if ($(id)) $(id).textContent = value;
   });
 
-  const lowStock = appData.products.filter(p =>
+  const low = appData.products.filter(p =>
     Number(p.quantity || 0) <= Number(p.minimumStock || 0)
   );
 
   if ($("lowStockList")) {
-    $("lowStockList").innerHTML = lowStock.length
-      ? tableHTML(
-          ["جنس", "موجودی", "حداقل موجودی"],
-          lowStock.map(p => `<tr>
-            <td>${safeText(p.name)}</td>
-            <td>${Number(p.quantity || 0)}</td>
-            <td>${Number(p.minimumStock || 0)}</td>
-          </tr>`)
-        )
-      : "<p>جنس کم‌موجودی وجود ندارد.</p>";
+    $("lowStockList").innerHTML = tableHTML(
+      ["جنس", "موجودی", "حداقل موجودی"],
+      low.map(p => `<tr>
+        <td>${safeText(p.name)}</td>
+        <td>${Number(p.quantity || 0)} ${safeText(p.unit || "عدد")}</td>
+        <td>${Number(p.minimumStock || 0)}</td>
+      </tr>`)
+    );
   }
 
   if ($("recentSales")) {
     const latest = [...appData.sales].reverse().slice(0, 5);
+
     $("recentSales").innerHTML = tableHTML(
       ["جنس", "تعداد", "مجموع", "تاریخ"],
       latest.map(s => `<tr>
@@ -194,7 +221,7 @@ function renderDashboard() {
 }
 
 // ==========================================
-// نمایش اجناس
+// اجناس
 // ==========================================
 
 function renderProducts() {
@@ -202,14 +229,25 @@ function renderProducts() {
   if (!area) return;
 
   area.innerHTML = tableHTML(
-    ["شماره", "نام جنس", "بارکد", "قیمت فروش", "موجودی", "عملیات"],
+    [
+      "شماره", "نام جنس", "بارکد", "برند",
+      "دسته", "واحد", "قیمت خرید", "قیمت فروش",
+      "موجودی", "حداقل موجودی", "انقضا", "محل", "عملیات"
+    ],
     appData.products.map(p => `<tr>
       <td>${p.id}</td>
       <td>${safeText(p.name)}</td>
       <td>${safeText(p.barcode)}</td>
+      <td>${safeText(p.brand)}</td>
+      <td>${safeText(p.categoryName || "")}</td>
+      <td>${safeText(p.unit || "عدد")}</td>
+      <td>${money(p.costPrice)}</td>
       <td>${money(p.price)}</td>
       <td>${Number(p.quantity || 0)}</td>
-      <td>${addActionButton("حذف", "delete-product", p.id)}</td>
+      <td>${Number(p.minimumStock || 0)}</td>
+      <td>${safeText(p.expiry || "")}</td>
+      <td>${safeText(p.location || "")}</td>
+      <td>${actionButton("حذف", "delete-product", p.id)}</td>
     </tr>`)
   );
 }
@@ -219,12 +257,29 @@ async function submitProduct(event) {
 
   const name = $("productName").value.trim();
   const barcode = $("productBarcode").value.trim();
-  const price = Number($("productPrice").value);
-  const quantity = Number($("productQuantity").value);
+  const brand = $("productBrand").value.trim();
+  const categoryId = $("productCategory").value;
+  const category = appData.categories.find(
+    c => String(c.id) === String(categoryId)
+  );
 
-  if (!name || !Number.isFinite(price) || price < 0 ||
-      !Number.isInteger(quantity) || quantity < 0) {
+  const unit = $("productUnit").value;
+  const costPrice = numberValue("productCostPrice");
+  const price = numberValue("productPrice");
+  const quantity = numberValue("productQuantity");
+  const minimumStock = numberValue("productMinimumStock");
+  const expiry = $("productExpiry").value;
+  const location = $("productLocation").value.trim();
+
+  if (!name || costPrice < 0 || price < 0 ||
+      !Number.isInteger(quantity) || quantity < 0 ||
+      !Number.isInteger(minimumStock) || minimumStock < 0) {
     alert("معلومات جنس را درست وارد کنید.");
+    return;
+  }
+
+  if (barcode && appData.products.some(p => p.barcode === barcode)) {
+    alert("این بارکد قبلاً ثبت شده است.");
     return;
   }
 
@@ -232,16 +287,92 @@ async function submitProduct(event) {
     await addRecord("products", {
       name,
       barcode,
+      brand,
+      categoryId: category ? category.id : null,
+      categoryName: category ? category.name : "",
+      unit,
+      costPrice,
       price,
       quantity,
-      costPrice: 0,
-      minimumStock: 0,
-      createdAt: new Date().toISOString()
+      minimumStock,
+      expiry,
+      location,
+      createdAt: nowISO()
+    });
+
+    if (quantity > 0) {
+      await addInventoryMovement({
+        productName: name,
+        productId: 0,
+        type: "adjustment",
+        quantity,
+        note: "موجودی ابتدایی جنس",
+        createdAt: nowISO()
+      });
+    }
+
+    event.target.reset();
+    await refreshApp();
+    alert("جنس با موفقیت ثبت شد.");
+  } catch (error) {
+    alert("خطا در ثبت جنس: " + error.message);
+  }
+}
+
+// ==========================================
+// دسته‌بندی
+// ==========================================
+
+function renderCategories() {
+  const area = $("categoryTable");
+  if (!area) return;
+
+  area.innerHTML = tableHTML(
+    ["شماره", "نام دسته"],
+    appData.categories.map(c => `<tr>
+      <td>${c.id}</td>
+      <td>${safeText(c.name)}</td>
+    </tr>`)
+  );
+}
+
+function updateProductCategoryOptions() {
+  const select = $("productCategory");
+  if (!select) return;
+
+  const selected = select.value;
+
+  select.innerHTML =
+    '<option value="">بدون دسته‌بندی</option>' +
+    appData.categories.map(c =>
+      `<option value="${c.id}">${safeText(c.name)}</option>`
+    ).join("");
+
+  select.value = selected;
+}
+
+async function submitCategory(event) {
+  event.preventDefault();
+
+  const name = $("categoryName").value.trim();
+  if (!name) return;
+
+  if (appData.categories.some(c =>
+    c.name.toLowerCase() === name.toLowerCase()
+  )) {
+    alert("این دسته قبلاً ثبت شده است.");
+    return;
+  }
+
+  try {
+    await addRecord("categories", {
+      name,
+      createdAt: nowISO()
     });
 
     event.target.reset();
     await refreshApp();
-    alert("جنس ثبت شد.");
+    alert("دسته‌بندی ثبت شد.");
   } catch (error) {
     alert("خطا: " + error.message);
   }
@@ -282,7 +413,7 @@ async function submitCustomer(event) {
       name,
       phone,
       debt: 0,
-      createdAt: new Date().toISOString()
+      createdAt: nowISO()
     });
 
     event.target.reset();
@@ -294,7 +425,7 @@ async function submitCustomer(event) {
 }
 
 // ==========================================
-// فروش - کاهش موجودی و ثبت فروش اتمی
+// فروش
 // ==========================================
 
 function renderSales() {
@@ -326,10 +457,17 @@ async function submitSale(event) {
     return;
   }
 
-  const product = appData.products.find(p => Number(p.id) === productId);
+  const product = appData.products.find(
+    p => Number(p.id) === productId
+  );
 
   if (!product) {
     alert("جنس پیدا نشد.");
+    return;
+  }
+
+  if (Number(product.quantity || 0) < quantity) {
+    alert("موجودی جنس کافی نیست.");
     return;
   }
 
@@ -343,14 +481,170 @@ async function submitSale(event) {
       unitPrice,
       total,
       costTotal: costPrice * quantity,
-      createdAt: new Date().toISOString()
+      createdAt: nowISO()
+    });
+
+    await addInventoryMovement({
+      productId,
+      productName: product.name,
+      type: "sale",
+      quantity,
+      note: "فروش جنس",
+      createdAt: nowISO()
     });
 
     event.target.reset();
     await refreshApp();
-    alert("فروش ثبت شد. مبلغ: " + money(total));
+    alert("فروش ثبت شد. مجموع: " + money(total));
   } catch (error) {
-    alert("فروش ثبت نشد: " + error.message);
+    alert("خطا در ثبت فروش: " + error.message);
+  }
+}
+
+// ==========================================
+// عمده‌فروشان
+// ==========================================
+
+function renderSuppliers() {
+  const area = $("supplierTable");
+  if (!area) return;
+
+  area.innerHTML = tableHTML(
+    ["شماره", "نام عمده‌فروش", "تماس", "بدهی"],
+    appData.suppliers.map(s => `<tr>
+      <td>${s.id}</td>
+      <td>${safeText(s.name)}</td>
+      <td>${safeText(s.phone)}</td>
+      <td>${money(s.debt)}</td>
+    </tr>`)
+  );
+}
+
+async function submitSupplier(event) {
+  event.preventDefault();
+
+  const name = $("supplierName").value.trim();
+  const phone = $("supplierPhone").value.trim();
+
+  if (!name) return;
+
+  try {
+    await addRecord("suppliers", {
+      name,
+      phone,
+      debt: 0,
+      createdAt: nowISO()
+    });
+
+    event.target.reset();
+    await refreshApp();
+    alert("عمده‌فروش ثبت شد.");
+  } catch (error) {
+    alert("خطا: " + error.message);
+  }
+}
+
+// ==========================================
+// خرید عمده
+// ==========================================
+
+function renderPurchases() {
+  const area = $("purchaseTable");
+  if (!area) return;
+
+  area.innerHTML = tableHTML(
+    ["شماره", "جنس", "تعداد", "قیمت خرید", "مجموع", "پرداخت", "باقی"],
+    appData.purchases.map(p => `<tr>
+      <td>${p.id}</td>
+      <td>${safeText(p.productName)}</td>
+      <td>${Number(p.quantity || 0)}</td>
+      <td>${money(p.unitCost)}</td>
+      <td>${money(p.total)}</td>
+      <td>${money(p.paid)}</td>
+      <td>${money(p.debt)}</td>
+    </tr>`)
+  );
+}
+
+async function submitPurchase(event) {
+  event.preventDefault();
+
+  const productId = Number($("purchaseProductId").value);
+  const quantity = Number($("purchaseQuantity").value);
+  const cost = Number($("purchaseCost").value);
+  const supplierName = $("purchaseSupplier").value.trim();
+  const paid = Number($("purchasePaid").value);
+
+  const product = appData.products.find(
+    p => Number(p.id) === productId
+  );
+
+  if (!product || !Number.isInteger(quantity) || quantity < 1 ||
+      !Number.isFinite(cost) || cost <= 0 ||
+      !Number.isFinite(paid) || paid < 0) {
+    alert("معلومات خرید را درست وارد کنید.");
+    return;
+  }
+
+  const total = quantity * cost;
+
+  if (paid > total) {
+    alert("پرداخت از مجموع خرید بیشتر است.");
+    return;
+  }
+
+  const oldQty = Number(product.quantity || 0);
+  const newQty = oldQty + quantity;
+  const oldCost = Number(product.costPrice || 0);
+
+  const averageCost =
+    ((oldQty * oldCost) + (quantity * cost)) / newQty;
+
+  const supplier = appData.suppliers.find(
+    s => s.name.trim() === supplierName
+  );
+
+  try {
+    await updateRecord("products", {
+      ...product,
+      quantity: newQty,
+      costPrice: averageCost
+    });
+
+    await addRecord("purchases", {
+      productId,
+      productName: product.name,
+      quantity,
+      unitCost: cost,
+      total,
+      paid,
+      debt: total - paid,
+      supplierName,
+      supplierId: supplier ? supplier.id : null,
+      createdAt: nowISO()
+    });
+
+    await addInventoryMovement({
+      productId,
+      productName: product.name,
+      type: "purchase",
+      quantity,
+      note: "خرید عمده",
+      createdAt: nowISO()
+    });
+
+    if (supplier && total > paid) {
+      await updateRecord("suppliers", {
+        ...supplier,
+        debt: Number(supplier.debt || 0) + total - paid
+      });
+    }
+
+    event.target.reset();
+    await refreshApp();
+    alert("خرید ثبت شد و موجودی افزایش یافت.");
+  } catch (error) {
+    alert("خطا در ثبت خرید: " + error.message);
   }
 }
 
@@ -377,7 +671,7 @@ async function submitExpense(event) {
   event.preventDefault();
 
   const name = $("expenseName").value.trim();
-  const amount = Number($("expenseAmount").value);
+  const amount = numberValue("expenseAmount");
 
   if (!name || !Number.isFinite(amount) || amount <= 0) {
     alert("شرح و مبلغ مصرف را درست وارد کنید.");
@@ -388,7 +682,7 @@ async function submitExpense(event) {
     await addRecord("expenses", {
       name,
       amount,
-      createdAt: new Date().toISOString()
+      createdAt: nowISO()
     });
 
     event.target.reset();
@@ -400,14 +694,153 @@ async function submitExpense(event) {
 }
 
 // ==========================================
-// ساخت فرم‌های بخش‌های اضافی
+// گدام
+// ==========================================
+
+function renderWarehouse() {
+  const area = $("warehouseTable");
+  if (!area) return;
+
+  area.innerHTML = tableHTML(
+    ["جنس", "موجودی", "واحد", "قیمت خرید", "ارزش موجودی", "وضعیت"],
+    appData.products.map(p => {
+      const qty = Number(p.quantity || 0);
+      const minimum = Number(p.minimumStock || 0);
+      const status = qty <= minimum ? "موجودی کم" : "موجود";
+
+      return `<tr>
+        <td>${safeText(p.name)}</td>
+        <td>${qty}</td>
+        <td>${safeText(p.unit || "عدد")}</td>
+        <td>${money(p.costPrice)}</td>
+        <td>${money(qty * Number(p.costPrice || 0))}</td>
+        <td>${status}</td>
+      </tr>`;
+    })
+  );
+}
+
+// ==========================================
+// صندوق و سرمایه
+// ==========================================
+
+function renderCapital() {
+  const area = $("capitalTable");
+  if (!area) return;
+
+  const income = appData.cashTransactions
+    .filter(x => x.type === "income")
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  const expense = appData.cashTransactions
+    .filter(x => x.type === "expense")
+    .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+  area.innerHTML = `
+    <h3>مجموع دریافت‌ها: ${money(income)}</h3>
+    <h3>مجموع پرداخت‌ها: ${money(expense)}</h3>
+    <h3>مانده حرکت‌های ثبت‌شده صندوق: ${money(income - expense)}</h3>
+    ${tableHTML(
+      ["شرح", "نوع", "مبلغ", "تاریخ"],
+      appData.cashTransactions.map(x => `<tr>
+        <td>${safeText(x.description)}</td>
+        <td>${x.type === "income" ? "دریافت" : "پرداخت"}</td>
+        <td>${money(x.amount)}</td>
+        <td>${safeText(x.createdAt || "")}</td>
+      </tr>`)
+    )}`;
+}
+
+// ==========================================
+// حسابداری
+// ==========================================
+
+function renderAccounting() {
+  const area = $("accountingList");
+  if (!area) return;
+
+  const sales = appData.sales.reduce(
+    (s, x) => s + Number(x.total || 0), 0
+  );
+
+  const cost = appData.sales.reduce(
+    (s, x) => s + Number(x.costTotal || 0), 0
+  );
+
+  const expenses = appData.expenses.reduce(
+    (s, x) => s + Number(x.amount || 0), 0
+  );
+
+  const stock = appData.products.reduce(
+    (s, p) => s +
+      Number(p.quantity || 0) * Number(p.costPrice || 0), 0
+  );
+
+  const customerDebt = appData.customers.reduce(
+    (s, c) => s + Number(c.debt || 0), 0
+  );
+
+  const supplierDebt = appData.suppliers.reduce(
+    (s, x) => s + Number(x.debt || 0), 0
+  );
+
+  area.innerHTML = `
+    <p>مجموع فروش: <strong>${money(sales)}</strong></p>
+    <p>بهای تمام‌شده اجناس فروخته‌شده: <strong>${money(cost)}</strong></p>
+    <p>مفاد ناخالص: <strong>${money(sales - cost)}</strong></p>
+    <p>مجموع مصارف: <strong>${money(expenses)}</strong></p>
+    <p>مفاد خالص تخمینی: <strong>${money(sales - cost - expenses)}</strong></p>
+    <p>ارزش موجودی گدام: <strong>${money(stock)}</strong></p>
+    <p>طلب از مشتریان: <strong>${money(customerDebt)}</strong></p>
+    <p>بدهی عمده‌فروشان: <strong>${money(supplierDebt)}</strong></p>
+    <p>این محاسبات بر اساس معاملات ثبت‌شده در سیستم است.</p>`;
+}
+
+// ==========================================
+// گزارش‌ها
+// ==========================================
+
+function renderReports() {
+  const area = $("reportsList");
+  if (!area) return;
+
+  const salesTotal = appData.sales.reduce(
+    (s, x) => s + Number(x.total || 0), 0
+  );
+
+  const purchasesTotal = appData.purchases.reduce(
+    (s, x) => s + Number(x.total || 0), 0
+  );
+
+  const expensesTotal = appData.expenses.reduce(
+    (s, x) => s + Number(x.amount || 0), 0
+  );
+
+  area.innerHTML = `
+    <button type="button" onclick="window.print()">چاپ گزارش</button>
+    ${tableHTML(
+      ["بخش", "تعداد یا مبلغ"],
+      [
+        `<tr><td>تعداد اجناس</td><td>${appData.products.length}</td></tr>`,
+        `<tr><td>تعداد مشتریان</td><td>${appData.customers.length}</td></tr>`,
+        `<tr><td>تعداد فروش‌ها</td><td>${appData.sales.length}</td></tr>`,
+        `<tr><td>مجموع فروش</td><td>${money(salesTotal)}</td></tr>`,
+        `<tr><td>مجموع خرید</td><td>${money(purchasesTotal)}</td></tr>`,
+        `<tr><td>مجموع مصارف</td><td>${money(expensesTotal)}</td></tr>`
+      ]
+    )}`;
+}
+
+// ==========================================
+// ساخت فرم‌های اضافی
 // ==========================================
 
 function createExtraForms() {
   if ($("categoriesList")) {
     $("categoriesList").innerHTML = `
       <form id="categoryForm">
-        <input id="categoryName" placeholder="نام دسته‌بندی" required>
+        <input id="categoryName" type="text"
+          placeholder="نام دسته‌بندی" required>
         <button type="submit">ثبت دسته‌بندی</button>
       </form>
       <div id="categoryTable"></div>`;
@@ -416,11 +849,26 @@ function createExtraForms() {
   if ($("purchasesList")) {
     $("purchasesList").innerHTML = `
       <form id="purchaseForm">
-        <input id="purchaseProductId" type="number" min="1" placeholder="شماره جنس" required>
-        <input id="purchaseQuantity" type="number" min="1" placeholder="تعداد خرید" required>
-        <input id="purchaseCost" type="number" min="0.01" step="0.01" placeholder="قیمت خرید هر واحد" required>
-        <input id="purchaseSupplier" placeholder="نام عمده‌فروش">
-        <input id="purchasePaid" type="number" min="0" step="0.01" placeholder="مبلغ پرداخت‌شده" required>
+        <label>شماره جنس</label>
+        <input id="purchaseProductId" type="number"
+          min="1" placeholder="شماره جنس" required>
+
+        <label>تعداد خرید</label>
+        <input id="purchaseQuantity" type="number"
+          min="1" step="1" placeholder="تعداد خرید" required>
+
+        <label>قیمت خرید هر واحد</label>
+        <input id="purchaseCost" type="number"
+          min="0.01" step="0.01" placeholder="قیمت خرید" required>
+
+        <label>نام عمده‌فروش</label>
+        <input id="purchaseSupplier" type="text"
+          placeholder="نام عمده‌فروش">
+
+        <label>مبلغ پرداخت‌شده</label>
+        <input id="purchasePaid" type="number"
+          min="0" step="0.01" placeholder="پرداخت‌شده" required>
+
         <button type="submit">ثبت خرید</button>
       </form>
       <div id="purchaseTable"></div>`;
@@ -429,8 +877,10 @@ function createExtraForms() {
   if ($("suppliersList")) {
     $("suppliersList").innerHTML = `
       <form id="supplierForm">
-        <input id="supplierName" placeholder="نام عمده‌فروش" required>
-        <input id="supplierPhone" placeholder="شماره تماس">
+        <input id="supplierName" type="text"
+          placeholder="نام عمده‌فروش" required>
+        <input id="supplierPhone" type="tel"
+          placeholder="شماره تماس">
         <button type="submit">ثبت عمده‌فروش</button>
       </form>
       <div id="supplierTable"></div>`;
@@ -445,238 +895,21 @@ function createExtraForms() {
   if ($("capitalList")) {
     $("capitalList").innerHTML = `
       <form id="capitalForm">
-        <input id="capitalDescription" placeholder="شرح دریافت یا پرداخت" required>
+        <input id="capitalDescription" type="text"
+          placeholder="شرح دریافت یا پرداخت" required>
+
         <select id="capitalType">
           <option value="income">دریافت پول</option>
           <option value="expense">پرداخت پول</option>
         </select>
-        <input id="capitalAmount" type="number" min="0.01" step="0.01" placeholder="مبلغ" required>
+
+        <input id="capitalAmount" type="number"
+          min="0.01" step="0.01" placeholder="مبلغ" required>
+
         <button type="submit">ثبت حرکت صندوق</button>
       </form>
       <div id="capitalTable"></div>`;
   }
-}
-
-// ==========================================
-// دسته‌بندی
-// ==========================================
-
-function renderCategories() {
-  const area = $("categoryTable");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["شماره", "نام دسته"],
-    appData.categories.map(c => `<tr>
-      <td>${c.id}</td>
-      <td>${safeText(c.name)}</td>
-    </tr>`)
-  );
-}
-
-async function submitCategory(event) {
-  event.preventDefault();
-
-  const name = $("categoryName").value.trim();
-  if (!name) return;
-
-  try {
-    await addRecord("categories", {
-      name,
-      createdAt: new Date().toISOString()
-    });
-
-    event.target.reset();
-    await refreshApp();
-    alert("دسته‌بندی ثبت شد.");
-  } catch (error) {
-    alert("خطا: " + error.message);
-  }
-}
-
-// ==========================================
-// عمده‌فروشان
-// ==========================================
-
-function renderSuppliers() {
-  const area = $("supplierTable");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["شماره", "نام", "تماس", "بدهی"],
-    appData.suppliers.map(s => `<tr>
-      <td>${s.id}</td>
-      <td>${safeText(s.name)}</td>
-      <td>${safeText(s.phone)}</td>
-      <td>${money(s.debt)}</td>
-    </tr>`)
-  );
-}
-
-async function submitSupplier(event) {
-  event.preventDefault();
-
-  const name = $("supplierName").value.trim();
-  const phone = $("supplierPhone").value.trim();
-
-  if (!name) return;
-
-  try {
-    await addRecord("suppliers", {
-      name,
-      phone,
-      debt: 0,
-      createdAt: new Date().toISOString()
-    });
-
-    event.target.reset();
-    await refreshApp();
-    alert("عمده‌فروش ثبت شد.");
-  } catch (error) {
-    alert("خطا: " + error.message);
-  }
-}
-
-// ==========================================
-// خرید یک قلم جنس
-// ==========================================
-
-function renderPurchases() {
-  const area = $("purchaseTable");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["شماره", "جنس", "تعداد", "مجموع", "پرداخت", "باقی"],
-    appData.purchases.map(p => `<tr>
-      <td>${p.id}</td>
-      <td>${safeText(p.productName)}</td>
-      <td>${Number(p.quantity || 0)}</td>
-      <td>${money(p.total)}</td>
-      <td>${money(p.paid)}</td>
-      <td>${money(p.debt)}</td>
-    </tr>`)
-  );
-}
-
-async function submitPurchase(event) {
-  event.preventDefault();
-
-  const productId = Number($("purchaseProductId").value);
-  const quantity = Number($("purchaseQuantity").value);
-  const cost = Number($("purchaseCost").value);
-  const supplierName = $("purchaseSupplier").value.trim();
-  const paid = Number($("purchasePaid").value);
-
-  const product = appData.products.find(p => Number(p.id) === productId);
-
-  if (!product || !Number.isInteger(quantity) || quantity < 1 ||
-      !Number.isFinite(cost) || cost <= 0 ||
-      !Number.isFinite(paid) || paid < 0) {
-    alert("معلومات خرید را بررسی کنید.");
-    return;
-  }
-
-  const total = quantity * cost;
-  if (paid > total) {
-    alert("مبلغ پرداخت‌شده از مجموع خرید بیشتر است.");
-    return;
-  }
-
-  try {
-    const newQuantity = Number(product.quantity || 0) + quantity;
-    const oldQuantity = Number(product.quantity || 0);
-    const oldCost = Number(product.costPrice || 0);
-    const averageCost = newQuantity > 0
-      ? ((oldQuantity * oldCost) + (quantity * cost)) / newQuantity
-      : cost;
-
-    await updateRecord("products", {
-      ...product,
-      quantity: newQuantity,
-      costPrice: averageCost
-    });
-
-    await addRecord("purchases", {
-      productId,
-      productName: product.name,
-      quantity,
-      unitCost: cost,
-      total,
-      paid,
-      debt: total - paid,
-      supplierName,
-      createdAt: new Date().toISOString()
-    });
-
-    await addInventoryMovement({
-      productId,
-      productName: product.name,
-      type: "purchase",
-      quantity,
-      note: "خرید عمده",
-      createdAt: new Date().toISOString()
-    });
-
-    event.target.reset();
-    await refreshApp();
-    alert("خرید ثبت شد و موجودی افزایش یافت.");
-  } catch (error) {
-    alert("خطا در ثبت خرید: " + error.message);
-  }
-}
-
-// ==========================================
-// گدام و حسابداری
-// ==========================================
-
-function renderWarehouse() {
-  const area = $("warehouseTable");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["جنس", "موجودی", "قیمت خرید", "ارزش تقریبی"],
-    appData.products.map(p => `<tr>
-      <td>${safeText(p.name)}</td>
-      <td>${Number(p.quantity || 0)}</td>
-      <td>${money(p.costPrice)}</td>
-      <td>${money(Number(p.quantity || 0) * Number(p.costPrice || 0))}</td>
-    </tr>`)
-  );
-}
-
-function renderAccounting() {
-  const area = $("accountingList");
-  if (!area) return;
-
-  const sales = appData.sales.reduce((s, x) => s + Number(x.total || 0), 0);
-  const cost = appData.sales.reduce((s, x) => s + Number(x.costTotal || 0), 0);
-  const expenses = appData.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
-
-  area.innerHTML = `
-    <p>مجموع فروش ثبت‌شده: <strong>${money(sales)}</strong></p>
-    <p>بهای تمام‌شده فروش ثبت‌شده: <strong>${money(cost)}</strong></p>
-    <p>مفاد ناخالص تخمینی: <strong>${money(sales - cost)}</strong></p>
-    <p>مجموع مصارف: <strong>${money(expenses)}</strong></p>
-    <p>مفاد خالص تخمینی: <strong>${money(sales - cost - expenses)}</strong></p>
-    <p>توجه: این گزارش فقط بر اساس معلومات ثبت‌شده فعلی است.</p>`;
-}
-
-function renderReports() {
-  const area = $("reportsList");
-  if (!area) return;
-
-  area.innerHTML = `
-    <button type="button" onclick="window.print()">چاپ گزارش</button>
-    ${tableHTML(
-      ["بخش", "تعداد ثبت"],
-      [
-        `<tr><td>اجناس</td><td>${appData.products.length}</td></tr>`,
-        `<tr><td>فروش‌ها</td><td>${appData.sales.length}</td></tr>`,
-        `<tr><td>خریدها</td><td>${appData.purchases.length}</td></tr>`,
-        `<tr><td>مشتریان</td><td>${appData.customers.length}</td></tr>`,
-        `<tr><td>مصارف</td><td>${appData.expenses.length}</td></tr>`
-      ]
-    )}`;
 }
 
 // ==========================================
@@ -689,8 +922,17 @@ document.addEventListener("click", async event => {
 
   if (button.dataset.action === "delete-product") {
     const id = Number(button.dataset.id);
-    const confirmed = confirm("آیا از حذف این جنس مطمئن هستید؟");
-    if (!confirmed) return;
+
+    const hasTransactions =
+      appData.sales.some(x => Number(x.productId) === id) ||
+      appData.purchases.some(x => Number(x.productId) === id);
+
+    if (hasTransactions) {
+      alert("این جنس سابقه خرید یا فروش دارد. حذف آن مجاز نیست.");
+      return;
+    }
+
+    if (!confirm("آیا از حذف این جنس مطمئن هستید؟")) return;
 
     try {
       await deleteRecord("products", id);
@@ -703,12 +945,15 @@ document.addEventListener("click", async event => {
 });
 
 // ==========================================
-// ثبت رویدادهای فرم
+// اتصال فرم‌ها
 // ==========================================
 
 function connectForm(id, handler) {
   const form = $(id);
-  if (form) form.addEventListener("submit", handler);
+  if (!form || form.dataset.connected === "yes") return;
+
+  form.addEventListener("submit", handler);
+  form.dataset.connected = "yes";
 }
 
 function connectAllForms() {
@@ -725,9 +970,9 @@ function connectAllForms() {
 
     const description = $("capitalDescription").value.trim();
     const type = $("capitalType").value;
-    const amount = Number($("capitalAmount").value);
+    const amount = numberValue("capitalAmount");
 
-    if (!description || !Number.isFinite(amount) || amount <= 0) {
+    if (!description || amount <= 0) {
       alert("معلومات صندوق را درست وارد کنید.");
       return;
     }
@@ -737,10 +982,11 @@ function connectAllForms() {
         description,
         type,
         amount,
-        createdAt: new Date().toISOString()
+        createdAt: nowISO()
       });
 
       event.target.reset();
+      await refreshApp();
       alert("حرکت صندوق ثبت شد.");
     } catch (error) {
       alert("خطا: " + error.message);
@@ -749,13 +995,13 @@ function connectAllForms() {
 }
 
 // ==========================================
-// ورود و خروج مالک
+// ورود مالک
 // ==========================================
 
 function connectAuthentication() {
   const loginForm = $("loginForm");
 
-  if (loginForm) {
+  if (loginForm && loginForm.dataset.connected !== "yes") {
     loginForm.addEventListener("submit", async event => {
       event.preventDefault();
 
@@ -770,7 +1016,8 @@ function connectAuthentication() {
 
         if (result.user.uid !== OWNER_UID) {
           await window.firebaseAuth.signOut();
-          $("loginMessage").textContent = "این حساب اجازه ورود ندارد.";
+          $("loginMessage").textContent =
+            "این حساب اجازه ورود ندارد.";
           return;
         }
 
@@ -780,6 +1027,8 @@ function connectAuthentication() {
           "ورود ناکام شد. ایمیل و رمز را بررسی کنید.";
       }
     });
+
+    loginForm.dataset.connected = "yes";
   }
 
   window.firebaseAuth.onAuthStateChanged(async user => {
@@ -806,7 +1055,7 @@ function connectAuthentication() {
 }
 
 // ==========================================
-// شروع برنامه
+// شروع سیستم
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -819,3 +1068,5 @@ document.addEventListener("DOMContentLoaded", () => {
     alert("اتصال Firebase برقرار نیست.");
   }
 });
+
+console.log("سیستم سوپرمارکیت بلال آماده است.");

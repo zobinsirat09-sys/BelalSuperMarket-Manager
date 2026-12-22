@@ -1,57 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123b32">
-  <meta name="description" content="سیستم مدیریت سوپرمارکیت">
-  <title>مدیریت سوپرمارکیت بلال</title>
+  <meta name="description" content="سیستم مدیریت سوپرمارکیت بلال">
+  <title>سوپرمارکیت بلال | سیستم مدیریت فروشگاه</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
+  <!-- صفحه ورود -->
   <section id="loginSection" class="page active">
     <h2>ورود به سیستم سوپرمارکیت بلال</h2>
-
     <form id="loginForm">
-      <input
-        id="loginEmail"
-        type="email"
-        placeholder="ایمیل مالک"
-        required
-      >
-
-      <input
-        id="loginPassword"
-        type="password"
-        placeholder="رمز عبور"
-        required
-      >
-
+      <input id="loginEmail" type="email" placeholder="ایمیل مالک" required>
+      <input id="loginPassword" type="password" placeholder="رمز عبور" required>
       <button type="submit">ورود به سیستم</button>
       <p id="loginMessage"></p>
     </form>
   </section>
 
+  <!-- سرصفحه -->
   <header class="header">
     <h1>سوپرمارکیت بلال</h1>
-    <p>سیستم مدیریت فروشگاه</p>
+    <p>سیستم جامع مدیریت فروشگاه</p>
   </header>
 
+  <!-- منوی اصلی -->
   <nav class="menu">
     <button onclick="showPage('dashboard')">داشبورد</button>
     <button onclick="showPage('products')">اجناس</button>
+    <button onclick="showPage('categories')">دسته‌بندی</button>
+    <button onclick="showPage('purchases')">خرید عمده</button>
     <button onclick="showPage('sales')">فروش</button>
     <button onclick="showPage('customers')">مشتریان</button>
+    <button onclick="showPage('suppliers')">عمده‌فروشان</button>
+    <button onclick="showPage('warehouse')">گدام</button>
+    <button onclick="showPage('capital')">صندوق و سرمایه</button>
     <button onclick="showPage('expenses')">مصارف</button>
+    <button onclick="showPage('accounting')">حسابداری</button>
+    <button onclick="showPage('reports')">گزارش‌ها</button>
+    <button onclick="showPage('settings')">تنظیمات</button>
   </nav>
 
   <main class="container">
 
+    <!-- داشبورد -->
     <section id="dashboard" class="page active">
-      <h2>داشبورد اصلی</h2>
+      <h2>داشبورد اصلی فروشگاه</h2>
+
       <div class="cards">
         <div class="card">
           <h3>تعداد اجناس</h3>
@@ -65,31 +64,86 @@
           <h3>تعداد فروش‌ها</h3>
           <p id="salesCount">0</p>
         </div>
+        <div class="card">
+          <h3>فروش امروز</h3>
+          <p id="todaySales">0 افغانی</p>
+        </div>
+        <div class="card">
+          <h3>خرید امروز</h3>
+          <p id="todayPurchases">0 افغانی</p>
+        </div>
+        <div class="card">
+          <h3>مصارف امروز</h3>
+          <p id="todayExpenses">0 افغانی</p>
+        </div>
+        <div class="card">
+          <h3>ارزش موجودی</h3>
+          <p id="inventoryValue">0 افغانی</p>
+        </div>
+        <div class="card">
+          <h3>قرض مشتریان</h3>
+          <p id="customerDebt">0 افغانی</p>
+        </div>
+        <div class="card">
+          <h3>بدهی عمده‌فروشان</h3>
+          <p id="supplierDebt">0 افغانی</p>
+        </div>
+        <div class="card">
+          <h3>مفاد خالص</h3>
+          <p id="netProfit">0 افغانی</p>
+        </div>
       </div>
+
+      <h3>هشدار موجودی کم</h3>
+      <div id="lowStockList">هنوز معلوماتی موجود نیست.</div>
+
+      <h3>آخرین فروش‌ها</h3>
+      <div id="recentSales">هنوز فروشی ثبت نشده است.</div>
     </section>
 
+    <!-- اجناس -->
     <section id="products" class="page">
       <h2>مدیریت اجناس</h2>
       <form id="productForm">
         <input id="productName" type="text" placeholder="نام جنس" required>
         <input id="productBarcode" type="text" placeholder="بارکد">
-        <input id="productPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش" required>
-        <input id="productQuantity" type="number" min="0" step="1" placeholder="تعداد موجودی" required>
+        <input id="productPrice" type="number" min="0" step="0.01"
+          placeholder="قیمت فروش" required>
+        <input id="productQuantity" type="number" min="0" step="1"
+          placeholder="تعداد موجودی" required>
         <button type="submit">ثبت جنس</button>
       </form>
       <div id="productsList"></div>
     </section>
 
+    <!-- دسته‌بندی -->
+    <section id="categories" class="page">
+      <h2>دسته‌بندی اجناس</h2>
+      <p>در این بخش دسته‌های اجناس ساخته و مدیریت می‌شوند.</p>
+      <div id="categoriesList">هنوز دسته‌بندی ثبت نشده است.</div>
+    </section>
+
+    <!-- خرید عمده -->
+    <section id="purchases" class="page">
+      <h2>ثبت خرید عمده</h2>
+      <p>ثبت فاکتور خرید، عمده‌فروش، اجناس خریداری‌شده و پرداخت‌ها.</p>
+      <div id="purchasesList">هنوز خریدی ثبت نشده است.</div>
+    </section>
+
+    <!-- فروش -->
     <section id="sales" class="page">
       <h2>ثبت فروش</h2>
       <form id="saleForm">
-        <input id="saleProductId" type="number" min="1" placeholder="شماره جنس" required>
-        <input id="saleQuantity" type="number" min="1" step="1" placeholder="تعداد فروش" required>
+        <input id="saleProductId" type="number" min="1"
+          placeholder="شماره جنس" required>
+        <input id="saleQuantity" type="number" min="1" step="1"
+          placeholder="تعداد فروش" required>
         <button type="submit">ثبت فروش</button>
       </form>
       <div id="salesList"></div>
     </section>
 
+    <!-- مشتریان -->
     <section id="customers" class="page">
       <h2>مدیریت مشتریان</h2>
       <form id="customerForm">
@@ -100,14 +154,60 @@
       <div id="customersList"></div>
     </section>
 
+    <!-- عمده‌فروشان -->
+    <section id="suppliers" class="page">
+      <h2>مدیریت عمده‌فروشان</h2>
+      <p>ثبت مشخصات عمده‌فروش، خریدها، پرداخت‌ها و بدهی‌ها.</p>
+      <div id="suppliersList">هنوز عمده‌فروشی ثبت نشده است.</div>
+    </section>
+
+    <!-- گدام -->
+    <section id="warehouse" class="page">
+      <h2>مدیریت گدام</h2>
+      <p>کنترول ورود و خروج اجناس، برگشت، ضایعات و انتقال کالا.</p>
+      <div id="warehouseList">معلومات گدام در این بخش نمایش داده می‌شود.</div>
+    </section>
+
+    <!-- صندوق و سرمایه -->
+    <section id="capital" class="page">
+      <h2>صندوق و سرمایه</h2>
+      <p>مدیریت سرمایه نقدی، سرمایه اجناس، دریافت‌ها و پرداخت‌ها.</p>
+      <div id="capitalList">معلومات صندوق در این بخش نمایش داده می‌شود.</div>
+    </section>
+
+    <!-- مصارف -->
     <section id="expenses" class="page">
       <h2>ثبت مصارف</h2>
       <form id="expenseForm">
         <input id="expenseName" type="text" placeholder="شرح مصرف" required>
-        <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="مبلغ مصرف" required>
+        <input id="expenseAmount" type="number" min="0" step="0.01"
+          placeholder="مبلغ مصرف" required>
         <button type="submit">ثبت مصرف</button>
       </form>
       <div id="expensesList"></div>
+    </section>
+
+    <!-- حسابداری -->
+    <section id="accounting" class="page">
+      <h2>حسابداری فروشگاه</h2>
+      <p>محاسبه فروش خالص، بهای تمام‌شده، مفاد ناخالص، مفاد خالص و دارایی.</p>
+      <div id="accountingList">گزارش حسابداری پس از تکمیل بخش‌های مالی نمایش داده می‌شود.</div>
+    </section>
+
+    <!-- گزارش‌ها -->
+    <section id="reports" class="page">
+      <h2>گزارش‌های فروشگاه</h2>
+      <p>گزارش روزانه، هفتگی، ماهانه و سالانه فروش، خرید و مصارف.</p>
+      <div id="reportsList">گزارش‌ها پس از تکمیل محاسبات فعال می‌شوند.</div>
+    </section>
+
+    <!-- تنظیمات -->
+    <section id="settings" class="page">
+      <h2>تنظیمات سیستم</h2>
+      <p>نام فروشگاه: سوپرمارکیت بلال</p>
+      <p>واحد پول: افغانی (AFN)</p>
+      <p>زبان سیستم: دری</p>
+      <p>پایگاه معلومات: Firebase Firestore</p>
     </section>
 
   </main>
@@ -116,15 +216,16 @@
     <p>سیستم مدیریت سوپرمارکیت بلال</p>
   </footer>
 
-
+  <!-- اتصال Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase.js"></script>
 
+  <script src="firebase.js"></script>
   <script src="database.js"></script>
   <script src="app.js"></script>
 
+  <!-- آفلاین و PWA -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -135,4 +236,3 @@
 
 </body>
 </html>
-

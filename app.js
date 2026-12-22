@@ -1060,10 +1060,18 @@ async function submitExpense(event) {
 }
 
 // ==========================================
-// گدام
+// گدام (موجودی، ضایعات و مرجوعی)
 // ==========================================
 
 function renderWarehouse() {
+  const select = $("adjustProductId");
+  if (select) {
+    const oldVal = select.value;
+    select.innerHTML = '<option value="">ابتدا جنس را انتخاب کنید</option>' +
+      appData.products.map(p => `<option value="${p.id}">${safeText(p.name)} (موجودی: ${Number(p.quantity || 0)})</option>`).join("");
+    if (appData.products.some(p => String(p.id) === oldVal)) select.value = oldVal;
+  }
+
   const area = $("warehouseTable");
   if (!area) return;
 
@@ -1085,6 +1093,57 @@ function renderWarehouse() {
     })
   );
 }
+
+async function submitStockAdjust(event) {
+  event.preventDefault();
+
+  const productId = Number($("adjustProductId")?.value || 0);
+  const type = $("adjustType")?.value || "waste";
+  const quantity = Number($("adjustQuantity")?.value || 0);
+  const note = $("adjustNote")?.value.trim() || "";
+
+  const product = appData.products.find(p => Number(p.id) === productId);
+  if (!product) return alert("لطفاً جنس را انتخاب کنید.");
+  if (!Number.isInteger(quantity) || quantity < 1) return alert("تعداد باید بیشتر از صفر باشد.");
+
+  const currentQty = Number(product.quantity || 0);
+  if (type === "waste" && currentQty < quantity) {
+    return alert("تعداد ضایعات از موجودی فعلی گدام بیشتر است.");
+  }
+
+  const newQty = type === "waste" ? currentQty - quantity : currentQty + quantity;
+
+  try {
+    await updateRecord("products", { ...product, quantity: newQty });
+
+    await addInventoryMovement({
+      productId,
+      productName: product.name,
+      type,
+      quantity,
+      note: (type === "waste" ? "ضایعات: " : "مرجوعی: ") + note,
+      createdAt: nowISO()
+    });
+
+    if (type === "waste") {
+      const lossAmount = quantity * Number(product.costPrice || 0);
+      if (lossAmount > 0) {
+        await addRecord("expenses", {
+          name: `ضایعات کالا: ${product.name} (${quantity} عدد) - ${note}`,
+          amount: lossAmount,
+          createdAt: nowISO()
+        });
+      }
+    }
+
+    event.target.reset();
+    await refreshApp();
+    alert("تغییرات گدام با موفقیت ثبت شد.");
+  } catch (error) {
+    alert("خطا در ثبت گدام: " + error.message);
+  }
+}
+
 
 // ==========================================
 // صندوق و سرمایه

@@ -210,7 +210,16 @@ const todayProfitAmount = todaySalesItems.reduce(
         <td>${safeText(s.createdAt || "")}</td>
       </tr>`)
     );
-  }
+  }if ($("expiringList")) {
+  const limit = new Date();
+  limit.setDate(limit.getDate() + 30);
+  const soon = appData.products.filter(p => p.expiry && new Date(p.expiry) <= limit);
+  $("expiringList").innerHTML = tableHTML(
+    ["جنس", "موجودی", "انقضا"],
+    soon.map(p => `<tr><td>${safeText(p.name)}</td><td>${p.quantity}</td><td>${safeText(p.expiry)}</td></tr>`)
+  );
+}
+
 }
 
 // ==========================================

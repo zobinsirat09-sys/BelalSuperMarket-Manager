@@ -1239,7 +1239,7 @@ function printSaleReceipt(sale) {
       <hr>
       <p style="font-size: 15px;"><strong>قابل پرداخت: ${money(sale.total)}</strong></p>
       <p>از خرید شما سپاسگزاریم!</p>
-      <script>window.print();<\/script>
+      <script>window.print();</script>
     </body>
     </html>
   `);

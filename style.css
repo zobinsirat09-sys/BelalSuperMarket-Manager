@@ -1,7 +1,21 @@
-
 /* ======================================
-   سوپرمارکیت بلال - طراحی عمومی
+   سوپرمارکیت بلال - طراحی مدرن و حرفه‌ای
    ====================================== */
+
+:root {
+  --primary: #0f4c3a;
+  --primary-light: #166d53;
+  --primary-bg: #eaf5f1;
+  --accent: #0284c7;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --bg: #f1f5f4;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 16px rgba(15, 76, 58, 0.07);
+}
 
 * {
   box-sizing: border-box;
@@ -11,89 +25,151 @@ body {
   margin: 0;
   padding: 0;
   direction: rtl;
-  font-family: Tahoma, Arial, sans-serif;
-  background: #f3f6f5;
-  color: #26332f;
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.7;
 }
 
+/* سرصفحه */
 .header {
-  padding: 24px 12px;
+  padding: 24px 16px;
   text-align: center;
   color: white;
-  background: linear-gradient(135deg, #123b32, #176b50);
+  background: linear-gradient(135deg, #0b3b2d, #166d53);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
 }
 
 .header h1 {
   margin: 0;
-  font-size: 27px;
+  font-size: 26px;
+  letter-spacing: 0.5px;
 }
 
 .header p {
-  margin: 5px 0 0;
+  margin: 6px 0 0;
+  font-size: 14px;
+  opacity: 0.9;
 }
 
+/* صفحه ورود */
 #loginSection {
   width: min(420px, calc(100% - 24px));
-  margin: 65px auto;
-  padding: 28px;
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 5px 25px #00000012;
+  margin: 70px auto;
+  padding: 32px 24px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   text-align: center;
+  border-top: 5px solid var(--primary);
 }
 
 #loginSection h2,
 .page h2 {
-  color: #123b32;
+  color: var(--primary);
+  margin-top: 0;
 }
 
 #loginMessage {
-  color: #176b50;
+  color: var(--primary-light);
+  font-weight: bold;
 }
 
 /* منوی اصلی */
-
 .menu {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 9px;
-  padding: 14px;
-  background: white;
-  box-shadow: 0 2px 8px #0000000d;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
+.menu button {
+  background: #f8fafc;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+.menu button:hover {
+  background: var(--primary-bg);
+  color: var(--primary);
+  border-color: var(--primary-light);
+}
+
+.menu button.active-nav {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* دکمه‌های عمومی */
 button {
   border: none;
-  border-radius: 7px;
-  padding: 12px 18px;
-  background: #176b50;
+  border-radius: 8px;
+  padding: 11px 18px;
+  background: var(--primary);
   color: white;
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: inherit;
   font-size: 14px;
+  font-weight: bold;
   cursor: pointer;
-  transition: background .2s;
+  transition: all 0.2s ease;
 }
 
 button:hover {
-  background: #0e503b;
+  background: var(--primary-light);
+  transform: translateY(-1px);
 }
 
-/* صفحه‌ها */
+button[data-action="delete-product"],
+button[data-remove-cart] {
+  background: var(--danger);
+  padding: 6px 12px;
+  font-size: 12px;
+}
 
+button[data-action="delete-product"]:hover,
+button[data-remove-cart]:hover {
+  background: #b91c1c;
+}
+
+button[data-action="edit-product"] {
+  background: var(--warning);
+  padding: 6px 12px;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+button[data-action="print-sale"] {
+  background: var(--accent);
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* کانتینر و صفحه‌ها */
 .container {
-  width: min(1250px, 100%);
-  margin: 24px auto;
-  padding: 14px;
+  width: min(1280px, 100%);
+  margin: 22px auto;
+  padding: 0 14px;
 }
 
 .page {
   display: none;
-  padding: 24px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px #00000009;
+  padding: 26px;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
 }
 
 .page.active {
@@ -101,23 +177,25 @@ button:hover {
 }
 
 .page h2 {
-  margin-top: 0;
   padding-right: 12px;
-  border-right: 4px solid #176b50;
+  border-right: 4px solid var(--primary);
+  font-size: 20px;
+  margin-bottom: 20px;
 }
 
-/* داشبورد */
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-  gap: 16px;
-  margin: 24px 0;
+.page h3 {
+  color: var(--primary);
+  font-size: 16px;
+  margin-top: 26px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--primary-bg);
 }
+
 /* کارت‌های آماری داشبورد */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
   margin: 20px 0 30px;
 }
@@ -130,68 +208,82 @@ button:hover {
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
 }
 
-.card-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: var(--primary-bg);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  margin-bottom: 10px;
-}
-
-.card.card-profit .card-icon {
-  background: #d1fae5;
-  color: #059669;
-}
-
-.card.card-warning .card-icon {
-  background: #fef3c7;
-  color: #d97706;
-}
-
-.card.card-info .card-icon {
-  background: #e0f2fe;
-  color: #0284c7;
-}
-
-
-.card {
-  padding: 18px 12px;
-  text-align: center;
-  background: #e8f4ee;
-  border: 1px solid #d8e9df;
-  border-radius: 12px;
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(15, 76, 58, 0.1);
 }
 
 .card h3 {
-  color: #345b49;
-  font-size: 14px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: bold;
 }
 
 .card p {
-  color: #176b50;
-  font-size: 24px;
+  margin: 0;
+  color: var(--primary);
+  font-size: 21px;
   font-weight: bold;
   overflow-wrap: anywhere;
 }
 
-/* فرم‌ها */
+/* رنگ‌بندی ویژه کارت‌های مهم داشبورد */
+.card.card-profit {
+  border-right-color: #059669;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+}
+.card.card-profit p {
+  color: #059669;
+}
 
+.card.card-warning {
+  border-right-color: var(--warning);
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+}
+.card.card-warning p {
+  color: #b45309;
+}
+
+.card.card-info {
+  border-right-color: var(--accent);
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+}
+.card.card-info p {
+  color: #0369a1;
+}
+
+/* باکس‌های داشبورد و سبد خرید */
+.dashboard-box,
+.cart-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 22px;
+}
+
+.dashboard-box h3 {
+  margin-top: 0;
+}
+
+/* فرم‌ها */
 form {
   display: grid;
   gap: 12px;
-  max-width: 600px;
-  margin: 20px 0;
+  max-width: 620px;
+  margin: 16px 0;
+}
+
+label {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--text);
+  margin-bottom: -6px;
 }
 
 input,
@@ -199,130 +291,118 @@ select,
 textarea {
   width: 100%;
   min-height: 44px;
-  padding: 12px;
-  border: 1px solid #d4ddd8;
-  border-radius: 7px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
   background: white;
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: inherit;
   font-size: 14px;
+  color: var(--text);
+}
+
+input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  margin-left: 8px;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #176b50;
-  box-shadow: 0 0 0 2px #176b501a;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12);
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
 }
 
 /* جدول‌ها */
-
 .table-wrap {
   width: 100%;
   overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-top: 14px;
 }
 
 table {
   width: 100%;
-  min-width: 500px;
-  margin-top: 18px;
+  min-width: 550px;
   border-collapse: collapse;
   background: white;
 }
 
 th,
 td {
-  padding: 11px 8px;
-  border: 1px solid #e0e6e2;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
   text-align: center;
   white-space: nowrap;
+  font-size: 13.5px;
 }
 
 th {
-  background: #e4f3ed;
-  color: #123b32;
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-weight: bold;
+}
+
+tr:hover {
+  background: #f1f8f5;
 }
 
 tr:nth-child(even) {
-  background: #f8faf9;
-}
-
-/* بخش گزارش و پاورقی */
-
-#reportsList,
-#accountingList,
-#warehouseList,
-#capitalList {
-  margin-top: 18px;
+  background: #f8fafc;
 }
 
 footer {
-  padding: 22px;
+  padding: 24px;
   text-align: center;
-  color: #777;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
-/* موبایل */
-
-@media (max-width: 600px) {
-  #loginSection {
-    margin: 30px auto;
-    padding: 20px;
-  }
-
+/* واکنش‌گرا برای موبایل */
+@media (max-width: 640px) {
   .header h1 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .menu {
+    position: static;
     gap: 6px;
-    padding: 9px;
+    padding: 8px;
   }
 
   .menu button {
-    flex: 1 1 42%;
-    padding: 11px 5px;
+    flex: 1 1 30%;
+    padding: 9px 4px;
     font-size: 12px;
   }
 
-  .container {
-    margin: 10px auto;
-    padding: 7px;
-  }
-
   .page {
-    padding: 14px 9px;
+    padding: 16px 12px;
   }
 
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+    gap: 10px;
   }
 
   .card {
-    padding: 12px 5px;
-  }
-
-  .card h3 {
-    font-size: 12px;
+    padding: 14px 10px;
   }
 
   .card p {
-    font-size: 18px;
-  }
-
-  table {
-    font-size: 12px;
-  }
-
-  th,
-  td {
-    padding: 8px 5px;
+    font-size: 16px;
   }
 }
 
-/* چاپ */
-
+/* حالت چاپ */
 @media print {
   .header,
   .menu,
@@ -340,6 +420,7 @@ footer {
   .page {
     display: block !important;
     box-shadow: none;
+    border: none;
     margin: 0;
     padding: 0;
   }

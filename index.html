@@ -25,8 +25,13 @@
 
   <!-- سرصفحه -->
   <header class="header" style="display:none;">
-    <h1>🛒 سوپرمارکیت بلال</h1>
-    <p>سیستم جامع مدیریت فروشگاه، گدام و حسابداری</p>
+    <div class="header-brand">
+      <img src="icon.png" alt="لوگو" class="header-logo" onerror="this.style.display='none'">
+      <div>
+        <h1>سوپرمارکیت بلال</h1>
+        <p>سیستم جامع مدیریت فروشگاه، گدام و حسابداری | قدرت‌گرفته ازخدمات سیرت دیجیتل </p>
+      </div>
+    </div>
   </header>
 
   <!-- منوی اصلی -->
@@ -44,7 +49,9 @@
     <button onclick="showPage('accounting')">🧮 حسابداری</button>
     <button onclick="showPage('reports')">📈 گزارش‌ها</button>
     <button onclick="showPage('settings')">⚙️ تنظیمات</button>
+    <button type="button" onclick="logoutSystem()" class="btn-logout">🚪 خروج</button>
   </nav>
+
 
   <main class="container" style="display:none;">
 
@@ -411,7 +418,12 @@
       <p>زبان سیستم: <strong>دری</strong></p>
       <p>پایگاه معلومات: <strong>Firebase Firestore</strong></p>
 
-      <hr>
+           <hr>
+
+      <h3>🗑️ شروع مجدد سیستم (حذف اطلاعات آزمایشی)</h3>
+      <p style="color: #dc2626; font-size: 13px;">توجه: با زدن این دکمه، تمام اجناس، فروش‌ها، خریدها، مشتریان، مصارف و شماره بل‌ها پاک می‌شوند و سیستم از صفر شروع می‌شود.</p>
+      <button type="button" onclick="resetAllSystemData()" style="background: #dc2626;">⚠️ پاک کردن کل اطلاعات و شروع از صفر</button>
+
 
       <h3>💾 پشتیبان‌گیری و گزارش اکسل</h3>
       <button type="button" onclick="downloadBackupJSON()">📥 دانلود فایل پشتیبان کامل (JSON)</button>

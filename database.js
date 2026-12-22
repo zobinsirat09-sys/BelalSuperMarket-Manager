@@ -4,7 +4,12 @@
 // اتصال و مدیریت دیتابیس Firebase Firestore
 // ==========================================
 
-const DATABASE_OWNER_UID = "uhCE2eQzK9NmOKCeNKRrVyq1pla2";
+const DATABASE_ALLOWED_UIDS = [
+  "uhCE2eQzK9NmOKCeNKRrVyq1pla2",
+  "UID_ایمیل_دوم_را_اینجا_بگذارید",
+  "UID_ایمیل_سوم_را_اینجا_بگذارید"
+];
+
 
 const DATABASE_TABLES = [
   "products",
@@ -27,9 +32,10 @@ const DATABASE_TABLES = [
 function checkDatabaseOwner() {
   const user = window.firebaseAuth?.currentUser;
 
-  if (!user || user.uid !== DATABASE_OWNER_UID) {
+  if (!user || !DATABASE_ALLOWED_UIDS.includes(user.uid)) {
     throw new Error("دسترسی غیرمجاز به دیتابیس.");
   }
+
 
   if (!window.firebaseDB) {
     throw new Error("اتصال Firebase برقرار نیست.");

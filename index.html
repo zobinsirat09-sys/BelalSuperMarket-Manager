@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -99,10 +98,18 @@
         </div>
 
         <div class="card">
-          <h3>مفاد خالص</h3>
+          <h3>مفاد خالص امروز</h3>
+          <p id="todayProfit">0 افغانی</p>
+        </div>
+
+        <div class="card">
+          <h3>مفاد خالص کل</h3>
           <p id="netProfit">0 افغانی</p>
         </div>
       </div>
+
+      <h3>هشدار تاریخ انقضا (کمتر از ۳۰ روز)</h3>
+      <div id="expiringList">هنوز معلوماتی موجود نیست.</div>
 
       <h3>هشدار موجودی کم</h3>
       <div id="lowStockList">هنوز معلوماتی موجود نیست.</div>
@@ -116,18 +123,14 @@
       <h2>مدیریت اجناس</h2>
 
       <form id="productForm">
-
         <label for="productName">نام جنس</label>
-        <input id="productName" type="text"
-          placeholder="نام جنس" required>
+        <input id="productName" type="text" placeholder="نام جنس" required>
 
         <label for="productBarcode">بارکد</label>
-        <input id="productBarcode" type="text"
-          placeholder="بارکد جنس">
+        <input id="productBarcode" type="text" placeholder="بارکد جنس">
 
         <label for="productBrand">مارک یا برند</label>
-        <input id="productBrand" type="text"
-          placeholder="نام مارک یا برند">
+        <input id="productBrand" type="text" placeholder="نام مارک یا برند">
 
         <label for="productCategory">دسته‌بندی</label>
         <select id="productCategory">
@@ -146,31 +149,22 @@
         </select>
 
         <label for="productCostPrice">قیمت خرید هر واحد (افغانی)</label>
-        <input id="productCostPrice" type="number"
-          min="0" step="0.01"
-          placeholder="قیمت خرید" required>
+        <input id="productCostPrice" type="number" min="0" step="0.01" placeholder="قیمت خرید" required>
 
         <label for="productPrice">قیمت فروش هر واحد (افغانی)</label>
-        <input id="productPrice" type="number"
-          min="0" step="0.01"
-          placeholder="قیمت فروش" required>
+        <input id="productPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش" required>
 
         <label for="productQuantity">موجودی فعلی</label>
-        <input id="productQuantity" type="number"
-          min="0" step="1"
-          placeholder="تعداد موجودی" required>
+        <input id="productQuantity" type="number" min="0" step="1" placeholder="تعداد موجودی" required>
 
         <label for="productMinimumStock">حداقل موجودی</label>
-        <input id="productMinimumStock" type="number"
-          min="0" step="1" value="0"
-          placeholder="حداقل موجودی" required>
+        <input id="productMinimumStock" type="number" min="0" step="1" value="0" placeholder="حداقل موجودی" required>
 
         <label for="productExpiry">تاریخ انقضا (اختیاری)</label>
         <input id="productExpiry" type="date">
 
         <label for="productLocation">محل نگهداری یا شماره قفسه</label>
-        <input id="productLocation" type="text"
-          placeholder="محل نگهداری جنس">
+        <input id="productLocation" type="text" placeholder="محل نگهداری جنس">
 
         <button type="submit">ثبت جنس</button>
       </form>
@@ -181,15 +175,51 @@
     <!-- دسته‌بندی -->
     <section id="categories" class="page">
       <h2>دسته‌بندی اجناس</h2>
-      <p>در این بخش دسته‌های اجناس ساخته و مدیریت می‌شوند.</p>
-      <div id="categoriesList">هنوز دسته‌بندی ثبت نشده است.</div>
+      <form id="categoryForm">
+        <input id="categoryName" type="text" placeholder="نام دسته‌بندی" required>
+        <button type="submit">ثبت دسته‌بندی</button>
+      </form>
+      <div id="categoryTable">هنوز دسته‌بندی ثبت نشده است.</div>
     </section>
 
     <!-- خرید عمده -->
     <section id="purchases" class="page">
       <h2>ثبت خرید عمده</h2>
-      <p>ثبت فاکتور خرید، عمده‌فروش، اجناس خریداری‌شده و پرداخت‌ها.</p>
-      <div id="purchasesList">هنوز خریدی ثبت نشده است.</div>
+      <form id="purchaseForm">
+        <label>
+          <input id="purchaseNewProduct" type="checkbox"> ثبت به عنوان جنس جدید
+        </label>
+
+        <div id="purchaseExistingFields">
+          <input id="purchaseProductSearch" type="text" placeholder="جست‌وجوی نام، بارکد یا برند جنس...">
+          <input id="purchaseProductId" type="hidden">
+          <div id="purchaseProductResults"></div>
+        </div>
+
+        <div id="purchaseNewProductFields" style="display:none;">
+          <input id="purchaseNewName" type="text" placeholder="نام جنس جدید">
+          <input id="purchaseNewBarcode" type="text" placeholder="بارکد (اختیاری)">
+          <input id="purchaseNewBrand" type="text" placeholder="برند (اختیاری)">
+          <select id="purchaseNewUnit">
+            <option value="عدد">عدد</option>
+            <option value="بسته">بسته</option>
+            <option value="کارتن">کارتن</option>
+            <option value="کیلوگرام">کیلوگرام</option>
+            <option value="گرام">گرام</option>
+            <option value="لیتر">لیتر</option>
+            <option value="متر">متر</option>
+          </select>
+          <input id="purchaseNewPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش هر واحد">
+        </div>
+
+        <input id="purchaseQuantity" type="number" min="1" step="1" placeholder="تعداد خرید" required>
+        <input id="purchaseCost" type="number" min="0.01" step="0.01" placeholder="قیمت خرید هر واحد" required>
+        <input id="purchaseSupplier" type="text" placeholder="نام عمده‌فروش (اختیاری)">
+        <input id="purchasePaid" type="number" min="0" step="0.01" placeholder="مبلغ پرداخت‌شده فعلی (افغانی)">
+
+        <button type="submit">ثبت خرید</button>
+      </form>
+      <div id="purchaseTable">هنوز خریدی ثبت نشده است.</div>
     </section>
 
     <!-- فروش -->
@@ -197,13 +227,24 @@
       <h2>ثبت فروش</h2>
 
       <form id="saleForm">
-<label for="saleProductId">انتخاب جنس</label>
-<select id="saleProductId" required>
-  <option value="">ابتدا جنس را انتخاب کنید</option>
-</select>
+        <label for="saleProductId">انتخاب جنس</label>
+        <select id="saleProductId" required>
+          <option value="">ابتدا جنس را انتخاب کنید</option>
+        </select>
 
-        <input id="saleQuantity" type="number"
-          min="1" step="1" placeholder="تعداد فروش" required>
+        <label for="saleQuantity">تعداد فروش</label>
+        <input id="saleQuantity" type="number" min="1" step="1" placeholder="تعداد فروش" required>
+
+        <label for="saleCustomerId">انتخاب مشتری (اختیاری برای نقدی)</label>
+        <select id="saleCustomerId">
+          <option value="">مشتری گذری (فروش نقدی)</option>
+        </select>
+
+        <label for="salePaymentType">نوع پرداخت</label>
+        <select id="salePaymentType">
+          <option value="cash">نقدی</option>
+          <option value="credit">نسیه (قرض)</option>
+        </select>
 
         <button type="submit">ثبت فروش</button>
       </form>
@@ -216,12 +257,8 @@
       <h2>مدیریت مشتریان</h2>
 
       <form id="customerForm">
-        <input id="customerName" type="text"
-          placeholder="نام مشتری" required>
-
-        <input id="customerPhone" type="tel"
-          placeholder="شماره تماس">
-
+        <input id="customerName" type="text" placeholder="نام مشتری" required>
+        <input id="customerPhone" type="tel" placeholder="شماره تماس">
         <button type="submit">ثبت مشتری</button>
       </form>
 
@@ -231,22 +268,24 @@
     <!-- عمده‌فروشان -->
     <section id="suppliers" class="page">
       <h2>مدیریت عمده‌فروشان</h2>
-      <p>ثبت مشخصات عمده‌فروش، خریدها، پرداخت‌ها و بدهی‌ها.</p>
-      <div id="suppliersList">هنوز عمده‌فروشی ثبت نشده است.</div>
+      <form id="supplierForm">
+        <input id="supplierName" type="text" placeholder="نام عمده‌فروش" required>
+        <input id="supplierPhone" type="tel" placeholder="شماره تماس">
+        <button type="submit">ثبت عمده‌فروش</button>
+      </form>
+      <div id="supplierTable">هنوز عمده‌فروشی ثبت نشده است.</div>
     </section>
 
     <!-- گدام -->
     <section id="warehouse" class="page">
       <h2>مدیریت گدام</h2>
-      <p>کنترول ورود و خروج اجناس، برگشت، ضایعات و انتقال کالا.</p>
-      <div id="warehouseList">معلومات گدام در این بخش نمایش داده می‌شود.</div>
+      <div id="warehouseTable">معلومات گدام در این بخش نمایش داده می‌شود.</div>
     </section>
 
     <!-- صندوق و سرمایه -->
     <section id="capital" class="page">
       <h2>صندوق و سرمایه</h2>
-      <p>مدیریت سرمایه نقدی، سرمایه اجناس، دریافت‌ها و پرداخت‌ها.</p>
-      <div id="capitalList">معلومات صندوق در این بخش نمایش داده می‌شود.</div>
+      <div id="capitalTable">معلومات صندوق در این بخش نمایش داده می‌شود.</div>
     </section>
 
     <!-- مصارف -->
@@ -254,13 +293,8 @@
       <h2>ثبت مصارف</h2>
 
       <form id="expenseForm">
-        <input id="expenseName" type="text"
-          placeholder="شرح مصرف" required>
-
-        <input id="expenseAmount" type="number"
-          min="0" step="0.01"
-          placeholder="مبلغ مصرف" required>
-
+        <input id="expenseName" type="text" placeholder="شرح مصرف" required>
+        <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="مبلغ مصرف" required>
         <button type="submit">ثبت مصرف</button>
       </form>
 
@@ -270,7 +304,6 @@
     <!-- حسابداری -->
     <section id="accounting" class="page">
       <h2>حسابداری فروشگاه</h2>
-      <p>محاسبه فروش خالص، بهای تمام‌شده، مفاد ناخالص، مفاد خالص و دارایی.</p>
       <div id="accountingList">
         گزارش حسابداری پس از تکمیل بخش‌های مالی نمایش داده می‌شود.
       </div>
@@ -279,7 +312,6 @@
     <!-- گزارش‌ها -->
     <section id="reports" class="page">
       <h2>گزارش‌های فروشگاه</h2>
-      <p>گزارش روزانه، هفتگی، ماهانه و سالانه فروش، خرید و مصارف.</p>
       <div id="reportsList">
         گزارش‌ها پس از تکمیل محاسبات فعال می‌شوند.
       </div>
@@ -320,14 +352,3 @@
 
 </body>
 </html>
-<!-- کارت مفاد خالص امروز -->
-<div class="card">
-  <h3>مفاد خالص امروز</h3>
-  <p id="todayProfit">0 افغانی</p>
-</div>
-
-<!-- جدول هشدار تاریخ انقضا -->
-<div class="dashboard-box">
-  <h3>هشدار تاریخ انقضا (کمتر از ۳۰ روز)</h3>
-  <div id="expiringList"></div>
-</div>

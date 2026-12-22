@@ -114,6 +114,56 @@ button:hover {
   gap: 16px;
   margin: 24px 0;
 }
+/* کارت‌های آماری داشبورد */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 16px;
+  margin: 20px 0 30px;
+}
+
+.card {
+  padding: 20px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6fbf9 100%);
+  border: 1px solid #d5e8e0;
+  border-right: 5px solid var(--primary);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--primary-bg);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.card.card-profit .card-icon {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.card.card-warning .card-icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.card.card-info .card-icon {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
 
 .card {
   padding: 18px 12px;

@@ -1,5 +1,8 @@
 
-/* تنظیمات عمومی */
+/* ======================================
+   سوپرمارکیت بلال - طراحی عمومی
+   ====================================== */
+
 * {
   box-sizing: border-box;
 }
@@ -7,50 +10,50 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: Tahoma, Arial, sans-serif;
   direction: rtl;
+  font-family: Tahoma, Arial, sans-serif;
   background: #f3f6f5;
   color: #26332f;
+  line-height: 1.7;
 }
 
-/* صفحه ورود */
+.header {
+  padding: 24px 12px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(135deg, #123b32, #176b50);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+.header p {
+  margin: 5px 0 0;
+}
+
 #loginSection {
-  max-width: 420px;
-  margin: 80px auto;
-  padding: 30px;
+  width: min(420px, calc(100% - 24px));
+  margin: 65px auto;
+  padding: 28px;
   background: white;
   border-radius: 14px;
   box-shadow: 0 5px 25px #00000012;
   text-align: center;
 }
 
-#loginSection h2 {
+#loginSection h2,
+.page h2 {
   color: #123b32;
-  margin-bottom: 25px;
 }
 
 #loginMessage {
   color: #176b50;
 }
 
-/* سربرگ */
-.header {
-  background: linear-gradient(135deg, #123b32, #176b50);
-  color: white;
-  text-align: center;
-  padding: 25px 10px;
-}
+/* منوی اصلی */
 
-.header h1 {
-  margin: 0 0 8px;
-  font-size: 27px;
-}
-
-.header p {
-  margin: 0;
-}
-
-/* منوی سیستم */
 .menu {
   display: flex;
   flex-wrap: wrap;
@@ -64,31 +67,31 @@ body {
 button {
   border: none;
   border-radius: 7px;
-  padding: 12px 20px;
+  padding: 12px 18px;
   background: #176b50;
   color: white;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 14px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background .2s;
 }
 
 button:hover {
   background: #0e503b;
-  transform: translateY(-1px);
 }
 
-/* محتوای اصلی */
+/* صفحه‌ها */
+
 .container {
-  max-width: 1250px;
-  margin: 25px auto;
-  padding: 15px;
+  width: min(1250px, 100%);
+  margin: 24px auto;
+  padding: 14px;
 }
 
 .page {
   display: none;
+  padding: 24px;
   background: white;
-  padding: 25px;
   border-radius: 12px;
   box-shadow: 0 3px 12px #00000009;
 }
@@ -98,22 +101,22 @@ button:hover {
 }
 
 .page h2 {
-  color: #123b32;
-  border-right: 4px solid #176b50;
-  padding-right: 12px;
   margin-top: 0;
+  padding-right: 12px;
+  border-right: 4px solid #176b50;
 }
 
-/* کارت‌های داشبورد */
+/* داشبورد */
+
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 18px;
-  margin-top: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
 }
 
 .card {
-  padding: 23px 15px;
+  padding: 18px 12px;
   text-align: center;
   background: #e8f4ee;
   border: 1px solid #d8e9df;
@@ -122,21 +125,22 @@ button:hover {
 
 .card h3 {
   color: #345b49;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .card p {
-  font-size: 30px;
-  font-weight: bold;
   color: #176b50;
-  margin-bottom: 5px;
+  font-size: 24px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
-/* فورم‌ها */
+/* فرم‌ها */
+
 form {
   display: grid;
-  gap: 13px;
-  max-width: 550px;
+  gap: 12px;
+  max-width: 600px;
   margin: 20px 0;
 }
 
@@ -144,12 +148,13 @@ input,
 select,
 textarea {
   width: 100%;
-  padding: 13px;
+  min-height: 44px;
+  padding: 12px;
   border: 1px solid #d4ddd8;
   border-radius: 7px;
+  background: white;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 14px;
-  background: white;
 }
 
 input:focus,
@@ -161,18 +166,26 @@ textarea:focus {
 }
 
 /* جدول‌ها */
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
 table {
   width: 100%;
+  min-width: 500px;
+  margin-top: 18px;
   border-collapse: collapse;
-  margin-top: 20px;
   background: white;
 }
 
 th,
 td {
+  padding: 11px 8px;
   border: 1px solid #e0e6e2;
-  padding: 12px 8px;
   text-align: center;
+  white-space: nowrap;
 }
 
 th {
@@ -184,57 +197,100 @@ tr:nth-child(even) {
   background: #f8faf9;
 }
 
-/* پاورقی */
+/* بخش گزارش و پاورقی */
+
+#reportsList,
+#accountingList,
+#warehouseList,
+#capitalList {
+  margin-top: 18px;
+}
+
 footer {
-  text-align: center;
   padding: 22px;
+  text-align: center;
   color: #777;
 }
 
-/* نمایش در موبایل */
+/* موبایل */
+
 @media (max-width: 600px) {
   #loginSection {
-    margin: 35px 12px;
-    padding: 22px;
+    margin: 30px auto;
+    padding: 20px;
   }
 
   .header h1 {
     font-size: 22px;
   }
 
+  .menu {
+    gap: 6px;
+    padding: 9px;
+  }
+
   .menu button {
-    flex: 1 1 40%;
-    padding: 12px 6px;
+    flex: 1 1 42%;
+    padding: 11px 5px;
+    font-size: 12px;
   }
 
   .container {
-    padding: 8px;
-    margin: 12px auto;
+    margin: 10px auto;
+    padding: 7px;
   }
 
   .page {
-    padding: 15px 10px;
+    padding: 14px 9px;
   }
 
   .cards {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
   }
 
   .card {
-    padding: 15px 7px;
+    padding: 12px 5px;
+  }
+
+  .card h3 {
+    font-size: 12px;
   }
 
   .card p {
-    font-size: 24px;
+    font-size: 18px;
   }
 
   table {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   th,
   td {
-    padding: 7px 4px;
+    padding: 8px 5px;
+  }
+}
+
+/* چاپ */
+
+@media print {
+  .header,
+  .menu,
+  footer,
+  button,
+  form {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .container,
+  .page {
+    display: block !important;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
   }
 }

@@ -425,9 +425,18 @@
   </footer>
 
   <!-- اتصال Firebase -->
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
+  <!-- اتصال Firebase -->
+  <script>
+    const fbScripts = [
+      "firebase-app-compat.js",
+      "firebase-auth-compat.js",
+      "firebase-firestore-compat.js"
+    ];
+    fbScripts.forEach(file => {
+      document.write('<script src="https://gstatic.com' + file + '"><\/script>');
+    });
+  </script>
+
 
   <script src="firebase.js"></script>
   <script src="database.js"></script>

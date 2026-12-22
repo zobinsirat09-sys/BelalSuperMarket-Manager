@@ -168,6 +168,30 @@
 
         <button type="submit">ثبت جنس</button>
       </form>
+      <!-- مشتریان -->
+<section id="customers" class="page">
+  <h2>مدیریت مشتریان</h2>
+
+  <form id="customerForm">
+    <input id="customerName" type="text" placeholder="نام مشتری" required>
+    <input id="customerPhone" type="tel" placeholder="شماره تماس">
+    <button type="submit">ثبت مشتری</button>
+  </form>
+
+  <hr style="margin: 20px 0;">
+
+  <h3>دریافت قرض از مشتری (تسویه حساب)</h3>
+  <form id="payDebtForm">
+    <select id="debtCustomerId" required>
+      <option value="">انتخاب مشتری قرض‌دار</option>
+    </select>
+    <input id="debtPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
+    <button type="submit">ثبت دریافت پول</button>
+  </form>
+
+  <div id="customersList"></div>
+</section>
+
 
       <div id="productsList"></div>
     </section>

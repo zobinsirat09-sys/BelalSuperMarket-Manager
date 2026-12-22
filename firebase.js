@@ -1,7 +1,6 @@
-
 const firebaseConfig = {
   apiKey: "AIzaSyCHPQ0D9j2ZOsduNTy4kOqYn2F4JSH5JQc",
-  authDomain: "belal-super-market.firebaseapp.com",
+  authDomain: "firebaseapp.com",
   projectId: "belal-super-market",
   storageBucket: "belal-super-market.firebasestorage.app",
   messagingSenderId: "356844275594",
@@ -12,11 +11,14 @@ const firebaseConfig = {
 // اتصال به Firebase
 firebase.initializeApp(firebaseConfig);
 
-// اتصال به احراز هویت
+// اتصال به احراز هویت و دیتابیس
 const auth = firebase.auth();
-
-// اتصال به دیتابیس آنلاین
 const firestore = firebase.firestore();
+
+// فعال‌سازی ذخیره آفلاین برای جلوگیری از توقف کار هنگام قطع اینترنت
+firestore.enablePersistence({ synchronizeTabs: true }).catch(err => {
+  console.warn("Offline persistence note:", err.code);
+});
 
 // دسترسی عمومی برای فایل‌های سیستم
 window.firebaseAuth = auth;

@@ -1530,7 +1530,7 @@ connectForm("checkoutSaleForm", handleCheckoutSale);
   connectForm("categoryForm", submitCategory);
   connectForm("purchaseForm", submitPurchase);
   connectForm("supplierForm", submitSupplier);
-
+ connectForm("stockAdjustForm", submitStockAdjust);
   connectForm("capitalForm", async event => {
     event.preventDefault();
 

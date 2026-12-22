@@ -176,7 +176,7 @@ const todayProfitAmount = todaySalesItems.reduce(
     inventoryValue: money(stockValue),
     customerDebt: money(customerDebt),
     supplierDebt: money(supplierDebt),
-    netProfit: money(profit)
+    netProfit: money(profit),
     todayProfit: money(todayProfitAmount)
   };
 

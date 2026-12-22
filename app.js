@@ -428,7 +428,27 @@ async function submitCustomer(event) {
 // فروش
 // ==========================================
 
-function renderSales() {
+function renderSales() function renderSales() {
+  const select = $("saleProductId");
+
+  if (select) {
+    const oldValue = select.value;
+
+    select.innerHTML = `
+      <option value="">ابتدا جنس را انتخاب کنید</option>
+      ${appData.products.map(p => `
+        <option value="${p.id}">
+          ${safeText(p.name)} - شماره ${p.id}
+          - موجودی: ${Number(p.quantity || 0)}
+        </option>
+      `).join("")}
+    `;
+
+    if (appData.products.some(p => String(p.id) === oldValue)) {
+      select.value = oldValue;
+    }
+  }
+
   const area = $("salesList");
   if (!area) return;
 

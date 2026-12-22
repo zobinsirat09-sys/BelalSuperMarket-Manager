@@ -1643,3 +1643,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 console.log("سیستم سوپرمارکیت بلال آماده است.");
+async function logoutSystem() {
+  if (!confirm("آیا می‌خواهید از سیستم خارج شوید؟")) return;
+  try {
+    await window.firebaseAuth.signOut();
+    setSystemVisibility(false);
+    if ($("loginForm")) $("loginForm").reset();
+    if ($("loginMessage")) $("loginMessage").textContent = "شما با موفقیت از سیستم خارج شدید.";
+  } catch (error) {
+    alert("خطا در خروج از سیستم: " + error.message);
+  }
+}

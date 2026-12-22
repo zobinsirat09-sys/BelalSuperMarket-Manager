@@ -158,6 +158,13 @@ function renderDashboard() {
   const profit = appData.sales.reduce(
     (s, x) => s + Number(x.total || 0) - Number(x.costTotal || 0), 0
   ) - expensesAll;
+// محاسبه مفاد خالص امروز
+const todaySalesItems = appData.sales.filter(
+  x => String(x.createdAt || "").slice(0, 10) === today
+);
+const todayProfitAmount = todaySalesItems.reduce(
+  (s, x) => s + (Number(x.total || 0) - Number(x.costTotal || 0)), 0
+) - expensesToday;
 
   const values = {
     productCount: appData.products.length,

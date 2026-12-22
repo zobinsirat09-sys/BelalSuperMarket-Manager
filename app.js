@@ -455,26 +455,48 @@ async function submitPayDebt(event) {
 
 
 // ==========================================
-// فروش (نقدی و نسیه)
+// فروش (سبد خرید چندقلمی - نقدی و نسیه)
 // ==========================================
+
+let saleCart = [];
+
+function renderSaleCart() {
+  const area = $("saleCartList");
+  const totalEl = $("saleCartTotal");
+  if (!area) return;
+
+  const grandTotal = saleCart.reduce((s, item) => s + item.total, 0);
+  if (totalEl) totalEl.textContent = "مجموع کل بل: " + money(grandTotal);
+
+  if (!saleCart.length) {
+    area.innerHTML = "<p>سبد خرید خالی است.</p>";
+    return;
+  }
+
+  area.innerHTML = tableHTML(
+    ["جنس", "تعداد", "قیمت واحد", "مجموع", "حذف"],
+    saleCart.map((item, idx) => `<tr>
+      <td>${safeText(item.productName)}</td>
+      <td>${item.quantity}</td>
+      <td>${money(item.unitPrice)}</td>
+      <td>${money(item.total)}</td>
+      <td><button type="button" data-remove-cart="${idx}">حذف</button></td>
+    </tr>`)
+  );
+}
 
 function renderSales() {
   const select = $("saleProductId");
-
   if (select) {
     const oldValue = select.value;
     select.innerHTML = `
       <option value="">ابتدا جنس را انتخاب کنید</option>
       ${appData.products.map(p => `
         <option value="${p.id}">
-          ${safeText(p.name)} - شماره ${p.id}
-          - موجودی: ${Number(p.quantity || 0)}
+          ${safeText(p.name)} - قیمت: ${money(p.price)} - موجودی: ${Number(p.quantity || 0)}
         </option>
       `).join("")}`;
-
-    if (appData.products.some(p => String(p.id) === oldValue)) {
-      select.value = oldValue;
-    }
+    if (appData.products.some(p => String(p.id) === oldValue)) select.value = oldValue;
   }
 
   const custSelect = $("saleCustomerId");
@@ -482,23 +504,22 @@ function renderSales() {
     const oldCust = custSelect.value;
     custSelect.innerHTML = '<option value="">مشتری گذری (فروش نقدی)</option>' +
       appData.customers.map(c => `<option value="${c.id}">${safeText(c.name)}</option>`).join("");
-    if (appData.customers.some(c => String(c.id) === oldCust)) {
-      custSelect.value = oldCust;
-    }
+    if (appData.customers.some(c => String(c.id) === oldCust)) custSelect.value = oldCust;
   }
+
+  renderSaleCart();
 
   const area = $("salesList");
   if (!area) return;
 
   area.innerHTML = tableHTML(
-    ["شماره", "جنس", "مشتری", "نوع", "تعداد", "قیمت واحد", "مجموع", "تاریخ", "عملیات"],
+    ["شماره", "شرح اجناس", "مشتری", "نوع", "تعداد کل", "مجموع", "تاریخ", "عملیات"],
     appData.sales.map(s => `<tr>
       <td>${s.id}</td>
       <td>${safeText(s.productName)}</td>
       <td>${safeText(s.customerName || "مشتری گذری")}</td>
       <td>${s.paymentType === "credit" ? "نسیه" : "نقدی"}</td>
       <td>${Number(s.quantity || 0)}</td>
-      <td>${money(s.unitPrice)}</td>
       <td>${money(s.total)}</td>
       <td>${safeText(s.createdAt || "")}</td>
       <td>${actionButton("چاپ بل", "print-sale", s.id)}</td>
@@ -506,112 +527,138 @@ function renderSales() {
   );
 }
 
-
-  const area = $("salesList");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["شماره", "جنس", "مشتری", "نوع", "تعداد", "قیمت واحد", "مجموع", "تاریخ"],
-    appData.sales.map(s => `<tr>
-      <td>${s.id}</td>
-      <td>${safeText(s.productName)}</td>
-      <td>${safeText(s.customerName || "مشتری گذری")}</td>
-      <td>${s.paymentType === "credit" ? "نسیه" : "نقدی"}</td>
-      <td>${Number(s.quantity || 0)}</td>
-      <td>${money(s.unitPrice)}</td>
-      <td>${money(s.total)}</td>
-      <td>${safeText(s.createdAt || "")}</td>
-    </tr>`)
-  );
-}
-
-async function submitSale(event) {
+function handleAddToCart(event) {
   event.preventDefault();
 
   const productId = Number($("saleProductId").value);
   const quantity = Number($("saleQuantity").value);
-  const customerId = Number($("saleCustomerId")?.value || 0);
-  const paymentType = $("salePaymentType")?.value || "cash";
 
-  if (!Number.isInteger(productId) || productId < 1) {
-    alert("لطفاً جنس را از فهرست انتخاب کنید.");
-    return;
-  }
+  if (!Number.isInteger(productId) || productId < 1) return alert("لطفاً جنس را انتخاب کنید.");
+  if (!Number.isInteger(quantity) || quantity < 1) return alert("تعداد باید بیشتر از صفر باشد.");
 
-  if (!Number.isInteger(quantity) || quantity < 1) {
-    alert("تعداد فروش باید عدد صحیح و بیشتر از صفر باشد.");
-    return;
-  }
+  const product = appData.products.find(p => Number(p.id) === productId);
+  if (!product) return alert("جنس پیدا نشد.");
 
-  const product = appData.products.find(p =>
-    Number(p.id) === productId
-  );
+  const existing = saleCart.find(x => x.productId === productId);
+  const totalRequested = quantity + (existing ? existing.quantity : 0);
 
-  if (!product) {
-    alert("جنس انتخاب‌شده در سیستم پیدا نشد.");
-    return;
-  }
-
-  if (Number(product.quantity || 0) < quantity) {
-    alert("موجودی جنس کافی نیست.");
-    return;
-  }
-
-  const customer = appData.customers.find(c => Number(c.id) === customerId);
-  if (paymentType === "credit" && !customer) {
-    alert("برای فروش نسیه باید یک مشتری را از فهرست انتخاب کنید.");
-    return;
+  if (Number(product.quantity || 0) < totalRequested) {
+    return alert(`موجودی کافی نیست. موجودی فعلی: ${Number(product.quantity || 0)}`);
   }
 
   const unitPrice = Number(product.price || 0);
   const costPrice = Number(product.costPrice || 0);
-  const total = unitPrice * quantity;
-  const customerName = customer ? customer.name : "مشتری گذری";
 
-   try {
-    await recordSaleAtomic(productId, quantity, {
+  if (existing) {
+    existing.quantity += quantity;
+    existing.total = existing.quantity * unitPrice;
+    existing.costTotal = existing.quantity * costPrice;
+  } else {
+    saleCart.push({
+      productId,
       productName: product.name,
+      quantity,
+      unitPrice,
+      total: unitPrice * quantity,
+      costTotal: costPrice * quantity
+    });
+  }
+
+  renderSaleCart();
+  if ($("saleBarcodeSearch")) $("saleBarcodeSearch").value = "";
+  if ($("saleQuantity")) $("saleQuantity").value = "1";
+  $("saleBarcodeSearch")?.focus();
+}
+
+async function handleCheckoutSale(event) {
+  event.preventDefault();
+
+  if (!saleCart.length) return alert("سبد خرید خالی است! ابتدا اجناس را به سبد اضافه کنید.");
+
+  const customerId = Number($("saleCustomerId")?.value || 0);
+  const paymentType = $("salePaymentType")?.value || "cash";
+  const customer = appData.customers.find(c => Number(c.id) === customerId);
+
+  if (paymentType === "credit" && !customer) {
+    return alert("برای فروش نسیه باید یک مشتری را از فهرست انتخاب کنید.");
+  }
+
+  const grandTotal = saleCart.reduce((s, x) => s + x.total, 0);
+  const grandCost = saleCart.reduce((s, x) => s + x.costTotal, 0);
+  const totalQty = saleCart.reduce((s, x) => s + x.quantity, 0);
+  const customerName = customer ? customer.name : "مشتری گذری";
+  const summaryNames = saleCart.map(x => `${x.productName} (${x.quantity})`).join("، ");
+
+  try {
+    for (const item of saleCart) {
+      const prod = appData.products.find(p => Number(p.id) === item.productId);
+      if (prod) {
+        await updateRecord("products", {
+          ...prod,
+          quantity: Math.max(0, Number(prod.quantity || 0) - item.quantity)
+        });
+      }
+      await addInventoryMovement({
+        productId: item.productId,
+        productName: item.productName,
+        type: "sale",
+        quantity: item.quantity,
+        note: paymentType === "credit" ? `فروش نسیه به ${customerName}` : "فروش نقدی",
+        createdAt: nowISO()
+      });
+    }
+
+    const saleId = await addRecord("sales", {
+      productName: summaryNames,
+      items: saleCart,
       customerId: customer ? customer.id : null,
       customerName,
       paymentType,
-      unitPrice,
-      total,
-      costTotal: costPrice * quantity,
-      createdAt: nowISO()
-    });
-
-    await addInventoryMovement({
-      productId,
-      productName: product.name,
-      type: "sale",
-      quantity,
-      note: paymentType === "credit" ? `فروش نسیه به ${customerName}` : "فروش نقدی",
+      quantity: totalQty,
+      unitPrice: grandTotal / (totalQty || 1),
+      total: grandTotal,
+      costTotal: grandCost,
       createdAt: nowISO()
     });
 
     if (paymentType === "cash") {
       await addRecord("cashTransactions", {
-        description: `فروش نقدی: ${product.name}`,
+        description: `فروش نقدی (بل #${saleId})`,
         type: "income",
-        amount: total,
+        amount: grandTotal,
         createdAt: nowISO()
       });
-    }
-
-    if (paymentType === "credit" && customer) {
+    } else if (paymentType === "credit" && customer) {
       await updateRecord("customers", {
         ...customer,
-        debt: Number(customer.debt || 0) + total
+        debt: Number(customer.debt || 0) + grandTotal
       });
     }
 
+    const receiptData = {
+      id: saleId,
+      productName: summaryNames,
+      items: [...saleCart],
+      customerName,
+      paymentType,
+      quantity: totalQty,
+      unitPrice: grandTotal,
+      total: grandTotal,
+      createdAt: nowISO()
+    };
+
+    saleCart = [];
     event.target.reset();
     await refreshApp();
-    alert("فروش با موفقیت ثبت شد. مجموع: " + money(total));
+
+    if (confirm(`فروش با موفقیت ثبت شد! مجموع: ${money(grandTotal)}\nآیا بل چاپ شود؟`)) {
+      printSaleReceipt(receiptData);
+    }
   } catch (error) {
     alert("خطا در ثبت فروش: " + error.message);
   }
 }
+
 
 
 

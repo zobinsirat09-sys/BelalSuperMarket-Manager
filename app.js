@@ -177,6 +177,7 @@ const todayProfitAmount = todaySalesItems.reduce(
     customerDebt: money(customerDebt),
     supplierDebt: money(supplierDebt),
     netProfit: money(profit)
+    todayProfit: money(todayProfitAmount)
   };
 
   Object.entries(values).forEach(([id, value]) => {

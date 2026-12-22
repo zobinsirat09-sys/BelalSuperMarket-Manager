@@ -1,5 +1,8 @@
 
-// Belal SuperMarket - Firebase Firestore Database
+// ==========================================
+// سیستم مدیریت سوپرمارکیت بلال
+// اتصال و مدیریت دیتابیس Firebase Firestore
+// ==========================================
 
 const DATABASE_OWNER_UID = "uhCE2eQzK9NmOKCeNKRrVyq1pla2";
 
@@ -12,7 +15,12 @@ const DATABASE_TABLES = [
   "customers",
   "suppliers",
   "users",
-  "expenses"
+  "expenses",
+  "cashTransactions",
+  "returns",
+  "payroll",
+  "activityLogs",
+  "settings"
 ];
 
 // بررسی دسترسی مالک
@@ -30,33 +38,48 @@ function checkDatabaseOwner() {
   return user;
 }
 
-// بررسی نام جدول
+// بررسی نام بخش دیتابیس
 function checkDatabaseTable(table) {
   if (!DATABASE_TABLES.includes(table)) {
-    throw new Error("نام بخش دیتابیس معتبر نیست.");
+    throw new Error("نام بخش دیتابیس معتبر نیست: " + table);
+  }
+}
+
+// بررسی معلومات ورودی
+function checkRecordData(data) {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  ) {
+    throw new Error("معلومات واردشده معتبر نیست.");
   }
 }
 
 // آماده‌سازی دیتابیس
 async function openDatabase() {
-  if (!window.firebaseDB) {
+  if (!window.firebaseDB || !window.firebaseAuth) {
     throw new Error("Firebase هنوز بارگذاری نشده است.");
   }
 
+  checkDatabaseOwner();
   return true;
 }
 
-// ثبت معلومات جدید
+// ساخت شماره خودکار برای ثبت
 async function addRecord(table, data) {
   checkDatabaseTable(table);
+  checkRecordData(data);
   checkDatabaseOwner();
 
   const firestore = window.firebaseDB;
-  const counterRef = firestore.collection("systemCounters").doc(table);
+  const counterRef = firestore
+    .collection("systemCounters")
+    .doc(table);
 
   let newId = 0;
 
-  await firestore.runTransaction(async (transaction) => {
+  await firestore.runTransaction(async transaction => {
     const counterDoc = await transaction.get(counterRef);
 
     const currentId = counterDoc.exists
@@ -82,13 +105,12 @@ async function addRecord(table, data) {
   return newId;
 }
 
-// خواندن تمام معلومات
+// خواندن تمام معلومات یک بخش
 async function getAllRecords(table) {
   checkDatabaseTable(table);
 
   const user = window.firebaseAuth?.currentUser;
 
-  // پیش از ورود، اطلاعاتی خوانده نمی‌شود
   if (!user) {
     return [];
   }
@@ -106,6 +128,41 @@ async function getAllRecords(table) {
   return records;
 }
 
+// خواندن یک سند با شماره
+async function getRecord(table, id) {
+  checkDatabaseTable(table);
+  checkDatabaseOwner();
+
+  const snapshot = await window.firebaseDB
+    .collection(table)
+    .doc(String(id))
+    .get();
+
+  if (!snapshot.exists) {
+    return null;
+  }
+
+  return snapshot.data();
+}
+
+// اصلاح معلومات بدون حذف فیلدهای دیگر
+async function updateRecord(table, data) {
+  checkDatabaseTable(table);
+  checkRecordData(data);
+  checkDatabaseOwner();
+
+  if (data.id === undefined || data.id === null) {
+    throw new Error("شماره معلومات برای اصلاح موجود نیست.");
+  }
+
+  await window.firebaseDB
+    .collection(table)
+    .doc(String(data.id))
+    .set(data, { merge: true });
+
+  return data.id;
+}
+
 // حذف معلومات
 async function deleteRecord(table, id) {
   checkDatabaseTable(table);
@@ -119,21 +176,126 @@ async function deleteRecord(table, id) {
   return true;
 }
 
-// اصلاح معلومات
-async function updateRecord(table, data) {
-  checkDatabaseTable(table);
-  checkDatabaseOwner();
+// ==========================================
+// ثبت فروش و کاهش موجودی در یک تراکنش
+// ==========================================
 
-  if (data.id === undefined || data.id === null) {
-    throw new Error("شماره معلومات برای اصلاح موجود نیست.");
+async function recordSaleAtomic(productId, quantity, saleData) {
+  checkDatabaseOwner();
+  checkRecordData(saleData);
+
+  const id = Number(productId);
+  const qty = Number(quantity);
+
+  if (!Number.isInteger(id) || id < 1) {
+    throw new Error("شماره جنس معتبر نیست.");
   }
 
-  await window.firebaseDB
-    .collection(table)
-    .doc(String(data.id))
-    .set(data);
+  if (!Number.isInteger(qty) || qty < 1) {
+    throw new Error("تعداد فروش معتبر نیست.");
+  }
 
-  return data.id;
+  const firestore = window.firebaseDB;
+
+  const productRef = firestore
+    .collection("products")
+    .doc(String(id));
+
+  const counterRef = firestore
+    .collection("systemCounters")
+    .doc("sales");
+
+  let newSaleId = 0;
+
+  await firestore.runTransaction(async transaction => {
+    const productDoc = await transaction.get(productRef);
+    const counterDoc = await transaction.get(counterRef);
+
+    if (!productDoc.exists) {
+      throw new Error("جنس مورد نظر پیدا نشد.");
+    }
+
+    const product = productDoc.data();
+    const currentQuantity = Number(product.quantity || 0);
+
+    if (currentQuantity < qty) {
+      throw new Error("موجودی جنس کافی نیست.");
+    }
+
+    const currentId = counterDoc.exists
+      ? Number(counterDoc.data().lastId || 0)
+      : 0;
+
+    newSaleId = currentId + 1;
+
+    const saleRef = firestore
+      .collection("sales")
+      .doc(String(newSaleId));
+
+    transaction.update(productRef, {
+      quantity: currentQuantity - qty
+    });
+
+    transaction.set(counterRef, {
+      lastId: newSaleId
+    });
+
+    transaction.set(saleRef, {
+      ...saleData,
+      id: newSaleId,
+      productId: id,
+      quantity: qty
+    });
+  });
+
+  return newSaleId;
 }
 
-console.log("Belal SuperMarket Firestore Database Ready");
+// ==========================================
+// ثبت حرکت موجودی گدام
+// ==========================================
+
+async function addInventoryMovement(data) {
+  checkDatabaseOwner();
+  checkRecordData(data);
+
+  const allowedTypes = [
+    "purchase",
+    "sale",
+    "return",
+    "damage",
+    "adjustment",
+    "transfer"
+  ];
+
+  if (!allowedTypes.includes(data.type)) {
+    throw new Error("نوع حرکت گدام معتبر نیست.");
+  }
+
+  if (!Number.isFinite(Number(data.quantity)) ||
+      Number(data.quantity) <= 0) {
+    throw new Error("تعداد حرکت گدام باید بیشتر از صفر باشد.");
+  }
+
+  return await addRecord("inventory", {
+    ...data,
+    createdAt: data.createdAt || new Date().toISOString()
+  });
+}
+
+// ==========================================
+// بررسی اتصال دیتابیس
+// ==========================================
+
+async function testDatabaseConnection() {
+  checkDatabaseOwner();
+
+  await window.firebaseDB
+    .collection("systemCounters")
+    .limit(1)
+    .get();
+
+  return true;
+}
+
+console.log("Belal SuperMarket Database Ready");

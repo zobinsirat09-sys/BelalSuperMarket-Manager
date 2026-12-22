@@ -382,7 +382,13 @@ function renderCustomers() {
       <td>${safeText(c.phone)}</td>
       <td>${money(c.debt)}</td>
     </tr>`)
-  );
+  ); const debtSel = $("debtCustomerId");
+if (debtSel) {
+  const debtors = appData.customers.filter(c => Number(c.debt || 0) > 0);
+  debtSel.innerHTML = '<option value="">انتخاب مشتری قرض‌دار</option>' +
+    debtors.map(c => `<option value="${c.id}">${safeText(c.name)} (${money(c.debt)})</option>`).join("");
+}
+
 }
 
 async function submitCustomer(event) {
@@ -890,7 +896,6 @@ document.addEventListener("click", event => {
     $("purchaseNewProductFields").style.display = "none";
   }
 });
-
 // ==========================================
 // مصارف
 // ==========================================
@@ -923,9 +928,15 @@ async function submitExpense(event) {
 
   try {
     await addRecord("expenses", { name, amount, createdAt: nowISO() });
+    await addRecord("cashTransactions", {
+      description: `مصرف: ${name}`,
+      type: "expense",
+      amount,
+      createdAt: nowISO()
+    });
     event.target.reset();
     await refreshApp();
-    alert("مصرف ثبت شد.");
+    alert("مصرف ثبت شد و از صندوق کسر گردید.");
   } catch (error) {
     alert("خطا: " + error.message);
   }
@@ -1037,8 +1048,21 @@ function renderReports() {
   const purchasesTotal = appData.purchases.reduce((s, x) => s + Number(x.total || 0), 0);
   const expensesTotal = appData.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
 
+  const summary = {};
+  appData.sales.forEach(s => {
+    const key = s.productName || "نامشخص";
+    if (!summary[key]) summary[key] = { qty: 0, total: 0 };
+    summary[key].qty += Number(s.quantity || 0);
+    summary[key].total += Number(s.total || 0);
+  });
+
+  const topProducts = Object.entries(summary)
+    .sort((a, b) => b[1].qty - a[1].qty)
+    .slice(0, 5);
+
   area.innerHTML = `
     <button type="button" onclick="window.print()">چاپ گزارش</button>
+    <h3>خلاصه عملکرد کلی</h3>
     ${tableHTML(
       ["بخش", "تعداد یا مبلغ"],
       [
@@ -1049,15 +1073,20 @@ function renderReports() {
         `<tr><td>مجموع خرید</td><td>${money(purchasesTotal)}</td></tr>`,
         `<tr><td>مجموع مصارف</td><td>${money(expensesTotal)}</td></tr>`
       ]
+    )}
+    <h3>۵ کالای پرفروش فروشگاه</h3>
+    ${tableHTML(
+      ["نام جنس", "تعداد فروش‌رفته", "مجموع فروش"],
+      topProducts.map(([name, info]) => `<tr><td>${safeText(name)}</td><td>${info.qty}</td><td>${money(info.total)}</td></tr>`)
     )}`;
 }
 
 // ==========================================
-// ساخت فرم‌های اضافی
+// ساخت فرم‌های اضافی (در صورت نیاز)
 // ==========================================
 
 function createExtraForms() {
-  if ($("categoriesList")) {
+  if ($("categoriesList") && !$("categoryForm")) {
     $("categoriesList").innerHTML = `
       <form id="categoryForm">
         <input id="categoryName" type="text" placeholder="نام دسته‌بندی" required>
@@ -1066,39 +1095,25 @@ function createExtraForms() {
       <div id="categoryTable"></div>`;
   }
 
-  if ($("purchasesList")) {
+  if ($("purchasesList") && !$("purchaseForm")) {
     $("purchasesList").innerHTML = `
       <form id="purchaseForm">
-
         <label>جست‌وجوی جنس موجود</label>
-        <input id="purchaseProductSearch" type="text"
-          placeholder="نام جنس، بارکد یا برند را بنویسید"
-          autocomplete="off">
-
+        <input id="purchaseProductSearch" type="text" placeholder="نام جنس، بارکد یا برند را بنویسید" autocomplete="off">
         <input id="purchaseProductId" type="hidden">
         <div id="purchaseProductResults"></div>
-
         <hr>
-
         <label style="display:block;margin:12px 0;">
           <input id="purchaseNewProduct" type="checkbox">
           جنس جدید است و قبلاً در سیستم ثبت نشده
         </label>
-
         <div id="purchaseNewProductFields" style="display:none;border:1px solid #ccc;padding:12px;border-radius:8px;margin:10px 0;">
-
           <label>نام جنس جدید</label>
-          <input id="purchaseNewName" type="text"
-            placeholder="نام جنس جدید">
-
+          <input id="purchaseNewName" type="text" placeholder="نام جنس جدید">
           <label>بارکد</label>
-          <input id="purchaseNewBarcode" type="text"
-            placeholder="بارکد جنس (اختیاری)">
-
+          <input id="purchaseNewBarcode" type="text" placeholder="بارکد جنس (اختیاری)">
           <label>برند</label>
-          <input id="purchaseNewBrand" type="text"
-            placeholder="نام برند (اختیاری)">
-
+          <input id="purchaseNewBrand" type="text" placeholder="نام برند (اختیاری)">
           <label>واحد جنس</label>
           <select id="purchaseNewUnit">
             <option value="عدد">عدد</option>
@@ -1109,37 +1124,24 @@ function createExtraForms() {
             <option value="لیتر">لیتر</option>
             <option value="متر">متر</option>
           </select>
-
           <label>قیمت فروش هر واحد</label>
-          <input id="purchaseNewPrice" type="number"
-            min="0" step="0.01" placeholder="قیمت فروش">
+          <input id="purchaseNewPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش">
         </div>
-
         <hr>
-
         <label>تعداد خرید</label>
-        <input id="purchaseQuantity" type="number"
-          min="1" step="1" placeholder="تعداد خرید" required>
-
+        <input id="purchaseQuantity" type="number" min="1" step="1" placeholder="تعداد خرید" required>
         <label>قیمت خرید هر واحد</label>
-        <input id="purchaseCost" type="number"
-          min="0.01" step="0.01" placeholder="قیمت خرید" required>
-
+        <input id="purchaseCost" type="number" min="0.01" step="0.01" placeholder="قیمت خرید" required>
         <label>نام عمده‌فروش</label>
-        <input id="purchaseSupplier" type="text"
-          placeholder="نام عمده‌فروش">
-
+        <input id="purchaseSupplier" type="text" placeholder="نام عمده‌فروش">
         <label>مبلغ پرداخت‌شده</label>
-        <input id="purchasePaid" type="number"
-          min="0" step="0.01" placeholder="پرداخت‌شده" required>
-
+        <input id="purchasePaid" type="number" min="0" step="0.01" placeholder="پرداخت‌شده" required>
         <button type="submit">ثبت خرید</button>
       </form>
-
       <div id="purchaseTable"></div>`;
   }
 
-  if ($("suppliersList")) {
+  if ($("suppliersList") && !$("supplierForm")) {
     $("suppliersList").innerHTML = `
       <form id="supplierForm">
         <input id="supplierName" type="text" placeholder="نام عمده‌فروش" required>
@@ -1149,13 +1151,13 @@ function createExtraForms() {
       <div id="supplierTable"></div>`;
   }
 
-  if ($("warehouseList")) {
+  if ($("warehouseList") && !$("warehouseTable")) {
     $("warehouseList").innerHTML = `
       <p>فهرست موجودی فعلی اجناس:</p>
       <div id="warehouseTable"></div>`;
   }
 
-  if ($("capitalList")) {
+  if ($("capitalList") && !$("capitalForm")) {
     $("capitalList").innerHTML = `
       <form id="capitalForm">
         <input id="capitalDescription" type="text" placeholder="شرح دریافت یا پرداخت" required>
@@ -1218,6 +1220,7 @@ function connectAllForms() {
   connectForm("productForm", submitProduct);
   connectForm("saleForm", submitSale);
   connectForm("customerForm", submitCustomer);
+  connectForm("payDebtForm", submitPayDebt);
   connectForm("expenseForm", submitExpense);
   connectForm("categoryForm", submitCategory);
   connectForm("purchaseForm", submitPurchase);

@@ -95,7 +95,8 @@ function numberValue(id) {
 
 async function refreshApp() {
   if (!window.firebaseAuth?.currentUser ||
-      window.firebaseAuth.currentUser.uid !== OWNER_UID) return;
+      !ALLOWED_UIDS.includes(window.firebaseAuth.currentUser.uid)) return;
+
 
   const tables = [
     "products", "customers", "sales", "expenses",

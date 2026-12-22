@@ -1584,7 +1584,7 @@ function connectAuthentication() {
         const result = await window.firebaseAuth
           .signInWithEmailAndPassword(email, password);
 
-        if (result.user.uid !== OWNER_UID) {
+        if (!ALLOWED_UIDS.includes(result.user.uid)) {
           await window.firebaseAuth.signOut();
           $("loginMessage").textContent = "این حساب اجازه ورود ندارد.";
           return;
@@ -1601,7 +1601,7 @@ function connectAuthentication() {
   }
 
   window.firebaseAuth.onAuthStateChanged(async user => {
-    if (user && user.uid === OWNER_UID) {
+    if (user && ALLOWED_UIDS.includes(user.uid)) {
       setSystemVisibility(true);
       showPage("dashboard");
 
@@ -1619,6 +1619,7 @@ function connectAuthentication() {
     }
   });
 }
+
 
 // ==========================================
 // شروع سیستم

@@ -1101,7 +1101,7 @@ async function submitStockAdjust(event) {
   event.preventDefault();
 
   const productId = Number($("adjustProductId")?.value || 0);
-  const type = $("adjustType")?.value || "waste";
+  const type = $("adjustType")?.value || "damage";
   const quantity = Number($("adjustQuantity")?.value || 0);
   const note = $("adjustNote")?.value.trim() || "";
 
@@ -1110,11 +1110,11 @@ async function submitStockAdjust(event) {
   if (!Number.isInteger(quantity) || quantity < 1) return alert("تعداد باید بیشتر از صفر باشد.");
 
   const currentQty = Number(product.quantity || 0);
-  if (type === "waste" && currentQty < quantity) {
+  if (type === "damage" && currentQty < quantity) {
     return alert("تعداد ضایعات از موجودی فعلی گدام بیشتر است.");
   }
 
-  const newQty = type === "waste" ? currentQty - quantity : currentQty + quantity;
+  const newQty = type === "damage" ? currentQty - quantity : currentQty + quantity;
 
   try {
     await updateRecord("products", { ...product, quantity: newQty });
@@ -1124,11 +1124,11 @@ async function submitStockAdjust(event) {
       productName: product.name,
       type,
       quantity,
-      note: (type === "waste" ? "ضایعات: " : "مرجوعی: ") + note,
+      note: (type === "damage" ? "ضایعات: " : "مرجوعی: ") + note,
       createdAt: nowISO()
     });
 
-    if (type === "waste") {
+    if (type === "damage") {
       const lossAmount = quantity * Number(product.costPrice || 0);
       if (lossAmount > 0) {
         await addRecord("expenses", {

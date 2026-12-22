@@ -197,8 +197,10 @@
       <h2>ثبت فروش</h2>
 
       <form id="saleForm">
-        <input id="saleProductId" type="number"
-          min="1" placeholder="شماره جنس" required>
+<label for="saleProductId">انتخاب جنس</label>
+<select id="saleProductId" required>
+  <option value="">ابتدا جنس را انتخاب کنید</option>
+</select>
 
         <input id="saleQuantity" type="number"
           min="1" step="1" placeholder="تعداد فروش" required>

@@ -1295,7 +1295,15 @@ function createExtraForms() {
 
 document.addEventListener("click", async event => {
   const button = event.target.closest("[data-action]");
+    const removeCartBtn = event.target.closest("[data-remove-cart]");
+  if (removeCartBtn) {
+    saleCart.splice(Number(removeCartBtn.dataset.removeCart), 1);
+    renderSaleCart();
+    return;
+  }
+
   if (!button) return;
+
   if (button.dataset.action === "edit-product") {
     const id = Number(button.dataset.id);
     const p = appData.products.find(x => Number(x.id) === id);
@@ -1358,7 +1366,87 @@ document.addEventListener("click", async event => {
       alert("خطا: " + error.message);
     }
   }
+
+  if (button.dataset.action === "print-sale") {
+    const id = Number(button.dataset.id);
+    const sale = appData.sales.find(x => Number(x.id) === id);
+    if (sale) printSaleReceipt(sale);
+  }
 });
+
+// ==========================================
+// جست‌وجوی سریع بارکد در فروش
+// ==========================================
+
+document.addEventListener("input", event => {
+  if (event.target.id === "saleBarcodeSearch") {
+    const q = event.target.value.trim().toLowerCase();
+    const select = $("saleProductId");
+    if (!select || !q) return;
+
+    const exactBarcode = appData.products.find(p => String(p.barcode || "").toLowerCase() === q);
+    if (exactBarcode) {
+      select.value = exactBarcode.id;
+      $("saleQuantity")?.focus();
+      return;
+    }
+
+    const matchName = appData.products.find(p => String(p.name || "").toLowerCase().includes(q));
+    if (matchName) {
+      select.value = matchName.id;
+    }
+  }
+});
+
+// ==========================================
+// چاپ بل (فاکتور) فروش
+// ==========================================
+
+function printSaleReceipt(sale) {
+  const win = window.open("", "_blank", "width=350,height=500");
+  if (!win) return alert("لطفاً اجازه باز شدن پنجره چاپ (Pop-up) را بدهید.");
+
+  const rowsHTML = (sale.items && sale.items.length ? sale.items : [sale]).map(item => `
+    <tr>
+      <td>${safeText(item.productName)}</td>
+      <td>${Number(item.quantity || 0)}</td>
+      <td>${Number(item.unitPrice || 0)}</td>
+      <td>${money(item.total)}</td>
+    </tr>
+  `).join("");
+
+  win.document.write(`
+    <html dir="rtl" lang="fa">
+    <head>
+      <title>بل فروش #${sale.id}</title>
+      <style>
+        body { font-family: Tahoma, sans-serif; padding: 15px; text-align: center; font-size: 13px; }
+        h2 { margin: 0 0 5px; }
+        p { margin: 4px 0; }
+        hr { border: 1px dashed #333; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td, th { padding: 5px; border-bottom: 1px solid #ddd; text-align: right; }
+      </style>
+    </head>
+    <body>
+      <h2>سوپرمارکیت بلال</h2>
+      <p>بل فروش شماره: <strong>${sale.id}</strong></p>
+      <p>تاریخ: ${safeText(String(sale.createdAt || "").replace("T", " ").slice(0, 16))}</p>
+      <p>مشتری: <strong>${safeText(sale.customerName || "مشتری گذری")}</strong> (${sale.paymentType === "credit" ? "نسیه" : "نقدی"})</p>
+      <hr>
+      <table>
+        <tr><th>جنس</th><th>تعداد</th><th>قیمت</th><th>مجموع</th></tr>
+        ${rowsHTML}
+      </table>
+      <hr>
+      <p style="font-size: 15px;"><strong>قابل پرداخت: ${money(sale.total)}</strong></p>
+      <p>از خرید شما سپاسگزاریم!</p>
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
 
 // ==========================================
 // اتصال فرم‌ها
@@ -1374,7 +1462,9 @@ function connectForm(id, handler) {
 
 function connectAllForms() {
   connectForm("productForm", submitProduct);
-  connectForm("saleForm", submitSale);
+  connectForm("addToCartForm", handleAddToCart);
+connectForm("checkoutSaleForm", handleCheckoutSale);
+
   connectForm("customerForm", submitCustomer);
   connectForm("payDebtForm", submitPayDebt);
   connectForm("expenseForm", submitExpense);

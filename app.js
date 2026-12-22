@@ -2,7 +2,11 @@
 // سوپرمارکیت بلال - سیستم مدیریت اصلی
 // ==========================================
 
-const OWNER_UID = "uhCE2eQzK9NmOKCeNKRrVyq1pla2";
+const ALLOWED_UIDS = [
+  "uhCE2eQzK9NmOKCeNKRrVyq1pla2", // مالک (نفر اول)
+  "5bpUqI6RszXvLi9ZMhaHiDs8XAs1"  // نفر دوم
+];
+
 
 let appData = {
   products: [],

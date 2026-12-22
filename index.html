@@ -221,6 +221,7 @@
       </form>
       <div id="purchaseTable">هنوز خریدی ثبت نشده است.</div>
     </section>
+
     <!-- فروش -->
     <section id="sales" class="page">
       <h2>ثبت فروش (سبد خرید)</h2>
@@ -264,8 +265,6 @@
       <h3>تاریخچه فروش‌ها</h3>
       <div id="salesList"></div>
     </section>
-
-
 
     <!-- مشتریان -->
     <section id="customers" class="page">
@@ -317,6 +316,28 @@
     <!-- گدام -->
     <section id="warehouse" class="page">
       <h2>مدیریت گدام</h2>
+
+      <form id="stockAdjustForm" style="margin-bottom: 20px;">
+        <label for="adjustProductId">انتخاب جنس</label>
+        <select id="adjustProductId" required>
+          <option value="">ابتدا جنس را انتخاب کنید</option>
+        </select>
+
+        <label for="adjustType">نوع تغییر گدام</label>
+        <select id="adjustType">
+          <option value="waste">ضایعات / تاریخ‌گذشته (کاهش موجودی)</option>
+          <option value="return">برگشت از فروش / مرجوعی مشتری (افزایش موجودی)</option>
+        </select>
+
+        <label for="adjustQuantity">تعداد</label>
+        <input id="adjustQuantity" type="number" min="1" step="1" placeholder="تعداد" required>
+
+        <label for="adjustNote">علت یا توضیح</label>
+        <input id="adjustNote" type="text" placeholder="مثلاً: تاریخ‌گذشته، شکستگی یا مرجوعی مشتری" required>
+
+        <button type="submit">ثبت در گدام</button>
+      </form>
+
       <div id="warehouseTable">معلومات گدام در این بخش نمایش داده می‌شود.</div>
     </section>
 
@@ -366,11 +387,17 @@
 
     <!-- تنظیمات -->
     <section id="settings" class="page">
-      <h2>تنظیمات سیستم</h2>
+      <h2>تنظیمات و پشتیبان‌گیری سیستم</h2>
       <p>نام فروشگاه: سوپرمارکیت بلال</p>
       <p>واحد پول: افغانی (AFN)</p>
       <p>زبان سیستم: دری</p>
       <p>پایگاه معلومات: Firebase Firestore</p>
+
+      <hr style="margin: 20px 0;">
+
+      <h3>پشتیبان‌گیری و گزارش اکسل</h3>
+      <button type="button" onclick="downloadBackupJSON()">دانلود فایل پشتیبان کامل (JSON)</button>
+      <button type="button" onclick="downloadSalesCSV()">دانلود فایل اکسل فروش‌ها (CSV)</button>
     </section>
 
   </main>

@@ -426,7 +426,15 @@
 
   <!-- اتصال Firebase -->
   <!-- اتصال Firebase -->
+    <!-- اتصال Firebase -->
   <script>
+    const fbHost = "gstatic.com";
+    const fbPath = "/firebasejs/10.14.1/";
+    ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(file => {
+      document.write('<script src="https://' + fbHost + fbPath + file + '"><\/script>');
+    });
+  </script>
+
     const fbScripts = [
       "firebase-app-compat.js",
       "firebase-auth-compat.js",

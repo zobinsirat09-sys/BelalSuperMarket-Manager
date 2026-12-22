@@ -620,10 +620,25 @@ async function submitPurchase(event) {
     return;
   }
 
-  let product = null;
-  let productId = 0;
+let product = null;
+let productId = 0;
 
-  try {
+// جلوگیری از ثبت چندباره خرید
+const purchaseForm = event.currentTarget;
+
+if (purchaseForm.dataset.submitting === "yes") {
+  return;
+}
+
+purchaseForm.dataset.submitting = "yes";
+
+const submitButton = purchaseForm.querySelector('button[type="submit"]');
+
+if (submitButton) {
+  submitButton.disabled = true;
+}
+
+try {
     if (isNewProduct) {
       const newName = $("purchaseNewName").value.trim();
       const newBarcode = $("purchaseNewBarcode").value.trim();

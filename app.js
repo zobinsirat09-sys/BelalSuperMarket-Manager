@@ -45,11 +45,14 @@ function safeText(value) {
 }
 
 function showPage(id) {
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.remove("active");
-  });
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   if ($(id)) $(id).classList.add("active");
+
+  document.querySelectorAll(".menu button").forEach(btn => {
+    btn.classList.toggle("active-nav", btn.getAttribute("onclick")?.includes(`'${id}'`));
+  });
 }
+
 
 function setSystemVisibility(loggedIn) {
   [".header", ".menu", ".container", "footer"].forEach(selector => {

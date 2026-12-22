@@ -1,7 +1,7 @@
 
-// Belal SuperMarket Service Worker
+// سوپرمارکیت بلال - ذخیره فایل‌ها برای دسترسی آفلاین
 
-const CACHE_NAME = "belal-supermarket-v1";
+const CACHE_NAME = "belal-supermarket-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -9,11 +9,11 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./app.js",
   "./database.js",
-  "./manifest.json",
-  "./icon.png"
+  "./firebase.js",
+  "./manifest.json"
 ];
 
-// نصب و ذخیره فایل‌های سیستم
+// نصب نسخه جدید
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -22,22 +22,27 @@ self.addEventListener("install", event => {
   );
 });
 
-// فعال‌سازی نسخه جدید
+// حذف نسخه‌های قدیمی
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
+    caches.keys().then(keys =>
+      Promise.all(
         keys
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
-// دسترسی به فایل‌ها در حالت آفلاین
+// دریافت فایل‌ها
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+
+  const requestURL = new URL(event.request.url);
+
+  // فایل‌های Firebase و منابع بیرونی از شبکه دریافت شوند
+  if (requestURL.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(event.request)
@@ -50,15 +55,19 @@ self.addEventListener("fetch", event => {
         }
         return response;
       })
-      .catch(() => {
-        return caches.match(event.request).then(cached => {
+      .catch(() =>
+        caches.match(event.request).then(cached => {
           if (cached) return cached;
 
           if (event.request.mode === "navigate") {
             return caches.match("./index.html");
           }
-        });
-      })
+
+          return new Response("در حالت آفلاین این فایل موجود نیست.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+        })
+      )
   );
 });
-

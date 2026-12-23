@@ -858,13 +858,18 @@ async function handleCheckoutSale(event) {
     event.target.reset();
     await refreshApp();
 
-    if (finalPhone && (paymentType === "credit" || paymentType === "partial" || confirm("آیا بل به واتساپ مشتری ارسال شود؟"))) {
-      sendReceiptToWhatsApp(receiptData);
-    }
-
-    if (confirm(`فروش ثبت شد!\nدریافت نقدی: ${money(paidAmount)} | باقی قرض: ${money(debtAmount)}\nآیا بل پرینت شود؟`)) {
+      if (confirm(`فروش ثبت شد!\nدریافت نقدی: ${money(paidAmount)} | باقی قرض: ${money(debtAmount)}\nآیا بل پرینت شود؟`)) {
       printSaleReceipt(receiptData);
     }
+
+    if (finalPhone) {
+      setTimeout(() => {
+        if (confirm("آیا بل به واتساپ مشتری ارسال شود؟")) {
+          sendReceiptToWhatsApp(receiptData);
+        }
+      }, 600);
+    }
+
   } catch (error) {
     alert("خطا در ثبت فروش: " + error.message);
   }

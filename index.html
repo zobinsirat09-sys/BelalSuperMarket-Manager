@@ -126,6 +126,11 @@
         </div>
       </div>
 
+      <div class="dashboard-box" id="duePromisesBox" style="border: 2px solid #dc2626; background: #fef2f2; display: none;">
+        <h3 style="color: #dc2626;">🔔 هشدار سررسید قرض مشتریان (وعده پرداخت رسیده است)</h3>
+        <div id="duePromisesList"></div>
+      </div>
+
       <div class="dashboard-box">
         <h3>⏳ هشدار تاریخ انقضا (کمتر از ۳۰ روز)</h3>
         <div id="expiringList">هنوز معلوماتی موجود نیست.</div>
@@ -339,6 +344,9 @@
           <input id="saleCustomerName" list="customersDataList" type="text" placeholder="مشتری گذری (یا نام مشتری را تایپ کنید)">
           <datalist id="customersDataList"></datalist>
 
+          <label for="saleCustomerPhone">شماره واتساپ مشتری (برای ارسال بل - اختیاری)</label>
+          <input id="saleCustomerPhone" type="tel" placeholder="مثلاً: 0799123456">
+
           <label for="salePaymentType">نوع پرداخت</label>
           <select id="salePaymentType" onchange="togglePartialPaymentBox()">
             <option value="cash">نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)</option>
@@ -352,14 +360,18 @@
             <p id="saleRemainingDebtText" style="margin:6px 0 0; color:#dc2626; font-weight:bold;">مبلغ باقی‌مانده (قرض مشتری): 0 افغانی</p>
           </div>
 
-          <button type="submit">✅ ثبت نهایی فروش و چاپ بل</button>
+          <div id="dueDateBox" style="display:none; background:#fef2f2; padding:12px; border-radius:8px; border:1px solid #f87171; margin-top:8px;">
+            <label for="saleDueDate">📅 تاریخ وعده پرداخت مشتری (سررسید قرض)</label>
+            <input id="saleDueDate" type="date">
+          </div>
+
+          <button type="submit">✅ ثبت نهایی فروش، ارسال واتساپ و چاپ بل</button>
         </form>
       </div>
 
       <h3>📜 تاریخچه فروش‌ها</h3>
       <div id="salesList"></div>
     </section>
-
     <!-- مشتریان -->
     <section id="customers" class="page">
       <h2>👥 مدیریت مشتریان</h2>
@@ -368,7 +380,7 @@
         <label for="customerName">نام مشتری</label>
         <input id="customerName" type="text" placeholder="نام و تخلص مشتری" required>
 
-        <label for="customerPhone">شماره تماس</label>
+        <label for="customerPhone">شماره تماس / واتساپ</label>
         <input id="customerPhone" type="tel" placeholder="مثلاً: 0799000000">
 
         <label for="customerAddress">آدرس یا ملاحظات (اختیاری)</label>
@@ -527,8 +539,7 @@
           <label for="reportEndDate">تا تاریخ</label>
           <input id="reportEndDate" type="date" onchange="renderReports()">
         </div>
-                <button type="button" onclick="getEl('reportStartDate').value=''; getEl('reportEndDate').value=''; renderReports();" style="background: #64748b;">نمایش کل تاریخ</button>
-
+        <button type="button" onclick="getEl('reportStartDate').value=''; getEl('reportEndDate').value=''; renderReports();" style="background: #64748b;">نمایش کل تاریخ</button>
         <button type="button" onclick="window.print()">🖨️ چاپ گزارش</button>
       </div>
 
@@ -571,7 +582,6 @@
     document.write('<script src="https://' + qrHost + qrPath + '"><\/script>');
   </script>
 
-
   <!-- اتصال Firebase -->
   <script>
     const fbHost = "gstatic.com";
@@ -583,7 +593,7 @@
 
   <script src="firebase.js"></script>
   <script src="database.js"></script>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=40"></script>
 
   <!-- آفلاین و PWA -->
   <script>

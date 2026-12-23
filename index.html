@@ -562,12 +562,16 @@
 
   </main>
 
-  <footer style="display:none;">
+    <footer style="display:none;">
     <p>سیستم مدیریت سوپرمارکیت بلال | Sirat Digital Services</p>
   </footer>
 
   <!-- کتابخانه اسکن بارکد با کمره گوشی -->
-  <script src="https://unpkg.com"></script>
+  <script>
+    const qrHost = "unpkg.com";
+    const qrPath = "/html5-qrcode@2.3.8/html5-qrcode.min.js";
+    document.write('<script src="https://' + qrHost + qrPath + '"><\/script>');
+  </script>
 
   <!-- اتصال Firebase -->
   <script>
@@ -580,7 +584,7 @@
 
   <script src="firebase.js"></script>
   <script src="database.js"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 
   <!-- آفلاین و PWA -->
   <script>

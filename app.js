@@ -1700,8 +1700,7 @@ document.addEventListener("click", async event => {
     }
   }
 
-  if (action === "delete-product") {
-    if (!confirm("آیا از حذف این جنس مطمئن هستید؟")) return;
+   if (action === "delete-product") {
     try {
       await deleteRecord("products", id);
       await refreshApp();
@@ -1716,7 +1715,6 @@ document.addEventListener("click", async event => {
     if (c && Number(c.debt || 0) > 0) {
       return alert("این مشتری هنوز قرض‌دار است و حذف آن مجاز نیست.");
     }
-    if (!confirm("آیا از حذف این مشتری مطمئن هستید؟")) return;
     try {
       await deleteRecord("customers", id);
       await refreshApp();
@@ -1731,7 +1729,6 @@ document.addEventListener("click", async event => {
     if (s && Number(s.debt || 0) > 0) {
       return alert("به این عمده‌فروش بدهکار هستید و حذف آن مجاز نیست.");
     }
-    if (!confirm("آیا از حذف این عمده‌فروش مطمئن هستید؟")) return;
     try {
       await deleteRecord("suppliers", id);
       await refreshApp();

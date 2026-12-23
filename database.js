@@ -6,7 +6,7 @@
 
 const DATABASE_ALLOWED_UIDS = [
   "uhCE2eQzK9NmOKCeNKRrVyq1pla2",
-  "UID_ایمیل_دوم_را_اینجا_بگذارید",
+  "5bpUqI6RszXvLi9ZMhaHiDs8XAs1",
   "UID_ایمیل_سوم_را_اینجا_بگذارید"
 ];
 

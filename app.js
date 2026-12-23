@@ -2004,18 +2004,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 console.log("سیستم سوپرمارکیت بلال آماده است.");
 // ==========================================
-// اصلاح قطعی و نهایی ارسال بل به واتساپ
+// اصلاح قطعی دکمه واتساپ (روی لینک و دکمه)
 // ==========================================
 document.addEventListener("click", function(e) {
-  const btn = e.target.closest("button");
-  if (!btn) return;
+  const el = e.target.closest("a, button");
+  if (!el) return;
 
-  if (btn.textContent.includes("واتساپ") || btn.dataset.action === "wa-sale") {
+  if (el.textContent.includes("واتساپ") || el.dataset.action === "wa-sale") {
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    const id = Number(btn.dataset.id);
-    const sale = appData.sales.find(x => Number(x.id) === id);
+    const row = el.closest("tr");
+    const saleId = Number(el.dataset.id || row?.cells?.[0]?.textContent || 0);
+    const sale = appData.sales.find(x => Number(x.id) === saleId);
+
     if (!sale) return alert("اطلاعات این بل پیدا نشد.");
 
     let phone = String(sale.customerPhone || "").replace(/\D/g, "");

@@ -95,10 +95,9 @@ function numberValue(id) {
 }
 
 // ==========================================
-// اسکنر بارکد با کمره گوشی (پشتیبانی دوگانه)
+// اسکنر بارکد با کمره گوشی
 // ==========================================
 
-let activeStream = null;
 let activeHtml5Scanner = null;
 
 async function startCameraScanner(targetInputId) {
@@ -145,21 +144,6 @@ async function stopCameraScanner(containerId) {
       await activeHtml5Scanner.stop();
       activeHtml5Scanner.clear();
     } catch (e) {}
-    activeHtml5Scanner = null;
-  }
-  if (containerId && getEl(containerId)) {
-    getEl(containerId).innerHTML = "";
-  }
-}
-
-
-function stopCameraScanner(containerId) {
-  if (activeStream) {
-    activeStream.getTracks().forEach(t => t.stop());
-    activeStream = null;
-  }
-  if (activeHtml5Scanner) {
-    activeHtml5Scanner.stop().then(() => activeHtml5Scanner.clear()).catch(() => {});
     activeHtml5Scanner = null;
   }
   if (containerId && getEl(containerId)) {
@@ -261,6 +245,34 @@ function renderDashboard() {
     if (getEl(id)) getEl(id).textContent = value;
   });
 
+  // هشدار سررسید وعده پرداخت مشتریان
+  const dueBox = getEl("duePromisesBox");
+  const dueList = getEl("duePromisesList");
+  if (dueBox && dueList) {
+    const overdueCustomers = appData.customers.filter(c =>
+      Number(c.debt || 0) > 0 && c.dueDate && c.dueDate <= today
+    );
+
+    if (overdueCustomers.length > 0) {
+      dueBox.style.display = "block";
+      dueList.innerHTML = tableHTML(
+        ["نام مشتری", "شماره تماس", "مبلغ قرض", "تاریخ وعده", "پیگیری فوری"],
+        overdueCustomers.map(c => `<tr>
+          <td><strong>${safeText(c.name)}</strong></td>
+          <td>${safeText(c.phone || "ثبت نشده")}</td>
+          <td style="color:#dc2626; font-weight:bold;">${money(c.debt)}</td>
+          <td>${safeText(c.dueDate)}</td>
+          <td>
+            <button type="button" onclick="sendDebtReminderWhatsApp(${c.id})" style="background:#059669; padding:6px 10px; font-size:12px;">📱 پیام واتساپ</button>
+            ${c.phone ? `<a href="tel:${safeText(c.phone)}" style="display:inline-block; background:#0284c7; color:#fff; padding:6px 10px; border-radius:6px; text-decoration:none; font-size:12px;">📞 تماس</a>` : ""}
+          </td>
+        </tr>`)
+      );
+    } else {
+      dueBox.style.display = "none";
+    }
+  }
+
   const low = appData.products.filter(p =>
     Number(p.quantity || 0) <= Number(p.minimumStock || 0)
   );
@@ -303,6 +315,7 @@ function renderDashboard() {
     );
   }
 }
+
 // ==========================================
 // اجناس
 // ==========================================
@@ -420,13 +433,14 @@ function renderCustomers() {
     : appData.customers;
 
   area.innerHTML = tableHTML(
-    ["شماره", "نام مشتری", "تماس", "آدرس", "قرض", "عملیات"],
+    ["شماره", "نام مشتری", "تماس / واتساپ", "آدرس", "قرض", "تاریخ وعده", "عملیات"],
     list.map(c => `<tr>
       <td>${c.id}</td>
       <td>${safeText(c.name)}</td>
       <td>${safeText(c.phone)}</td>
       <td>${safeText(c.address || "")}</td>
       <td>${money(c.debt)}</td>
+      <td>${safeText(c.dueDate || "-")}</td>
       <td>${actionButton("حذف", "delete-customer", c.id)}</td>
     </tr>`)
   );
@@ -454,7 +468,7 @@ async function submitCustomer(event) {
 
   try {
     await addRecord("customers", {
-      name, phone, address, debt: 0, createdAt: nowISO()
+      name, phone, address, debt: 0, dueDate: "", createdAt: nowISO()
     });
     event.target.reset();
     await refreshApp();
@@ -476,9 +490,11 @@ async function submitPayDebt(event) {
   }
 
   try {
+    const remainingDebt = Number(cust.debt) - amount;
     await updateRecord("customers", {
       ...cust,
-      debt: Number(cust.debt) - amount
+      debt: remainingDebt,
+      dueDate: remainingDebt <= 0 ? "" : (cust.dueDate || "")
     });
 
     await addRecord("cashTransactions", {
@@ -497,7 +513,7 @@ async function submitPayDebt(event) {
 }
 
 // ==========================================
-// فروش (ثبت سریع جنس، تخفیف، نقدی/نسیه/نیمه)
+// فروش (ثبت سریع، تخفیف، واتساپ و تاریخ وعده)
 // ==========================================
 
 let saleCart = [];
@@ -555,7 +571,9 @@ async function saveQuickProductToCart() {
 function togglePartialPaymentBox() {
   const type = getEl("salePaymentType")?.value || "cash";
   const box = getEl("partialPaymentBox");
+  const dueBox = getEl("dueDateBox");
   if (box) box.style.display = type === "partial" ? "block" : "none";
+  if (dueBox) dueBox.style.display = (type === "credit" || type === "partial") ? "block" : "none";
   renderSaleCart();
 }
 
@@ -651,7 +669,10 @@ function renderSales() {
         <td>${money(paidAmt)}</td>
         <td>${money(debtAmt)}</td>
         <td>${safeText(String(s.createdAt || "").replace("T", " ").slice(0, 16))}</td>
-        <td>${actionButton("🖨️ چاپ بل", "print-sale", s.id)}</td>
+        <td>
+          ${actionButton("🖨️ چاپ بل", "print-sale", s.id)}
+          ${actionButton("📱 واتساپ", "wa-sale", s.id)}
+        </td>
       </tr>`;
     })
   );
@@ -706,6 +727,8 @@ async function handleCheckoutSale(event) {
   if (!saleCart.length) return alert("سبد خرید خالی است! ابتدا اجناس را به سبد اضافه کنید.");
 
   const typedCustomerName = getEl("saleCustomerName")?.value.trim() || "";
+  const typedCustomerPhone = getEl("saleCustomerPhone")?.value.trim() || "";
+  const saleDueDate = getEl("saleDueDate")?.value || "";
   const paymentType = getEl("salePaymentType")?.value || "cash";
 
   if ((paymentType === "credit" || paymentType === "partial") && !typedCustomerName) {
@@ -743,10 +766,20 @@ async function handleCheckoutSale(event) {
 
     if (!customer && typedCustomerName) {
       const newCustId = await addRecord("customers", {
-        name: typedCustomerName, phone: "", address: "", debt: 0, createdAt: nowISO()
+        name: typedCustomerName, phone: typedCustomerPhone, address: "", debt: 0, dueDate: saleDueDate, createdAt: nowISO()
       });
-      customer = { id: newCustId, name: typedCustomerName, debt: 0 };
+      customer = { id: newCustId, name: typedCustomerName, phone: typedCustomerPhone, debt: 0, dueDate: saleDueDate };
+    } else if (customer) {
+      const updatedCust = {
+        ...customer,
+        phone: typedCustomerPhone || customer.phone || "",
+        dueDate: saleDueDate || customer.dueDate || ""
+      };
+      await updateRecord("customers", updatedCust);
+      customer = updatedCust;
     }
+
+    const finalPhone = typedCustomerPhone || customer?.phone || "";
 
     for (const item of saleCart) {
       const prod = appData.products.find(p => Number(p.id) === item.productId);
@@ -771,6 +804,8 @@ async function handleCheckoutSale(event) {
       items: saleCart,
       customerId: customer ? customer.id : null,
       customerName,
+      customerPhone: finalPhone,
+      dueDate: saleDueDate,
       paymentType,
       quantity: totalQty,
       subTotal,
@@ -803,6 +838,8 @@ async function handleCheckoutSale(event) {
       productName: summaryNames,
       items: [...saleCart],
       customerName,
+      customerPhone: finalPhone,
+      dueDate: saleDueDate,
       paymentType,
       quantity: totalQty,
       subTotal,
@@ -817,16 +854,91 @@ async function handleCheckoutSale(event) {
     if (getEl("saleDiscount")) getEl("saleDiscount").value = "0";
     if (getEl("salePaidNow")) getEl("salePaidNow").value = "0";
     if (getEl("partialPaymentBox")) getEl("partialPaymentBox").style.display = "none";
+    if (getEl("dueDateBox")) getEl("dueDateBox").style.display = "none";
     event.target.reset();
     await refreshApp();
 
-    if (confirm(`فروش ثبت شد!\nدریافت نقدی (صندوق): ${money(paidAmount)}\nباقی قرض مشتری: ${money(debtAmount)}\nآیا بل چاپ شود؟`)) {
+    if (finalPhone && (paymentType === "credit" || paymentType === "partial" || confirm("آیا بل به واتساپ مشتری ارسال شود؟"))) {
+      sendReceiptToWhatsApp(receiptData);
+    }
+
+    if (confirm(`فروش ثبت شد!\nدریافت نقدی: ${money(paidAmount)} | باقی قرض: ${money(debtAmount)}\nآیا بل پرینت شود؟`)) {
       printSaleReceipt(receiptData);
     }
   } catch (error) {
     alert("خطا در ثبت فروش: " + error.message);
   }
 }
+
+function sendReceiptToWhatsApp(sale) {
+  let rawPhone = String(sale.customerPhone || "").replace(/\D/g, "");
+  if (!rawPhone) {
+    rawPhone = prompt("شماره واتساپ مشتری ثبت نشده است. لطفاً شماره واتساپ را وارد کنید (مثلاً 0799123456):") || "";
+    rawPhone = rawPhone.replace(/\D/g, "");
+  }
+  if (!rawPhone) return;
+
+  if (rawPhone.startsWith("0")) {
+    rawPhone = "93" + rawPhone.slice(1);
+  } else if (!rawPhone.startsWith("93") && rawPhone.length === 9) {
+    rawPhone = "93" + rawPhone;
+  }
+
+  const payLabel = sale.paymentType === "credit" ? "نسیه (قرض)" : (sale.paymentType === "partial" ? "نیمه (نقدی و قرض)" : "نقدی");
+  const paidAmt = sale.paidAmount !== undefined ? sale.paidAmount : (sale.paymentType === "credit" ? 0 : sale.total);
+  const debtAmt = sale.debtAmount !== undefined ? sale.debtAmount : (sale.paymentType === "credit" ? sale.total : 0);
+
+  const itemsText = (sale.items && sale.items.length ? sale.items : [sale]).map(item =>
+    `▫️ ${item.productName} | ${item.quantity} × ${item.unitPrice} = ${item.total} افغانی`
+  ).join("\n");
+
+  const msg = [
+    `🏪 *سوپرمارکیت بلال* (شبرغان)`,
+    `🧾 *بل فروش شماره:* #${sale.id}`,
+    `📅 *تاریخ:* ${String(sale.createdAt || "").replace("T", " ").slice(0, 16)}`,
+    `👤 *مشتری:* ${sale.customerName || "مشتری گذری"} (${payLabel})`,
+    `-------------------------`,
+    itemsText,
+    `-------------------------`,
+    Number(sale.discount || 0) > 0 ? `🎁 *تخفیف:* ${sale.discount} افغانی` : "",
+    `💰 *مجموع قابل پرداخت:* ${sale.total} افغانی`,
+    `✅ *پرداخت نقدی:* ${paidAmt} افغانی`,
+    debtAmt > 0 ? `⚠️ *باقی‌مانده قرض این بل:* ${debtAmt} افغانی` : "",
+    sale.dueDate ? `🗓️ *تاریخ وعده پرداخت:* ${sale.dueDate}` : "",
+    `🙏 از خرید شما سپاسگزاریم!`
+  ].filter(Boolean).join("\n");
+
+  const waUrl = "https://" + "wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
+  window.open(waUrl, "_blank");
+}
+
+function sendDebtReminderWhatsApp(customerId) {
+  const c = appData.customers.find(x => Number(x.id) === Number(customerId));
+  if (!c) return;
+
+  let rawPhone = String(c.phone || "").replace(/\D/g, "");
+  if (!rawPhone) {
+    rawPhone = prompt(`شماره واتساپ برای «${c.name}» ثبت نشده است. شماره را وارد کنید:`) || "";
+    rawPhone = rawPhone.replace(/\D/g, "");
+  }
+  if (!rawPhone) return;
+
+  if (rawPhone.startsWith("0")) {
+    rawPhone = "93" + rawPhone.slice(1);
+  } else if (!rawPhone.startsWith("93") && rawPhone.length === 9) {
+    rawPhone = "93" + rawPhone;
+  }
+
+  const msg = [
+    `سلام و احترام خدمت شما *${c.name}* عزیز،`,
+    `از طرف *سوپرمارکیت بلال* یادآوری می‌شود که طبق وعده قبلی (تاریخ ${c.dueDate})، مبلغ *${money(c.debt)}* بابت خرید قبلی نزد شما باقی است.`,
+    `لطفاً جهت تصفیه حساب اقدام فرمایید. با سپاس 🙏`
+  ].join("\n");
+
+  const waUrl = "https://" + "wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
+  window.open(waUrl, "_blank");
+}
+
 
 // ==========================================
 // عمده‌فروشان
@@ -912,8 +1024,9 @@ async function submitPaySupplier(event) {
     alert("خطا: " + error.message);
   }
 }
+
 // ==========================================
-// خرید عمده (با محاسبه زنده باقی‌مانده و تاریخ)
+// خرید عمده
 // ==========================================
 
 function calcPurchasePreview() {
@@ -1116,12 +1229,20 @@ async function submitPurchase(event) {
 }
 
 document.addEventListener("input", event => {
+  if (event.target.id === "saleCustomerName") {
+    const name = event.target.value.trim().toLowerCase();
+    const cust = appData.customers.find(c => String(c.name || "").trim().toLowerCase() === name);
+    if (cust && cust.phone && getEl("saleCustomerPhone")) {
+      getEl("saleCustomerPhone").value = cust.phone;
+    }
+  }
+
   if (event.target.id === "purchaseProductSearch") {
     if (getEl("purchaseProductId")) getEl("purchaseProductId").value = "";
     renderPurchaseProductSearch(event.target.value);
   }
 
-   if (event.target.id === "saleBarcodeSearch") {
+  if (event.target.id === "saleBarcodeSearch") {
     const q = event.target.value.trim().toLowerCase();
     const select = getEl("saleProductId");
     if (!select || !q) return;
@@ -1175,7 +1296,6 @@ document.addEventListener("input", event => {
       updateSaleItemPreview();
     }
   }
-
 });
 
 document.addEventListener("change", event => {
@@ -1533,6 +1653,7 @@ function printSaleReceipt(sale) {
       ${Number(sale.discount || 0) > 0 ? `<p>تخفیف: ${money(sale.discount)}</p>` : ""}
       <p style="font-size: 15px;"><strong>قابل پرداخت: ${money(sale.total)}</strong></p>
       <p>پرداخت نقدی: ${money(paidAmt)} | باقی قرض: ${money(debtAmt)}</p>
+      ${sale.dueDate ? `<p>تاریخ وعده پرداخت: ${safeText(sale.dueDate)}</p>` : ""}
       <p>از خرید شما سپاسگزاریم!</p>
     </body>
     </html>
@@ -1662,7 +1783,6 @@ async function resetAllSystemData() {
   }
 }
 
-
 document.addEventListener("click", async event => {
   const removeCartBtn = event.target.closest("[data-remove-cart]");
   if (removeCartBtn) {
@@ -1709,7 +1829,7 @@ document.addEventListener("click", async event => {
     }
   }
 
-   if (action === "delete-product") {
+  if (action === "delete-product") {
     try {
       await deleteRecord("products", id);
       await refreshApp();
@@ -1750,6 +1870,11 @@ document.addEventListener("click", async event => {
   if (action === "print-sale") {
     const sale = appData.sales.find(x => Number(x.id) === id);
     if (sale) printSaleReceipt(sale);
+  }
+
+  if (action === "wa-sale") {
+    const sale = appData.sales.find(x => Number(x.id) === id);
+    if (sale) sendReceiptToWhatsApp(sale);
   }
 });
 

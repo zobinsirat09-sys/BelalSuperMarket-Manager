@@ -44,8 +44,6 @@ function safeText(value) {
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[c]);
-}
 
   })[c]);
 }

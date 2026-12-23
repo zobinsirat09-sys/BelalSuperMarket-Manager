@@ -1,5 +1,6 @@
 // ==========================================
-// سوپرمارکیت بلال - سیستم مدیریت اصلی
+// سوپرمارکیت بلال - سیستم مدیریت جامع
+// توسعه: Sirat Digital Services
 // ==========================================
 
 const ALLOWED_UIDS = [
@@ -12,14 +13,16 @@ let appData = {
   customers: [],
   sales: [],
   expenses: [],
-  categories: [],
   purchases: [],
   suppliers: [],
   inventory: [],
   cashTransactions: []
 };
 
-const $ = id => document.getElementById(id);
+function getEl(id) {
+  return document.getElementById(id);
+}
+
 const nowISO = () => new Date().toISOString();
 
 function todayISO() {
@@ -49,11 +52,15 @@ function safeText(value) {
 
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  if ($(id)) $(id).classList.add("active");
+  if (getEl(id)) getEl(id).classList.add("active");
 
   document.querySelectorAll(".menu button").forEach(btn => {
     btn.classList.toggle("active-nav", btn.getAttribute("onclick")?.includes(`'${id}'`));
   });
+
+  if (id === "purchases" && getEl("purchaseDate") && !getEl("purchaseDate").value) {
+    getEl("purchaseDate").value = todayISO();
+  }
 }
 
 function setSystemVisibility(loggedIn) {
@@ -62,8 +69,8 @@ function setSystemVisibility(loggedIn) {
     if (el) el.style.display = loggedIn ? "" : "none";
   });
 
-  if ($("loginSection")) {
-    $("loginSection").style.display = loggedIn ? "none" : "block";
+  if (getEl("loginSection")) {
+    getEl("loginSection").style.display = loggedIn ? "none" : "block";
   }
 }
 
@@ -84,11 +91,111 @@ function actionButton(label, action, id) {
 }
 
 function numberValue(id) {
-  return Number($(id)?.value || 0);
+  return Number(getEl(id)?.value || 0);
 }
 
 // ==========================================
-// بارگذاری دیتابیس
+// اسکنر بارکد با کمره گوشی (پشتیبانی دوگانه)
+// ==========================================
+
+let activeStream = null;
+let activeHtml5Scanner = null;
+
+async function startCameraScanner(targetInputId) {
+  const containerId = "scanner-" + targetInputId;
+  const container = getEl(containerId);
+  if (!container) return;
+
+  stopCameraScanner(containerId);
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return alert("مرورگر شما اجازه دسترسی به کمره را نمی‌دهد. مطمئن شوید سایت با HTTPS باز شده است.");
+  }
+
+  if ("BarcodeDetector" in window) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" }
+      });
+      activeStream = stream;
+
+      container.innerHTML = `
+        <video id="${containerId}-video" autoplay playsinline style="width:100%; border-radius:8px; border:2px solid #0284c7;"></video>
+        <button type="button" onclick="stopCameraScanner('${containerId}')" style="background:#dc2626; width:100%; margin-top:6px;">❌ بستن کمره</button>`;
+
+      const video = getEl(`${containerId}-video`);
+      video.srcObject = stream;
+      const detector = new BarcodeDetector();
+
+      const scanLoop = async () => {
+        if (!activeStream) return;
+        try {
+          const barcodes = await detector.detect(video);
+          if (barcodes.length > 0) {
+            const code = barcodes[0].rawValue;
+            const input = getEl(targetInputId);
+            if (input) {
+              input.value = code;
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            stopCameraScanner(containerId);
+            return;
+          }
+        } catch (e) {}
+        requestAnimationFrame(scanLoop);
+      };
+      requestAnimationFrame(scanLoop);
+      return;
+    } catch (err) {
+      alert("خطا در باز کردن کمره: " + err.message);
+      return;
+    }
+  }
+
+  if (typeof Html5Qrcode !== "undefined") {
+    container.innerHTML = `
+      <div id="${containerId}-reader" style="width:100%;"></div>
+      <button type="button" onclick="stopCameraScanner('${containerId}')" style="background:#dc2626; width:100%; margin-top:6px;">❌ بستن کمره</button>`;
+
+    const qr = new Html5Qrcode(`${containerId}-reader`);
+    activeHtml5Scanner = qr;
+    qr.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 240, height: 140 } },
+      decodedText => {
+        const input = getEl(targetInputId);
+        if (input) {
+          input.value = decodedText;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        stopCameraScanner(containerId);
+      },
+      () => {}
+    ).catch(err => {
+      alert("دسترسی به کمره رد شد یا کمره پیدا نشد: " + err);
+      stopCameraScanner(containerId);
+    });
+  } else {
+    alert("این مرورگر از اسکن کمره پشتیبانی نمی‌کند. لطفاً با مرورگر Google Chrome وارد شوید.");
+  }
+}
+
+function stopCameraScanner(containerId) {
+  if (activeStream) {
+    activeStream.getTracks().forEach(t => t.stop());
+    activeStream = null;
+  }
+  if (activeHtml5Scanner) {
+    activeHtml5Scanner.stop().then(() => activeHtml5Scanner.clear()).catch(() => {});
+    activeHtml5Scanner = null;
+  }
+  if (containerId && getEl(containerId)) {
+    getEl(containerId).innerHTML = "";
+  }
+}
+
+// ==========================================
+// بارگذاری دیتابیس و داشبورد
 // ==========================================
 
 async function refreshApp() {
@@ -97,8 +204,7 @@ async function refreshApp() {
 
   const tables = [
     "products", "customers", "sales", "expenses",
-    "categories", "purchases", "suppliers",
-    "inventory", "cashTransactions"
+    "purchases", "suppliers", "inventory", "cashTransactions"
   ];
 
   for (const table of tables) {
@@ -113,7 +219,6 @@ function renderAll() {
   renderCustomers();
   renderSales();
   renderExpenses();
-  renderCategories();
   renderPurchases();
   renderSuppliers();
   renderWarehouse();
@@ -121,12 +226,7 @@ function renderAll() {
   renderDashboard();
   renderAccounting();
   renderReports();
-  updateProductCategoryOptions();
 }
-
-// ==========================================
-// داشبورد
-// ==========================================
 
 function renderDashboard() {
   const today = todayISO();
@@ -185,15 +285,15 @@ function renderDashboard() {
   };
 
   Object.entries(values).forEach(([id, value]) => {
-    if ($(id)) $(id).textContent = value;
+    if (getEl(id)) getEl(id).textContent = value;
   });
 
   const low = appData.products.filter(p =>
     Number(p.quantity || 0) <= Number(p.minimumStock || 0)
   );
 
-  if ($("lowStockList")) {
-    $("lowStockList").innerHTML = tableHTML(
+  if (getEl("lowStockList")) {
+    getEl("lowStockList").innerHTML = tableHTML(
       ["جنس", "موجودی", "حداقل موجودی"],
       low.map(p => `<tr>
         <td>${safeText(p.name)}</td>
@@ -203,62 +303,72 @@ function renderDashboard() {
     );
   }
 
-  if ($("recentSales")) {
+  if (getEl("recentSales")) {
     const latest = [...appData.sales].reverse().slice(0, 5);
-    $("recentSales").innerHTML = tableHTML(
-      ["شرح فروش", "تعداد", "مجموع", "تاریخ"],
-      latest.map(s => `<tr>
-        <td>${safeText(s.productName)}</td>
-        <td>${Number(s.quantity || 0)}</td>
-        <td>${money(s.total)}</td>
-        <td>${safeText(String(s.createdAt || "").replace("T", " ").slice(0, 16))}</td>
-      </tr>`)
+    getEl("recentSales").innerHTML = tableHTML(
+      ["شرح فروش", "مشتری", "نوع", "مجموع", "تاریخ"],
+      latest.map(s => {
+        const payLabel = s.paymentType === "credit" ? "نسیه" : (s.paymentType === "partial" ? "نیمه" : "نقدی");
+        return `<tr>
+          <td>${safeText(s.productName)}</td>
+          <td>${safeText(s.customerName || "مشتری گذری")}</td>
+          <td>${payLabel}</td>
+          <td>${money(s.total)}</td>
+          <td>${safeText(String(s.createdAt || "").replace("T", " ").slice(0, 16))}</td>
+        </tr>`;
+      })
     );
   }
 
-  if ($("expiringList")) {
+  if (getEl("expiringList")) {
     const limit = new Date();
     limit.setDate(limit.getDate() + 30);
     const soon = appData.products.filter(p => p.expiry && new Date(p.expiry) <= limit);
-    $("expiringList").innerHTML = tableHTML(
+    getEl("expiringList").innerHTML = tableHTML(
       ["جنس", "موجودی", "انقضا"],
       soon.map(p => `<tr><td>${safeText(p.name)}</td><td>${p.quantity}</td><td>${safeText(p.expiry)}</td></tr>`)
     );
   }
 }
-
 // ==========================================
 // اجناس
 // ==========================================
 
+function calcProductStockTotal() {
+  const cost = Number(getEl("productCostPrice")?.value || 0);
+  const qty = Number(getEl("productQuantity")?.value || 0);
+  if (getEl("prevProductStockTotal")) {
+    getEl("prevProductStockTotal").textContent = money(cost * qty);
+  }
+}
+
 function renderProducts() {
-  const area = $("productsList");
+  const area = getEl("productsList");
   if (!area) return;
 
-  const q = ($("productTableSearch")?.value || "").trim().toLowerCase();
+  const q = (getEl("productTableSearch")?.value || "").trim().toLowerCase();
   const list = q
     ? appData.products.filter(p =>
         String(p.name || "").toLowerCase().includes(q) ||
         String(p.barcode || "").toLowerCase().includes(q) ||
-        String(p.brand || "").toLowerCase().includes(q) ||
-        String(p.categoryName || "").toLowerCase().includes(q)
+        String(p.brand || "").toLowerCase().includes(q)
       )
     : appData.products;
 
   area.innerHTML = tableHTML(
-    ["شماره", "نام جنس", "بارکد", "برند", "دسته", "واحد",
-     "قیمت خرید", "قیمت فروش", "موجودی", "حداقل موجودی",
-     "انقضا", "محل", "عملیات"],
+    ["شماره", "نام جنس", "بارکد", "برند", "واحد",
+     "قیمت خرید", "قیمت فروش", "موجودی", "ارزش سرمایه", "حداقل",
+     "انقضا", "قفسه", "عملیات"],
     list.map(p => `<tr>
       <td>${p.id}</td>
       <td>${safeText(p.name)}</td>
       <td>${safeText(p.barcode)}</td>
       <td>${safeText(p.brand)}</td>
-      <td>${safeText(p.categoryName || "")}</td>
       <td>${safeText(p.unit || "عدد")}</td>
       <td>${money(p.costPrice)}</td>
       <td>${money(p.price)}</td>
       <td>${Number(p.quantity || 0)}</td>
+      <td>${money(Number(p.quantity || 0) * Number(p.costPrice || 0))}</td>
       <td>${Number(p.minimumStock || 0)}</td>
       <td>${safeText(p.expiry || "")}</td>
       <td>${safeText(p.location || "")}</td>
@@ -273,21 +383,16 @@ function renderProducts() {
 async function submitProduct(event) {
   event.preventDefault();
 
-  const name = $("productName").value.trim();
-  const barcode = $("productBarcode").value.trim();
-  const brand = $("productBrand").value.trim();
-  const categoryId = $("productCategory").value;
-  const category = appData.categories.find(c =>
-    String(c.id) === String(categoryId)
-  );
-
-  const unit = $("productUnit").value;
+  const name = getEl("productName").value.trim();
+  const barcode = getEl("productBarcode").value.trim();
+  const brand = getEl("productBrand").value.trim();
+  const unit = getEl("productUnit").value;
   const costPrice = numberValue("productCostPrice");
   const price = numberValue("productPrice");
   const quantity = numberValue("productQuantity");
   const minimumStock = numberValue("productMinimumStock");
-  const expiry = $("productExpiry").value;
-  const location = $("productLocation").value.trim();
+  const expiry = getEl("productExpiry").value;
+  const location = getEl("productLocation").value.trim();
 
   if (!name || costPrice < 0 || price < 0 ||
       !Number.isInteger(quantity) || quantity < 0 ||
@@ -301,12 +406,8 @@ async function submitProduct(event) {
 
   try {
     const productId = await addRecord("products", {
-      name, barcode, brand,
-      categoryId: category ? category.id : null,
-      categoryName: category ? category.name : "",
-      unit, costPrice, price, quantity, minimumStock,
-      expiry, location,
-      createdAt: nowISO()
+      name, barcode, brand, unit, costPrice, price, quantity, minimumStock,
+      expiry, location, createdAt: nowISO()
     });
 
     if (quantity > 0) {
@@ -321,62 +422,11 @@ async function submitProduct(event) {
     }
 
     event.target.reset();
+    calcProductStockTotal();
     await refreshApp();
-    alert("جنس با موفقیت ثبت شد.");
+    alert("جنس با موفقیت ثبت شد و به ارزش سرمایه گدام اضافه گردید.");
   } catch (error) {
     alert("خطا در ثبت جنس: " + error.message);
-  }
-}
-
-// ==========================================
-// دسته‌بندی
-// ==========================================
-
-function renderCategories() {
-  const area = $("categoryTable");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["شماره", "نام دسته"],
-    appData.categories.map(c => `<tr>
-      <td>${c.id}</td><td>${safeText(c.name)}</td>
-    </tr>`)
-  );
-}
-
-function updateProductCategoryOptions() {
-  const select = $("productCategory");
-  if (!select) return;
-
-  const selected = select.value;
-  select.innerHTML =
-    '<option value="">بدون دسته‌بندی</option>' +
-    appData.categories.map(c =>
-      `<option value="${c.id}">${safeText(c.name)}</option>`
-    ).join("");
-
-  select.value = selected;
-}
-
-async function submitCategory(event) {
-  event.preventDefault();
-
-  const name = $("categoryName").value.trim();
-  if (!name) return;
-
-  if (appData.categories.some(c =>
-    c.name.toLowerCase() === name.toLowerCase()
-  )) {
-    return alert("این دسته قبلاً ثبت شده است.");
-  }
-
-  try {
-    await addRecord("categories", { name, createdAt: nowISO() });
-    event.target.reset();
-    await refreshApp();
-    alert("دسته‌بندی ثبت شد.");
-  } catch (error) {
-    alert("خطا: " + error.message);
   }
 }
 
@@ -385,10 +435,10 @@ async function submitCategory(event) {
 // ==========================================
 
 function renderCustomers() {
-  const area = $("customersList");
+  const area = getEl("customersList");
   if (!area) return;
 
-  const q = ($("customerTableSearch")?.value || "").trim().toLowerCase();
+  const q = (getEl("customerTableSearch")?.value || "").trim().toLowerCase();
   const list = q
     ? appData.customers.filter(c =>
         String(c.name || "").toLowerCase().includes(q) ||
@@ -397,33 +447,41 @@ function renderCustomers() {
     : appData.customers;
 
   area.innerHTML = tableHTML(
-    ["شماره", "نام مشتری", "تماس", "قرض"],
+    ["شماره", "نام مشتری", "تماس", "آدرس", "قرض", "عملیات"],
     list.map(c => `<tr>
       <td>${c.id}</td>
       <td>${safeText(c.name)}</td>
       <td>${safeText(c.phone)}</td>
+      <td>${safeText(c.address || "")}</td>
       <td>${money(c.debt)}</td>
+      <td>${actionButton("حذف", "delete-customer", c.id)}</td>
     </tr>`)
   );
 
-  const debtSel = $("debtCustomerId");
+  const debtSel = getEl("debtCustomerId");
   if (debtSel) {
     const debtors = appData.customers.filter(c => Number(c.debt || 0) > 0);
     debtSel.innerHTML = '<option value="">انتخاب مشتری قرض‌دار</option>' +
       debtors.map(c => `<option value="${c.id}">${safeText(c.name)} (${money(c.debt)})</option>`).join("");
+  }
+
+  const custDataList = getEl("customersDataList");
+  if (custDataList) {
+    custDataList.innerHTML = appData.customers.map(c => `<option value="${safeText(c.name)}">`).join("");
   }
 }
 
 async function submitCustomer(event) {
   event.preventDefault();
 
-  const name = $("customerName").value.trim();
-  const phone = $("customerPhone").value.trim();
+  const name = getEl("customerName").value.trim();
+  const phone = getEl("customerPhone").value.trim();
+  const address = getEl("customerAddress")?.value.trim() || "";
   if (!name) return alert("نام مشتری را وارد کنید.");
 
   try {
     await addRecord("customers", {
-      name, phone, debt: 0, createdAt: nowISO()
+      name, phone, address, debt: 0, createdAt: nowISO()
     });
     event.target.reset();
     await refreshApp();
@@ -436,8 +494,8 @@ async function submitCustomer(event) {
 async function submitPayDebt(event) {
   event.preventDefault();
 
-  const id = Number($("debtCustomerId")?.value || 0);
-  const amount = Number($("debtPayAmount")?.value || 0);
+  const id = Number(getEl("debtCustomerId")?.value || 0);
+  const amount = Number(getEl("debtPayAmount")?.value || 0);
   const cust = appData.customers.find(c => Number(c.id) === id);
 
   if (!cust || amount <= 0 || amount > Number(cust.debt || 0)) {
@@ -466,18 +524,106 @@ async function submitPayDebt(event) {
 }
 
 // ==========================================
-// فروش (سبد خرید چندقلمی - نقدی و نسیه)
+// فروش (ثبت سریع جنس، تخفیف، نقدی/نسیه/نیمه)
 // ==========================================
 
 let saleCart = [];
 
+function toggleQuickAddProduct() {
+  const box = getEl("quickAddProductFields");
+  if (!box) return;
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+async function saveQuickProductToCart() {
+  const name = getEl("quickProdName")?.value.trim();
+  const costPrice = Number(getEl("quickProdCost")?.value || 0);
+  const price = Number(getEl("quickProdPrice")?.value || 0);
+  const quantity = Number(getEl("quickProdQty")?.value || 1);
+
+  if (!name || price <= 0 || quantity < 1) {
+    return alert("لطفاً نام جنس، قیمت فروش و موجودی را درست وارد کنید.");
+  }
+
+  try {
+    const productId = await addRecord("products", {
+      name, barcode: "", brand: "", unit: "عدد",
+      costPrice, price, quantity, minimumStock: 5,
+      expiry: "", location: "", createdAt: nowISO()
+    });
+
+    await addInventoryMovement({
+      productName: name, productId, type: "adjustment",
+      quantity, note: "ثبت سریع هنگام فروش", createdAt: nowISO()
+    });
+
+    saleCart.push({
+      productId,
+      productName: name,
+      quantity: 1,
+      unitPrice: price,
+      total: price,
+      costTotal: costPrice
+    });
+
+    getEl("quickProdName").value = "";
+    getEl("quickProdCost").value = "";
+    getEl("quickProdPrice").value = "";
+    getEl("quickProdQty").value = "";
+    getEl("quickAddProductFields").style.display = "none";
+
+    await refreshApp();
+    alert(`جنس «${name}» ثبت شد و ۱ عدد به سبد خرید اضافه گردید.`);
+  } catch (error) {
+    alert("خطا در ثبت سریع جنس: " + error.message);
+  }
+}
+
+function togglePartialPaymentBox() {
+  const type = getEl("salePaymentType")?.value || "cash";
+  const box = getEl("partialPaymentBox");
+  if (box) box.style.display = type === "partial" ? "block" : "none";
+  renderSaleCart();
+}
+
+function updateSaleItemPreview() {
+  const id = Number(getEl("saleProductId")?.value || 0);
+  const box = getEl("saleItemInfo");
+  const p = appData.products.find(x => Number(x.id) === id);
+
+  if (!box) return;
+  if (!p) {
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "block";
+  if (getEl("salePreviewPrice")) getEl("salePreviewPrice").textContent = money(p.price);
+  if (getEl("salePreviewStock")) getEl("salePreviewStock").textContent = `${Number(p.quantity || 0)} ${p.unit || "عدد"}`;
+}
+
 function renderSaleCart() {
-  const area = $("saleCartList");
-  const totalEl = $("saleCartTotal");
+  const area = getEl("saleCartList");
+  const totalEl = getEl("saleCartTotal");
   if (!area) return;
 
-  const grandTotal = saleCart.reduce((s, item) => s + item.total, 0);
-  if (totalEl) totalEl.textContent = "مجموع کل بل: " + money(grandTotal);
+  const subTotal = saleCart.reduce((s, item) => s + item.total, 0);
+  const discount = Math.max(0, Number(getEl("saleDiscount")?.value || 0));
+  const finalTotal = Math.max(0, subTotal - discount);
+
+  if (totalEl) {
+    totalEl.textContent = discount > 0
+      ? `مجموع: ${money(subTotal)} | تخفیف: ${money(discount)} | قابل پرداخت: ${money(finalTotal)}`
+      : `مجموع قابل پرداخت: ${money(finalTotal)}`;
+  }
+
+  if (getEl("salePaymentType")?.value === "partial") {
+    const paidNow = Math.max(0, Number(getEl("salePaidNow")?.value || 0));
+    const rem = Math.max(0, finalTotal - paidNow);
+    if (getEl("saleRemainingDebtText")) {
+      getEl("saleRemainingDebtText").textContent = `مبلغ باقی‌مانده (قرض مشتری): ${money(rem)}`;
+    }
+  }
 
   if (!saleCart.length) {
     area.innerHTML = "<p>سبد خرید خالی است.</p>";
@@ -497,7 +643,7 @@ function renderSaleCart() {
 }
 
 function renderSales() {
-  const select = $("saleProductId");
+  const select = getEl("saleProductId");
   if (select) {
     const oldValue = select.value;
     select.innerHTML = `
@@ -508,41 +654,41 @@ function renderSales() {
         </option>
       `).join("")}`;
     if (appData.products.some(p => String(p.id) === oldValue)) select.value = oldValue;
-  }
-
-  const custSelect = $("saleCustomerId");
-  if (custSelect) {
-    const oldCust = custSelect.value;
-    custSelect.innerHTML = '<option value="">مشتری گذری (فروش نقدی)</option>' +
-      appData.customers.map(c => `<option value="${c.id}">${safeText(c.name)}</option>`).join("");
-    if (appData.customers.some(c => String(c.id) === oldCust)) custSelect.value = oldCust;
+    updateSaleItemPreview();
   }
 
   renderSaleCart();
 
-  const area = $("salesList");
+  const area = getEl("salesList");
   if (!area) return;
 
   area.innerHTML = tableHTML(
-    ["شماره", "شرح اجناس", "مشتری", "نوع", "تعداد کل", "مجموع", "تاریخ", "عملیات"],
-    appData.sales.map(s => `<tr>
-      <td>${s.id}</td>
-      <td>${safeText(s.productName)}</td>
-      <td>${safeText(s.customerName || "مشتری گذری")}</td>
-      <td>${s.paymentType === "credit" ? "نسیه" : "نقدی"}</td>
-      <td>${Number(s.quantity || 0)}</td>
-      <td>${money(s.total)}</td>
-      <td>${safeText(String(s.createdAt || "").replace("T", " ").slice(0, 16))}</td>
-      <td>${actionButton("چاپ بل", "print-sale", s.id)}</td>
-    </tr>`)
+    ["شماره بل", "شرح اجناس", "مشتری", "نوع پرداخت", "مجموع بل", "نقدی", "قرض", "تاریخ", "عملیات"],
+    appData.sales.map(s => {
+      const payLabel = s.paymentType === "credit" ? "نسیه" : (s.paymentType === "partial" ? "نیمه" : "نقدی");
+      const paidAmt = s.paidAmount !== undefined ? s.paidAmount : (s.paymentType === "credit" ? 0 : s.total);
+      const debtAmt = s.debtAmount !== undefined ? s.debtAmount : (s.paymentType === "credit" ? s.total : 0);
+
+      return `<tr>
+        <td>${s.id}</td>
+        <td>${safeText(s.productName)}</td>
+        <td>${safeText(s.customerName || "مشتری گذری")}</td>
+        <td>${payLabel}</td>
+        <td>${money(s.total)}</td>
+        <td>${money(paidAmt)}</td>
+        <td>${money(debtAmt)}</td>
+        <td>${safeText(String(s.createdAt || "").replace("T", " ").slice(0, 16))}</td>
+        <td>${actionButton("🖨️ چاپ بل", "print-sale", s.id)}</td>
+      </tr>`;
+    })
   );
 }
 
 function handleAddToCart(event) {
   event.preventDefault();
 
-  const productId = Number($("saleProductId").value);
-  const quantity = Number($("saleQuantity").value);
+  const productId = Number(getEl("saleProductId").value);
+  const quantity = Number(getEl("saleQuantity").value);
 
   if (!Number.isInteger(productId) || productId < 1) return alert("لطفاً جنس را انتخاب کنید.");
   if (!Number.isInteger(quantity) || quantity < 1) return alert("تعداد باید بیشتر از صفر باشد.");
@@ -576,9 +722,9 @@ function handleAddToCart(event) {
   }
 
   renderSaleCart();
-  if ($("saleBarcodeSearch")) $("saleBarcodeSearch").value = "";
-  if ($("saleQuantity")) $("saleQuantity").value = "1";
-  $("saleBarcodeSearch")?.focus();
+  if (getEl("saleBarcodeSearch")) getEl("saleBarcodeSearch").value = "";
+  if (getEl("saleQuantity")) getEl("saleQuantity").value = "1";
+  getEl("saleBarcodeSearch")?.focus();
 }
 
 async function handleCheckoutSale(event) {
@@ -586,21 +732,49 @@ async function handleCheckoutSale(event) {
 
   if (!saleCart.length) return alert("سبد خرید خالی است! ابتدا اجناس را به سبد اضافه کنید.");
 
-  const customerId = Number($("saleCustomerId")?.value || 0);
-  const paymentType = $("salePaymentType")?.value || "cash";
-  const customer = appData.customers.find(c => Number(c.id) === customerId);
+  const typedCustomerName = getEl("saleCustomerName")?.value.trim() || "";
+  const paymentType = getEl("salePaymentType")?.value || "cash";
 
-  if (paymentType === "credit" && !customer) {
-    return alert("برای فروش نسیه باید یک مشتری را از فهرست انتخاب کنید.");
+  if ((paymentType === "credit" || paymentType === "partial") && !typedCustomerName) {
+    return alert("برای فروش نسیه یا نیمه، نام مشتری را تایپ کنید تا قرض به حساب او ثبت شود.");
   }
 
-  const grandTotal = saleCart.reduce((s, x) => s + x.total, 0);
+  const subTotal = saleCart.reduce((s, x) => s + x.total, 0);
+  const discount = Math.max(0, Number(getEl("saleDiscount")?.value || 0));
+  if (discount > subTotal) return alert("مبلغ تخفیف نمی‌تواند بیشتر از مجموع بل باشد.");
+
+  const grandTotal = subTotal - discount;
+  let paidAmount = grandTotal;
+  let debtAmount = 0;
+
+  if (paymentType === "credit") {
+    paidAmount = 0;
+    debtAmount = grandTotal;
+  } else if (paymentType === "partial") {
+    paidAmount = Math.max(0, Number(getEl("salePaidNow")?.value || 0));
+    if (paidAmount >= grandTotal) {
+      return alert("در پرداخت نیمه، مبلغ نقدی باید کمتر از کل بل باشد. در غیر این صورت گزینه «نقدی» را انتخاب کنید.");
+    }
+    debtAmount = grandTotal - paidAmount;
+  }
+
   const grandCost = saleCart.reduce((s, x) => s + x.costTotal, 0);
   const totalQty = saleCart.reduce((s, x) => s + x.quantity, 0);
-  const customerName = customer ? customer.name : "مشتری گذری";
+  const customerName = typedCustomerName || "مشتری گذری";
   const summaryNames = saleCart.map(x => `${x.productName} (${x.quantity})`).join("، ");
 
   try {
+    let customer = appData.customers.find(c =>
+      String(c.name || "").trim().toLowerCase() === typedCustomerName.toLowerCase()
+    );
+
+    if (!customer && typedCustomerName) {
+      const newCustId = await addRecord("customers", {
+        name: typedCustomerName, phone: "", address: "", debt: 0, createdAt: nowISO()
+      });
+      customer = { id: newCustId, name: typedCustomerName, debt: 0 };
+    }
+
     for (const item of saleCart) {
       const prod = appData.products.find(p => Number(p.id) === item.productId);
       if (prod) {
@@ -614,7 +788,7 @@ async function handleCheckoutSale(event) {
         productName: item.productName,
         type: "sale",
         quantity: item.quantity,
-        note: paymentType === "credit" ? `فروش نسیه به ${customerName}` : "فروش نقدی",
+        note: debtAmount > 0 ? `فروش به ${customerName}` : "فروش نقدی",
         createdAt: nowISO()
       });
     }
@@ -626,23 +800,28 @@ async function handleCheckoutSale(event) {
       customerName,
       paymentType,
       quantity: totalQty,
-      unitPrice: grandTotal / (totalQty || 1),
+      subTotal,
+      discount,
       total: grandTotal,
+      paidAmount,
+      debtAmount,
       costTotal: grandCost,
       createdAt: nowISO()
     });
 
-    if (paymentType === "cash") {
+    if (paidAmount > 0) {
       await addRecord("cashTransactions", {
-        description: `فروش نقدی (بل #${saleId})`,
+        description: `دریافت فروش (بل #${saleId}) - ${customerName}`,
         type: "income",
-        amount: grandTotal,
+        amount: paidAmount,
         createdAt: nowISO()
       });
-    } else if (paymentType === "credit" && customer) {
+    }
+
+    if (debtAmount > 0 && customer) {
       await updateRecord("customers", {
         ...customer,
-        debt: Number(customer.debt || 0) + grandTotal
+        debt: Number(customer.debt || 0) + debtAmount
       });
     }
 
@@ -653,16 +832,22 @@ async function handleCheckoutSale(event) {
       customerName,
       paymentType,
       quantity: totalQty,
-      unitPrice: grandTotal,
+      subTotal,
+      discount,
       total: grandTotal,
+      paidAmount,
+      debtAmount,
       createdAt: nowISO()
     };
 
     saleCart = [];
+    if (getEl("saleDiscount")) getEl("saleDiscount").value = "0";
+    if (getEl("salePaidNow")) getEl("salePaidNow").value = "0";
+    if (getEl("partialPaymentBox")) getEl("partialPaymentBox").style.display = "none";
     event.target.reset();
     await refreshApp();
 
-    if (confirm(`فروش با موفقیت ثبت شد! مجموع: ${money(grandTotal)}\nآیا بل چاپ شود؟`)) {
+    if (confirm(`فروش ثبت شد!\nدریافت نقدی (صندوق): ${money(paidAmount)}\nباقی قرض مشتری: ${money(debtAmount)}\nآیا بل چاپ شود؟`)) {
       printSaleReceipt(receiptData);
     }
   } catch (error) {
@@ -675,37 +860,45 @@ async function handleCheckoutSale(event) {
 // ==========================================
 
 function renderSuppliers() {
-  const area = $("supplierTable");
+  const area = getEl("supplierTable");
   if (!area) return;
 
   area.innerHTML = tableHTML(
-    ["شماره", "نام عمده‌فروش", "تماس", "بدهی"],
+    ["شماره", "نام عمده‌فروش", "تماس", "آدرس / توضیحات", "بدهی ما", "عملیات"],
     appData.suppliers.map(s => `<tr>
       <td>${s.id}</td>
       <td>${safeText(s.name)}</td>
       <td>${safeText(s.phone)}</td>
+      <td>${safeText(s.address || "")}</td>
       <td>${money(s.debt)}</td>
+      <td>${actionButton("حذف", "delete-supplier", s.id)}</td>
     </tr>`)
   );
 
-  const debtSel = $("debtSupplierId");
+  const debtSel = getEl("debtSupplierId");
   if (debtSel) {
     const creditors = appData.suppliers.filter(s => Number(s.debt || 0) > 0);
     debtSel.innerHTML = '<option value="">انتخاب عمده‌فروش طلبکار</option>' +
       creditors.map(s => `<option value="${s.id}">${safeText(s.name)} (${money(s.debt)})</option>`).join("");
+  }
+
+  const supDataList = getEl("suppliersDataList");
+  if (supDataList) {
+    supDataList.innerHTML = appData.suppliers.map(s => `<option value="${safeText(s.name)}">`).join("");
   }
 }
 
 async function submitSupplier(event) {
   event.preventDefault();
 
-  const name = $("supplierName").value.trim();
-  const phone = $("supplierPhone").value.trim();
+  const name = getEl("supplierName").value.trim();
+  const phone = getEl("supplierPhone").value.trim();
+  const address = getEl("supplierAddress")?.value.trim() || "";
   if (!name) return;
 
   try {
     await addRecord("suppliers", {
-      name, phone, debt: 0, createdAt: nowISO()
+      name, phone, address, debt: 0, createdAt: nowISO()
     });
     event.target.reset();
     await refreshApp();
@@ -718,8 +911,8 @@ async function submitSupplier(event) {
 async function submitPaySupplier(event) {
   event.preventDefault();
 
-  const id = Number($("debtSupplierId")?.value || 0);
-  const amount = Number($("supplierPayAmount")?.value || 0);
+  const id = Number(getEl("debtSupplierId")?.value || 0);
+  const amount = Number(getEl("supplierPayAmount")?.value || 0);
   const sup = appData.suppliers.find(s => Number(s.id) === id);
 
   if (!sup || amount <= 0 || amount > Number(sup.debt || 0)) {
@@ -751,18 +944,18 @@ async function submitPaySupplier(event) {
 // ==========================================
 
 function calcPurchasePreview() {
-  const qty = Number($("purchaseQuantity")?.value || 0);
-  const cost = Number($("purchaseCost")?.value || 0);
-  const paid = Number($("purchasePaid")?.value || 0);
+  const qty = Number(getEl("purchaseQuantity")?.value || 0);
+  const cost = Number(getEl("purchaseCost")?.value || 0);
+  const paid = Number(getEl("purchasePaid")?.value || 0);
   const total = qty * cost;
   const debt = Math.max(0, total - paid);
 
-  if ($("prevPurchaseTotal")) $("prevPurchaseTotal").textContent = money(total);
-  if ($("prevPurchaseDebt")) $("prevPurchaseDebt").textContent = money(debt);
+  if (getEl("prevPurchaseTotal")) getEl("prevPurchaseTotal").textContent = money(total);
+  if (getEl("prevPurchaseDebt")) getEl("prevPurchaseDebt").textContent = money(debt);
 }
 
 function renderPurchaseProductSearch(query = "") {
-  const results = $("purchaseProductResults");
+  const results = getEl("purchaseProductResults");
   if (!results) return;
 
   const q = String(query).trim().toLowerCase();
@@ -798,12 +991,12 @@ function renderPurchaseProductSearch(query = "") {
 }
 
 function renderPurchases() {
-  renderPurchaseProductSearch($("purchaseProductSearch")?.value || "");
-  if ($("purchaseDate") && !$("purchaseDate").value) {
-    $("purchaseDate").value = todayISO();
+  renderPurchaseProductSearch(getEl("purchaseProductSearch")?.value || "");
+  if (getEl("purchaseDate") && !getEl("purchaseDate").value) {
+    getEl("purchaseDate").value = todayISO();
   }
 
-  const area = $("purchaseTable");
+  const area = getEl("purchaseTable");
   if (!area) return;
 
   area.innerHTML = tableHTML(
@@ -826,13 +1019,13 @@ function renderPurchases() {
 async function submitPurchase(event) {
   event.preventDefault();
 
-  const isNewProduct = $("purchaseNewProduct")?.checked || false;
-  const quantity = Number($("purchaseQuantity").value);
-  const cost = Number($("purchaseCost").value);
-  const supplierName = $("purchaseSupplier").value.trim();
-  const invoiceNo = $("purchaseInvoiceNo")?.value.trim() || "";
-  const purchaseDate = $("purchaseDate")?.value || todayISO();
-  const paid = Number($("purchasePaid").value || 0);
+  const isNewProduct = getEl("purchaseNewProduct")?.checked || false;
+  const quantity = Number(getEl("purchaseQuantity").value);
+  const cost = Number(getEl("purchaseCost").value);
+  const supplierName = getEl("purchaseSupplier").value.trim();
+  const invoiceNo = getEl("purchaseInvoiceNo")?.value.trim() || "";
+  const purchaseDate = getEl("purchaseDate")?.value || todayISO();
+  const paid = Number(getEl("purchasePaid").value || 0);
 
   if (!Number.isInteger(quantity) || quantity < 1) return alert("تعداد خرید باید بیشتر از صفر باشد.");
   if (!Number.isFinite(cost) || cost <= 0) return alert("قیمت خرید باید بیشتر از صفر باشد.");
@@ -853,11 +1046,11 @@ async function submitPurchase(event) {
 
   try {
     if (isNewProduct) {
-      const newName = $("purchaseNewName").value.trim();
-      const newBarcode = $("purchaseNewBarcode").value.trim();
-      const newBrand = $("purchaseNewBrand").value.trim();
-      const newUnit = $("purchaseNewUnit").value;
-      const newPrice = Number($("purchaseNewPrice").value);
+      const newName = getEl("purchaseNewName").value.trim();
+      const newBarcode = getEl("purchaseNewBarcode").value.trim();
+      const newBrand = getEl("purchaseNewBrand").value.trim();
+      const newUnit = getEl("purchaseNewUnit").value;
+      const newPrice = Number(getEl("purchaseNewPrice").value);
 
       if (!newName) return alert("نام جنس جدید را وارد کنید.");
       if (!newUnit) return alert("واحد جنس را انتخاب کنید.");
@@ -872,8 +1065,7 @@ async function submitPurchase(event) {
       }
 
       productId = await addRecord("products", {
-        name: newName, barcode: newBarcode, brand: newBrand,
-        categoryId: null, categoryName: "", unit: newUnit,
+        name: newName, barcode: newBarcode, brand: newBrand, unit: newUnit,
         costPrice: cost, price: newPrice, quantity: 0, minimumStock: 5,
         expiry: "", location: "", createdAt: nowISO()
       });
@@ -883,7 +1075,7 @@ async function submitPurchase(event) {
         brand: newBrand, unit: newUnit, quantity: 0, costPrice: cost, price: newPrice
       };
     } else {
-      productId = Number($("purchaseProductId").value);
+      productId = Number(getEl("purchaseProductId").value);
       product = appData.products.find(p => Number(p.id) === productId);
       if (!product) return alert("لطفاً یک جنس را انتخاب کنید یا گزینه جنس جدید را فعال کنید.");
     }
@@ -935,9 +1127,9 @@ async function submitPurchase(event) {
     }
 
     event.target.reset();
-    if ($("purchaseProductId")) $("purchaseProductId").value = "";
-    if ($("purchaseProductSearch")) $("purchaseProductSearch").value = "";
-    if ($("purchaseNewProductFields")) $("purchaseNewProductFields").style.display = "none";
+    if (getEl("purchaseProductId")) getEl("purchaseProductId").value = "";
+    if (getEl("purchaseProductSearch")) getEl("purchaseProductSearch").value = "";
+    if (getEl("purchaseNewProductFields")) getEl("purchaseNewProductFields").style.display = "none";
     calcPurchasePreview();
 
     await refreshApp();
@@ -952,20 +1144,20 @@ async function submitPurchase(event) {
 
 document.addEventListener("input", event => {
   if (event.target.id === "purchaseProductSearch") {
-    if ($("purchaseProductId")) $("purchaseProductId").value = "";
+    if (getEl("purchaseProductId")) getEl("purchaseProductId").value = "";
     renderPurchaseProductSearch(event.target.value);
   }
 
   if (event.target.id === "saleBarcodeSearch") {
     const q = event.target.value.trim().toLowerCase();
-    const select = $("saleProductId");
+    const select = getEl("saleProductId");
     if (!select || !q) return;
 
     const exactBarcode = appData.products.find(p => String(p.barcode || "").toLowerCase() === q);
     if (exactBarcode) {
       select.value = exactBarcode.id;
       updateSaleItemPreview();
-      $("saleQuantity")?.focus();
+      getEl("saleQuantity")?.focus();
       return;
     }
 
@@ -979,10 +1171,10 @@ document.addEventListener("input", event => {
 
 document.addEventListener("change", event => {
   if (event.target.id === "purchaseNewProduct") {
-    const fields = $("purchaseNewProductFields");
-    const search = $("purchaseProductSearch");
-    const results = $("purchaseProductResults");
-    const hiddenId = $("purchaseProductId");
+    const fields = getEl("purchaseNewProductFields");
+    const search = getEl("purchaseProductSearch");
+    const results = getEl("purchaseProductResults");
+    const hiddenId = getEl("purchaseProductId");
 
     if (fields) fields.style.display = event.target.checked ? "block" : "none";
     if (event.target.checked) {
@@ -1003,13 +1195,13 @@ document.addEventListener("click", event => {
   const product = appData.products.find(p => String(p.id) === String(id));
   if (!product) return;
 
-  if ($("purchaseProductId")) $("purchaseProductId").value = product.id;
-  if ($("purchaseProductSearch")) $("purchaseProductSearch").value = product.name;
-  if ($("purchaseProductResults")) {
-    $("purchaseProductResults").innerHTML = `<p>جنس انتخاب‌شده: <strong>${safeText(product.name)}</strong></p>`;
+  if (getEl("purchaseProductId")) getEl("purchaseProductId").value = product.id;
+  if (getEl("purchaseProductSearch")) getEl("purchaseProductSearch").value = product.name;
+  if (getEl("purchaseProductResults")) {
+    getEl("purchaseProductResults").innerHTML = `<p>جنس انتخاب‌شده: <strong>${safeText(product.name)}</strong></p>`;
   }
-  if ($("purchaseNewProduct")) $("purchaseNewProduct").checked = false;
-  if ($("purchaseNewProductFields")) $("purchaseNewProductFields").style.display = "none";
+  if (getEl("purchaseNewProduct")) getEl("purchaseNewProduct").checked = false;
+  if (getEl("purchaseNewProductFields")) getEl("purchaseNewProductFields").style.display = "none";
 });
 
 // ==========================================
@@ -1017,7 +1209,7 @@ document.addEventListener("click", event => {
 // ==========================================
 
 function renderExpenses() {
-  const area = $("expensesList");
+  const area = getEl("expensesList");
   if (!area) return;
 
   area.innerHTML = tableHTML(
@@ -1035,8 +1227,8 @@ function renderExpenses() {
 async function submitExpense(event) {
   event.preventDefault();
 
-  const category = $("expenseCategory")?.value || "سایر مصارف";
-  const name = $("expenseName").value.trim();
+  const category = getEl("expenseCategory")?.value || "سایر مصارف";
+  const name = getEl("expenseName").value.trim();
   const amount = numberValue("expenseAmount");
 
   if (!name || !Number.isFinite(amount) || amount <= 0) {
@@ -1064,7 +1256,7 @@ async function submitExpense(event) {
 // ==========================================
 
 function renderWarehouse() {
-  const select = $("adjustProductId");
+  const select = getEl("adjustProductId");
   if (select) {
     const oldVal = select.value;
     select.innerHTML = '<option value="">ابتدا جنس را انتخاب کنید</option>' +
@@ -1072,7 +1264,7 @@ function renderWarehouse() {
     if (appData.products.some(p => String(p.id) === oldVal)) select.value = oldVal;
   }
 
-  const area = $("warehouseTable");
+  const area = getEl("warehouseTable");
   if (area) {
     area.innerHTML = tableHTML(
       ["جنس", "موجودی", "واحد", "قیمت خرید", "ارزش موجودی", "وضعیت"],
@@ -1093,7 +1285,7 @@ function renderWarehouse() {
     );
   }
 
-  const histArea = $("inventoryHistoryTable");
+  const histArea = getEl("inventoryHistoryTable");
   if (histArea) {
     const typeLabels = {
       purchase: "خرید عمده (+)",
@@ -1120,10 +1312,10 @@ function renderWarehouse() {
 async function submitStockAdjust(event) {
   event.preventDefault();
 
-  const productId = Number($("adjustProductId")?.value || 0);
-  const type = $("adjustType")?.value || "damage";
-  const quantity = Number($("adjustQuantity")?.value || 0);
-  const note = $("adjustNote")?.value.trim() || "";
+  const productId = Number(getEl("adjustProductId")?.value || 0);
+  const type = getEl("adjustType")?.value || "damage";
+  const quantity = Number(getEl("adjustQuantity")?.value || 0);
+  const note = getEl("adjustNote")?.value.trim() || "";
 
   const product = appData.products.find(p => Number(p.id) === productId);
   if (!product) return alert("لطفاً جنس را انتخاب کنید.");
@@ -1173,7 +1365,7 @@ async function submitStockAdjust(event) {
 // ==========================================
 
 function renderCapital() {
-  const area = $("capitalTable");
+  const area = getEl("capitalTable");
   if (!area) return;
 
   const income = appData.cashTransactions
@@ -1200,7 +1392,7 @@ function renderCapital() {
 }
 
 function renderAccounting() {
-  const area = $("accountingList");
+  const area = getEl("accountingList");
   if (!area) return;
 
   const sales = appData.sales.reduce((s, x) => s + Number(x.total || 0), 0);
@@ -1222,11 +1414,11 @@ function renderAccounting() {
 }
 
 function renderReports() {
-  const area = $("reportsList");
+  const area = getEl("reportsList");
   if (!area) return;
 
-  const start = $("reportStartDate")?.value || "";
-  const end = $("reportEndDate")?.value || "";
+  const start = getEl("reportStartDate")?.value || "";
+  const end = getEl("reportEndDate")?.value || "";
 
   const inRange = item => {
     const d = String(item.createdAt || "").slice(0, 10);
@@ -1282,7 +1474,7 @@ function renderReports() {
 }
 
 // ==========================================
-// چاپ بل، اکسل، پشتیبان‌گیری و دکمه‌های عملیات
+// چاپ بل، اکسل، پشتیبان‌گیری و مدیریت دکمه‌ها
 // ==========================================
 
 function printSaleReceipt(sale) {
@@ -1290,6 +1482,10 @@ function printSaleReceipt(sale) {
   if (!win) return alert("لطفاً اجازه باز شدن پنجره چاپ (Pop-up) را بدهید.");
 
   const sellerEmail = window.firebaseAuth?.currentUser?.email || "فروشنده";
+  const payLabel = sale.paymentType === "credit" ? "نسیه" : (sale.paymentType === "partial" ? "نیمه (نقدی و قرض)" : "نقدی");
+  const paidAmt = sale.paidAmount !== undefined ? sale.paidAmount : (sale.paymentType === "credit" ? 0 : sale.total);
+  const debtAmt = sale.debtAmount !== undefined ? sale.debtAmount : (sale.paymentType === "credit" ? sale.total : 0);
+
   const rowsHTML = (sale.items && sale.items.length ? sale.items : [sale]).map(item => `
     <tr>
       <td>${safeText(item.productName)}</td>
@@ -1317,7 +1513,7 @@ function printSaleReceipt(sale) {
       <p style="font-size:11px;color:#444;">شبرغان، افغانستان</p>
       <p>بل فروش شماره: <strong>${sale.id}</strong></p>
       <p>تاریخ: ${safeText(String(sale.createdAt || "").replace("T", " ").slice(0, 16))}</p>
-      <p>مشتری: <strong>${safeText(sale.customerName || "مشتری گذری")}</strong> (${sale.paymentType === "credit" ? "نسیه" : "نقدی"})</p>
+      <p>مشتری: <strong>${safeText(sale.customerName || "مشتری گذری")}</strong> (${payLabel})</p>
       <p style="font-size:11px;">ثبت‌کننده: ${safeText(sellerEmail)}</p>
       <hr>
       <table>
@@ -1327,6 +1523,7 @@ function printSaleReceipt(sale) {
       <hr>
       ${Number(sale.discount || 0) > 0 ? `<p>تخفیف: ${money(sale.discount)}</p>` : ""}
       <p style="font-size: 15px;"><strong>قابل پرداخت: ${money(sale.total)}</strong></p>
+      <p>پرداخت نقدی: ${money(paidAmt)} | باقی قرض: ${money(debtAmt)}</p>
       <p>از خرید شما سپاسگزاریم!</p>
     </body>
     </html>
@@ -1348,15 +1545,17 @@ function downloadBackupJSON() {
 }
 
 function downloadSalesCSV() {
-  const headers = ["شماره", "شرح اجناس", "مشتری", "نوع پرداخت", "تعداد کل", "تخفیف", "مجموع (افغانی)", "تاریخ"];
+  const headers = ["شماره", "شرح اجناس", "مشتری", "نوع پرداخت", "تعداد کل", "تخفیف", "مجموع", "نقدی", "قرض", "تاریخ"];
   const rows = appData.sales.map(s => [
     s.id,
     `"${String(s.productName || "").replace(/"/g, '""')}"`,
     `"${String(s.customerName || "مشتری گذری").replace(/"/g, '""')}"`,
-    s.paymentType === "credit" ? "نسیه" : "نقدی",
+    s.paymentType || "cash",
     s.quantity || 0,
     s.discount || 0,
     s.total || 0,
+    s.paidAmount ?? s.total,
+    s.debtAmount ?? 0,
     s.createdAt || ""
   ].join(","));
 
@@ -1384,7 +1583,7 @@ function downloadSampleProductsCSV() {
 }
 
 async function importProductsFromCSV() {
-  const fileInput = $("productsCsvFile");
+  const fileInput = getEl("productsCsvFile");
   const file = fileInput?.files?.[0];
   if (!file) return alert("لطفاً ابتدا فایل CSV را انتخاب کنید.");
 
@@ -1416,8 +1615,7 @@ async function importProductsFromCSV() {
       }
 
       const productId = await addRecord("products", {
-        name, barcode, brand, categoryId: null, categoryName: "",
-        unit, costPrice, price, quantity, minimumStock, expiry, location,
+        name, barcode, brand, unit, costPrice, price, quantity, minimumStock, expiry, location,
         createdAt: nowISO()
       });
 
@@ -1513,17 +1711,6 @@ document.addEventListener("click", async event => {
     }
   }
 
-  if (action === "delete-category") {
-    if (!confirm("آیا از حذف این دسته‌بندی مطمئن هستید؟")) return;
-    try {
-      await deleteRecord("categories", id);
-      await refreshApp();
-      alert("دسته‌بندی حذف شد.");
-    } catch (error) {
-      alert("خطا: " + error.message);
-    }
-  }
-
   if (action === "delete-customer") {
     const c = appData.customers.find(x => Number(x.id) === id);
     if (c && Number(c.debt || 0) > 0) {
@@ -1565,7 +1752,7 @@ document.addEventListener("click", async event => {
 // ==========================================
 
 function connectForm(id, handler) {
-  const form = $(id);
+  const form = getEl(id);
   if (!form || form.dataset.connected === "yes") return;
   form.addEventListener("submit", handler);
   form.dataset.connected = "yes";
@@ -1578,7 +1765,6 @@ function connectAllForms() {
   connectForm("customerForm", submitCustomer);
   connectForm("payDebtForm", submitPayDebt);
   connectForm("expenseForm", submitExpense);
-  connectForm("categoryForm", submitCategory);
   connectForm("purchaseForm", submitPurchase);
   connectForm("supplierForm", submitSupplier);
   connectForm("paySupplierForm", submitPaySupplier);
@@ -1586,8 +1772,8 @@ function connectAllForms() {
 
   connectForm("capitalForm", async event => {
     event.preventDefault();
-    const description = $("capitalDescription").value.trim();
-    const type = $("capitalType").value;
+    const description = getEl("capitalDescription").value.trim();
+    const type = getEl("capitalType").value;
     const amount = numberValue("capitalAmount");
     if (!description || amount <= 0) return alert("معلومات صندوق را درست وارد کنید.");
 
@@ -1603,25 +1789,25 @@ function connectAllForms() {
 }
 
 function connectAuthentication() {
-  const loginForm = $("loginForm");
+  const loginForm = getEl("loginForm");
 
   if (loginForm && loginForm.dataset.connected !== "yes") {
     loginForm.addEventListener("submit", async event => {
       event.preventDefault();
-      const email = $("loginEmail").value.trim();
-      const password = $("loginPassword").value;
-      $("loginMessage").textContent = "در حال بررسی ورود...";
+      const email = getEl("loginEmail").value.trim();
+      const password = getEl("loginPassword").value;
+      getEl("loginMessage").textContent = "در حال بررسی ورود...";
 
       try {
         const result = await window.firebaseAuth.signInWithEmailAndPassword(email, password);
         if (!ALLOWED_UIDS.includes(result.user.uid)) {
           await window.firebaseAuth.signOut();
-          $("loginMessage").textContent = "این حساب اجازه ورود ندارد.";
+          getEl("loginMessage").textContent = "این حساب اجازه ورود ندارد.";
           return;
         }
-        $("loginMessage").textContent = "ورود موفقانه انجام شد.";
+        getEl("loginMessage").textContent = "ورود موفقانه انجام شد.";
       } catch (error) {
-        $("loginMessage").textContent = "ورود ناکام شد. ایمیل و رمز را بررسی کنید.";
+        getEl("loginMessage").textContent = "ورود ناکام شد. ایمیل و رمز را بررسی کنید.";
       }
     });
     loginForm.dataset.connected = "yes";
@@ -1650,8 +1836,8 @@ async function logoutSystem() {
   try {
     await window.firebaseAuth.signOut();
     setSystemVisibility(false);
-    if ($("loginForm")) $("loginForm").reset();
-    if ($("loginMessage")) $("loginMessage").textContent = "شما با موفقیت از سیستم خارج شدید.";
+    if (getEl("loginForm")) getEl("loginForm").reset();
+    if (getEl("loginMessage")) getEl("loginMessage").textContent = "شما با موفقیت از سیستم خارج شدید.";
   } catch (error) {
     alert("خطا در خروج از سیستم: " + error.message);
   }

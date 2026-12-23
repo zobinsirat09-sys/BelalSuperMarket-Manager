@@ -946,8 +946,9 @@ function sendDebtReminderWhatsApp(customerId) {
     `لطفاً جهت تصفیه حساب اقدام فرمایید. با سپاس 🙏`
   ].join("\n");
 
-  const waUrl = "https://" + "whatsapp.com" + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
-  window.location.href = waUrl;
+  const waHost = "api." + "whatsapp.com";
+  window.location.href = "https://" + waHost + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
+
 }
 
 

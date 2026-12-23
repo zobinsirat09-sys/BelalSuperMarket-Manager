@@ -911,7 +911,7 @@ function sendReceiptToWhatsApp(sale) {
     `🙏 از خرید شما سپاسگزاریم!`
   ].filter(Boolean).join("\n");
 
-  const waUrl = "https://whatsapp.com" + rawPhone + "&text=" + encodeURIComponent(msg);
+  const waUrl = "https://" + "whatsapp.com" + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
   window.location.href = waUrl;
 }
 
@@ -938,9 +938,10 @@ function sendDebtReminderWhatsApp(customerId) {
     `لطفاً جهت تصفیه حساب اقدام فرمایید. با سپاس 🙏`
   ].join("\n");
 
-  const waUrl = "https://whatsapp.com" + rawPhone + "&text=" + encodeURIComponent(msg);
+  const waUrl = "https://" + "whatsapp.com" + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
   window.location.href = waUrl;
 }
+
 
 
 

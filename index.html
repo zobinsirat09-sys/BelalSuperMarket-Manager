@@ -145,6 +145,12 @@
 
     <!-- اجناس -->
     <section id="products" class="page">
+          <hr>
+    <label for="productTableSearch">🔍 جست‌وجوی سریع در لیست اجناس</label>
+    <input id="productTableSearch" type="text" placeholder="نام جنس، بارکد، برند یا دسته‌بندی را بنویسید..." oninput="renderProducts()">
+
+    <div id="productsList"></div>
+
       <h2>📦 مدیریت اجناس</h2>
 
       <form id="productForm">

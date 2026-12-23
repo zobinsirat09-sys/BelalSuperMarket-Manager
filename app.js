@@ -3,8 +3,8 @@
 // ==========================================
 
 const ALLOWED_UIDS = [
-  "uhCE2eQzK9NmOKCeNKRrVyq1pla2", // مالک (نفر اول)
-  "5bpUqI6RszXvLi9ZMhaHiDs8XAs1"  // نفر دوم
+  "uhCE2eQzK9NmOKCeNKRrVyq1pla2",
+  "5bpUqI6RszXvLi9ZMhaHiDs8XAs1"
 ];
 
 let appData = {
@@ -44,7 +44,6 @@ function safeText(value) {
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-
   })[c]);
 }
 
@@ -293,13 +292,11 @@ async function submitProduct(event) {
   if (!name || costPrice < 0 || price < 0 ||
       !Number.isInteger(quantity) || quantity < 0 ||
       !Number.isInteger(minimumStock) || minimumStock < 0) {
-    alert("معلومات جنس را درست وارد کنید.");
-    return;
+    return alert("معلومات جنس را درست وارد کنید.");
   }
 
   if (barcode && appData.products.some(p => p.barcode === barcode)) {
-    alert("این بارکد قبلاً ثبت شده است.");
-    return;
+    return alert("این بارکد قبلاً ثبت شده است.");
   }
 
   try {
@@ -370,8 +367,7 @@ async function submitCategory(event) {
   if (appData.categories.some(c =>
     c.name.toLowerCase() === name.toLowerCase()
   )) {
-    alert("این دسته قبلاً ثبت شده است.");
-    return;
+    return alert("این دسته قبلاً ثبت شده است.");
   }
 
   try {
@@ -423,11 +419,7 @@ async function submitCustomer(event) {
 
   const name = $("customerName").value.trim();
   const phone = $("customerPhone").value.trim();
-
-  if (!name) {
-    alert("نام مشتری را وارد کنید.");
-    return;
-  }
+  if (!name) return alert("نام مشتری را وارد کنید.");
 
   try {
     await addRecord("customers", {
@@ -449,8 +441,7 @@ async function submitPayDebt(event) {
   const cust = appData.customers.find(c => Number(c.id) === id);
 
   if (!cust || amount <= 0 || amount > Number(cust.debt || 0)) {
-    alert("مبلغ یا مشتری نامعتبر است.");
-    return;
+    return alert("مبلغ یا مشتری نامعتبر است.");
   }
 
   try {
@@ -678,6 +669,7 @@ async function handleCheckoutSale(event) {
     alert("خطا در ثبت فروش: " + error.message);
   }
 }
+
 // ==========================================
 // عمده‌فروشان
 // ==========================================
@@ -731,8 +723,7 @@ async function submitPaySupplier(event) {
   const sup = appData.suppliers.find(s => Number(s.id) === id);
 
   if (!sup || amount <= 0 || amount > Number(sup.debt || 0)) {
-    alert("مبلغ یا عمده‌فروش نامعتبر است.");
-    return;
+    return alert("مبلغ یا عمده‌فروش نامعتبر است.");
   }
 
   try {
@@ -754,6 +745,45 @@ async function submitPaySupplier(event) {
   } catch (error) {
     alert("خطا: " + error.message);
   }
+}
+// ==========================================
+// خرید عمده - جست‌وجو و ثبت جنس جدید
+// ==========================================
+
+function renderPurchaseProductSearch(query = "") {
+  const results = $("purchaseProductResults");
+  if (!results) return;
+
+  const q = String(query).trim().toLowerCase();
+
+  const matches = appData.products.filter(p => {
+    return (
+      String(p.name || "").toLowerCase().includes(q) ||
+      String(p.barcode || "").toLowerCase().includes(q) ||
+      String(p.brand || "").toLowerCase().includes(q)
+    );
+  }).slice(0, 20);
+
+  if (!appData.products.length) {
+    results.innerHTML = "<p>هنوز جنسی ثبت نشده است. گزینه جنس جدید را فعال کنید.</p>";
+    return;
+  }
+
+  if (!matches.length) {
+    results.innerHTML = "<p>جنس پیدا نشد. اگر جنس جدید است، گزینه جنس جدید را فعال کنید.</p>";
+    return;
+  }
+
+  results.innerHTML = matches.map(p => `
+    <button type="button"
+      data-purchase-product-id="${p.id}"
+      style="display:block;width:100%;text-align:right;margin:4px 0;padding:9px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#222;">
+      ${safeText(p.name)}
+      | بارکد: ${safeText(p.barcode || "-")}
+      | برند: ${safeText(p.brand || "-")}
+      | موجودی: ${Number(p.quantity || 0)}
+    </button>
+  `).join("");
 }
 
 function renderPurchases() {
@@ -1217,15 +1247,15 @@ function renderReports() {
     )}`;
 }
 
-
 // ==========================================
-// چاپ بل، پشتیبان‌گیری و مدیریت دکمه‌ها
+// چاپ بل، اکسل، پشتیبان‌گیری و مدیریت دکمه‌ها
 // ==========================================
 
 function printSaleReceipt(sale) {
   const win = window.open("", "_blank", "width=350,height=500");
   if (!win) return alert("لطفاً اجازه باز شدن پنجره چاپ (Pop-up) را بدهید.");
 
+  const sellerEmail = window.firebaseAuth?.currentUser?.email || "فروشنده";
   const rowsHTML = (sale.items && sale.items.length ? sale.items : [sale]).map(item => `
     <tr>
       <td>${safeText(item.productName)}</td>
@@ -1241,7 +1271,7 @@ function printSaleReceipt(sale) {
       <title>بل فروش #${sale.id}</title>
       <style>
         body { font-family: Tahoma, sans-serif; padding: 15px; text-align: center; font-size: 13px; }
-        h2 { margin: 0 0 5px; }
+        h2 { margin: 0 0 4px; }
         p { margin: 4px 0; }
         hr { border: 1px dashed #333; margin: 10px 0; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -1250,9 +1280,11 @@ function printSaleReceipt(sale) {
     </head>
     <body>
       <h2>سوپرمارکیت بلال</h2>
+      <p style="font-size:11px;color:#444;">شبرغان، افغانستان</p>
       <p>بل فروش شماره: <strong>${sale.id}</strong></p>
       <p>تاریخ: ${safeText(String(sale.createdAt || "").replace("T", " ").slice(0, 16))}</p>
       <p>مشتری: <strong>${safeText(sale.customerName || "مشتری گذری")}</strong> (${sale.paymentType === "credit" ? "نسیه" : "نقدی"})</p>
+      <p style="font-size:11px;">ثبت‌کننده: ${safeText(sellerEmail)}</p>
       <hr>
       <table>
         <tr><th>جنس</th><th>تعداد</th><th>قیمت</th><th>مجموع</th></tr>
@@ -1451,7 +1483,6 @@ document.addEventListener("click", async event => {
   }
 });
 
-
 // ==========================================
 // اتصال فرم‌ها و ورود مالک
 // ==========================================
@@ -1537,17 +1568,17 @@ function connectAuthentication() {
   });
 }
 
-async function deleteProductById(id) {
-  if (!confirm("آیا از حذف این جنس مطمئن هستید؟")) return;
+async function logoutSystem() {
+  if (!confirm("آیا می‌خواهید از سیستم خارج شوید؟")) return;
   try {
-    await deleteRecord("products", Number(id));
-    await refreshApp();
-    alert("جنس با موفقیت حذف شد.");
+    await window.firebaseAuth.signOut();
+    setSystemVisibility(false);
+    if ($("loginForm")) $("loginForm").reset();
+    if ($("loginMessage")) $("loginMessage").textContent = "شما با موفقیت از سیستم خارج شدید.";
   } catch (error) {
-    alert("خطا در حذف جنس: " + error.message);
+    alert("خطا در خروج از سیستم: " + error.message);
   }
 }
-
 
 document.addEventListener("DOMContentLoaded", () => {
   setSystemVisibility(false);

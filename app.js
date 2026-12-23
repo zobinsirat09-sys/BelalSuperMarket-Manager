@@ -663,10 +663,11 @@ function renderSales() {
       const cleanPhone = String(s.customerPhone || "").replace(/\D/g, "");
       const intlPhone = cleanPhone.startsWith("0") ? ("93" + cleanPhone.slice(1)) : (cleanPhone.length === 9 ? "93" + cleanPhone : cleanPhone);
       const waText = encodeURIComponent(`سوپرمارکیت بلال - بل #${s.id}\nمشتری: ${s.customerName || "مشتری گذری"}\nمجموع: ${s.total} افغانی\nنقدی: ${paidAmt} | قرض: ${debtAmt}`);
-         const waHost = "api." + "whatsapp.com";
+      const waHost = "web." + "whatsapp.com";
       const waLink = intlPhone
         ? `<a href="https://${waHost}/send?phone=${intlPhone}&text=${waText}" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; padding:5px 9px; border-radius:5px; text-decoration:none; font-size:12px;">📱 واتساپ</a>`
         : actionButton("📱 واتساپ", "wa-sale", s.id);
+
 
       return `<tr>
         <td>${s.id}</td>
@@ -946,8 +947,9 @@ function sendDebtReminderWhatsApp(customerId) {
     `لطفاً جهت تصفیه حساب اقدام فرمایید. با سپاس 🙏`
   ].join("\n");
 
-  const waHost = "api." + "whatsapp.com";
-  window.location.href = "https://" + waHost + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
+  const waHost = "web." + "whatsapp.com";
+  window.open("https://" + waHost + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg), "_blank");
+
 
 }
 

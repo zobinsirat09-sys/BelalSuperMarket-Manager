@@ -59,68 +59,68 @@
     <section id="dashboard" class="page">
       <h2>📊 داشبورد مدیریتی فروشگاه</h2>
 
-      <div class="cards">
-        <div class="card card-profit">
+          <div class="cards">
+        <div class="card card-profit" onclick="showPage('sales')">
           <div class="card-icon">💵</div>
           <h3>فروش امروز</h3>
           <p id="todaySales">0 افغانی</p>
         </div>
 
-        <div class="card card-profit">
+        <div class="card card-profit" onclick="showPage('accounting')">
           <div class="card-icon">📈</div>
           <h3>مفاد خالص امروز</h3>
           <p id="todayProfit">0 افغانی</p>
         </div>
 
-        <div class="card card-profit">
+        <div class="card card-profit" onclick="showPage('accounting')">
           <div class="card-icon">🏆</div>
           <h3>مفاد خالص کل</h3>
           <p id="netProfit">0 افغانی</p>
         </div>
 
-        <div class="card card-info">
+        <div class="card card-info" onclick="showPage('warehouse')">
           <div class="card-icon">🏦</div>
           <h3>ارزش موجودی گدام</h3>
           <p id="inventoryValue">0 افغانی</p>
         </div>
 
-        <div class="card">
+        <div class="card" onclick="showPage('purchases')">
           <div class="card-icon">🚚</div>
           <h3>خرید امروز</h3>
           <p id="todayPurchases">0 افغانی</p>
         </div>
 
-        <div class="card">
+        <div class="card" onclick="showPage('expenses')">
           <div class="card-icon">🧾</div>
           <h3>مصارف امروز</h3>
           <p id="todayExpenses">0 افغانی</p>
         </div>
 
-        <div class="card card-warning">
+        <div class="card card-warning" onclick="showPage('customers')">
           <div class="card-icon">📒</div>
           <h3>قرض مشتریان (طلب ما)</h3>
           <p id="customerDebt">0 افغانی</p>
         </div>
 
-        <div class="card card-warning">
+        <div class="card card-warning" onclick="showPage('suppliers')">
           <div class="card-icon">💳</div>
           <h3>بدهی عمده‌فروشان</h3>
           <p id="supplierDebt">0 افغانی</p>
         </div>
 
-        <div class="card card-info">
+        <div class="card card-info" onclick="showPage('products')">
           <div class="card-icon">📦</div>
           <h3>تعداد اجناس</h3>
           <p id="productCount">0</p>
         </div>
 
-        <div class="card card-info">
+        <div class="card card-info" onclick="showPage('customers')">
           <div class="card-icon">👥</div>
           <h3>تعداد مشتریان</h3>
           <p id="customerCount">0</p>
         </div>
 
-        <div class="card card-info">
+        <div class="card card-info" onclick="showPage('sales')">
           <div class="card-icon">🛒</div>
           <h3>تعداد کل بل‌های فروش</h3>
           <p id="salesCount">0</p>

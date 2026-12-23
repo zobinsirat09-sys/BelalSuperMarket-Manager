@@ -1010,6 +1010,52 @@ function renderWarehouse() {
   }
 
   const area = $("warehouseTable");
+  if (area) {
+    area.innerHTML = tableHTML(
+      ["جنس", "موجودی", "واحد", "قیمت خرید", "ارزش موجودی", "وضعیت"],
+      appData.products.map(p => {
+        const qty = Number(p.quantity || 0);
+        const minimum = Number(p.minimumStock || 0);
+        const status = qty <= minimum ? "موجودی کم" : "موجود";
+
+        return `<tr>
+          <td>${safeText(p.name)}</td>
+          <td>${qty}</td>
+          <td>${safeText(p.unit || "عدد")}</td>
+          <td>${money(p.costPrice)}</td>
+          <td>${money(qty * Number(p.costPrice || 0))}</td>
+          <td>${status}</td>
+        </tr>`;
+      })
+    );
+  }
+
+  const histArea = $("inventoryHistoryTable");
+  if (histArea) {
+    const typeLabels = {
+      purchase: "خرید عمده (+)",
+      sale: "فروش (-)",
+      damage: "ضایعات (-)",
+      return: "مرجوعی (+)",
+      adjustment: "موجودی اولیه/اصلاح"
+    };
+    const latestMoves = [...appData.inventory].reverse().slice(0, 30);
+    histArea.innerHTML = tableHTML(
+      ["شماره", "نام جنس", "نوع حرکت", "تعداد", "توضیحات", "تاریخ"],
+      latestMoves.map(m => `<tr>
+        <td>${m.id}</td>
+        <td>${safeText(m.productName)}</td>
+        <td>${typeLabels[m.type] || safeText(m.type)}</td>
+        <td>${Number(m.quantity || 0)}</td>
+        <td>${safeText(m.note || "")}</td>
+        <td>${safeText(String(m.createdAt || "").replace("T", " ").slice(0, 16))}</td>
+      </tr>`)
+    );
+  }
+}
+
+
+  const area = $("warehouseTable");
   if (!area) return;
 
   area.innerHTML = tableHTML(

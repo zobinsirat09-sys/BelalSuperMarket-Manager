@@ -738,46 +738,6 @@ async function submitPaySupplier(event) {
   }
 }
 
-// ==========================================
-// خرید عمده - جست‌وجو و ثبت جنس جدید
-// ==========================================
-
-function renderPurchaseProductSearch(query = "") {
-  const results = $("purchaseProductResults");
-  if (!results) return;
-
-  const q = String(query).trim().toLowerCase();
-
-  const matches = appData.products.filter(p => {
-    return (
-      String(p.name || "").toLowerCase().includes(q) ||
-      String(p.barcode || "").toLowerCase().includes(q) ||
-      String(p.brand || "").toLowerCase().includes(q)
-    );
-  }).slice(0, 20);
-
-  if (!appData.products.length) {
-    results.innerHTML = "<p>هنوز جنسی ثبت نشده است. گزینه جنس جدید را فعال کنید.</p>";
-    return;
-  }
-
-  if (!matches.length) {
-    results.innerHTML = "<p>جنس پیدا نشد. اگر جنس جدید است، گزینه جنس جدید را فعال کنید.</p>";
-    return;
-  }
-
-  results.innerHTML = matches.map(p => `
-    <button type="button"
-      data-purchase-product-id="${p.id}"
-      style="display:block;width:100%;text-align:right;margin:4px 0;padding:9px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#222;">
-      ${safeText(p.name)}
-      | بارکد: ${safeText(p.barcode || "-")}
-      | برند: ${safeText(p.brand || "-")}
-      | موجودی: ${Number(p.quantity || 0)}
-    </button>
-  `).join("");
-}
-
 function renderPurchases() {
   renderPurchaseProductSearch($("purchaseProductSearch")?.value || "");
 

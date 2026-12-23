@@ -1407,17 +1407,17 @@ function connectAuthentication() {
   });
 }
 
-async function logoutSystem() {
-  if (!confirm("آیا می‌خواهید از سیستم خارج شوید؟")) return;
+async function deleteProductById(id) {
+  if (!confirm("آیا از حذف این جنس مطمئن هستید؟")) return;
   try {
-    await window.firebaseAuth.signOut();
-    setSystemVisibility(false);
-    if ($("loginForm")) $("loginForm").reset();
-    if ($("loginMessage")) $("loginMessage").textContent = "شما با موفقیت از سیستم خارج شدید.";
+    await deleteRecord("products", Number(id));
+    await refreshApp();
+    alert("جنس با موفقیت حذف شد.");
   } catch (error) {
-    alert("خطا در خروج از سیستم: " + error.message);
+    alert("خطا در حذف جنس: " + error.message);
   }
 }
+
 
 document.addEventListener("DOMContentLoaded", () => {
   setSystemVisibility(false);

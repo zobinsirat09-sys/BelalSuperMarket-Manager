@@ -1637,22 +1637,22 @@ async function importProductsFromCSV() {
 }
 
 async function resetAllSystemData() {
-  if (!confirm("آیا مطمئن هستید که می‌خواهید تمام اطلاعات ثبت‌شده را پاک کنید؟")) return;
-  if (prompt("برای تایید نهایی، کلمه «حذف» را بنویسید:") !== "حذف") return alert("عملیات لغو شد.");
-
   const tables = ["products", "customers", "sales", "expenses", "categories", "purchases", "suppliers", "inventory", "cashTransactions"];
   try {
     for (const table of tables) {
       const records = await getAllRecords(table);
-      for (const item of records) await deleteRecord(table, item.id);
+      for (const item of records) {
+        await deleteRecord(table, item.id);
+      }
       await window.firebaseDB.collection("systemCounters").doc(table).set({ lastId: 0 });
     }
     await refreshApp();
-    alert("تمام اطلاعات قبلی با موفقیت پاک شد!");
+    alert("✅ تمام اطلاعات قبلی با موفقیت پاک شد و سیستم صفر گردید!");
   } catch (error) {
     alert("خطا در پاک کردن اطلاعات: " + error.message);
   }
 }
+
 
 document.addEventListener("click", async event => {
   const removeCartBtn = event.target.closest("[data-remove-cart]");

@@ -1054,29 +1054,6 @@ function renderWarehouse() {
   }
 }
 
-
-  const area = $("warehouseTable");
-  if (!area) return;
-
-  area.innerHTML = tableHTML(
-    ["جنس", "موجودی", "واحد", "قیمت خرید", "ارزش موجودی", "وضعیت"],
-    appData.products.map(p => {
-      const qty = Number(p.quantity || 0);
-      const minimum = Number(p.minimumStock || 0);
-      const status = qty <= minimum ? "موجودی کم" : "موجود";
-
-      return `<tr>
-        <td>${safeText(p.name)}</td>
-        <td>${qty}</td>
-        <td>${safeText(p.unit || "عدد")}</td>
-        <td>${money(p.costPrice)}</td>
-        <td>${money(qty * Number(p.costPrice || 0))}</td>
-        <td>${status}</td>
-      </tr>`;
-    })
-  );
-}
-
 async function submitStockAdjust(event) {
   event.preventDefault();
 

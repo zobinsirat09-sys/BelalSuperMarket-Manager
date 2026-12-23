@@ -236,11 +236,21 @@ function renderProducts() {
   const area = $("productsList");
   if (!area) return;
 
+  const q = ($("productTableSearch")?.value || "").trim().toLowerCase();
+  const list = q
+    ? appData.products.filter(p =>
+        String(p.name || "").toLowerCase().includes(q) ||
+        String(p.barcode || "").toLowerCase().includes(q) ||
+        String(p.brand || "").toLowerCase().includes(q) ||
+        String(p.categoryName || "").toLowerCase().includes(q)
+      )
+    : appData.products;
+
   area.innerHTML = tableHTML(
     ["شماره", "نام جنس", "بارکد", "برند", "دسته", "واحد",
      "قیمت خرید", "قیمت فروش", "موجودی", "حداقل موجودی",
      "انقضا", "محل", "عملیات"],
-    appData.products.map(p => `<tr>
+    list.map(p => `<tr>
       <td>${p.id}</td>
       <td>${safeText(p.name)}</td>
       <td>${safeText(p.barcode)}</td>
@@ -382,9 +392,17 @@ function renderCustomers() {
   const area = $("customersList");
   if (!area) return;
 
+  const q = ($("customerTableSearch")?.value || "").trim().toLowerCase();
+  const list = q
+    ? appData.customers.filter(c =>
+        String(c.name || "").toLowerCase().includes(q) ||
+        String(c.phone || "").toLowerCase().includes(q)
+      )
+    : appData.customers;
+
   area.innerHTML = tableHTML(
     ["شماره", "نام مشتری", "تماس", "قرض"],
-    appData.customers.map(c => `<tr>
+    list.map(c => `<tr>
       <td>${c.id}</td>
       <td>${safeText(c.name)}</td>
       <td>${safeText(c.phone)}</td>

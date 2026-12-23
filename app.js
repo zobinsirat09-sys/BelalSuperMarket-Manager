@@ -2003,3 +2003,46 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 console.log("سیستم سوپرمارکیت بلال آماده است.");
+// ==========================================
+// اصلاح قطعی و نهایی ارسال بل به واتساپ
+// ==========================================
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  if (btn.textContent.includes("واتساپ") || btn.dataset.action === "wa-sale") {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const id = Number(btn.dataset.id);
+    const sale = appData.sales.find(x => Number(x.id) === id);
+    if (!sale) return alert("اطلاعات این بل پیدا نشد.");
+
+    let phone = String(sale.customerPhone || "").replace(/\D/g, "");
+    if (!phone) {
+      phone = prompt("شماره واتساپ مشتری را وارد کنید (مثلاً 0799123456):") || "";
+      phone = phone.replace(/\D/g, "");
+    }
+    if (!phone) return;
+
+    if (phone.startsWith("0")) phone = "93" + phone.slice(1);
+    else if (!phone.startsWith("93") && phone.length === 9) phone = "93" + phone;
+
+    const paidAmt = sale.paidAmount !== undefined ? sale.paidAmount : (sale.paymentType === "credit" ? 0 : sale.total);
+    const debtAmt = sale.debtAmount !== undefined ? sale.debtAmount : (sale.paymentType === "credit" ? sale.total : 0);
+
+    const text = [
+      "سوپرمارکیت بلال (شبرغان)",
+      "بل فروش شماره: #" + sale.id,
+      "مشتری: " + (sale.customerName || "مشتری گذری"),
+      "اجناس: " + sale.productName,
+      "مجموع قابل پرداخت: " + sale.total + " افغانی",
+      "پرداخت نقدی: " + paidAmt + " افغانی",
+      debtAmt > 0 ? ("باقی قرض: " + debtAmt + " افغانی") : "",
+      sale.dueDate ? ("تاریخ وعده پرداخت: " + sale.dueDate) : ""
+    ].filter(Boolean).join("\n");
+
+    const host = "web." + "whatsapp.com";
+    window.open("https://" + host + "/send?phone=" + phone + "&text=" + encodeURIComponent(text), "_blank");
+  }
+}, true);

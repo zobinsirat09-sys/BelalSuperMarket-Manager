@@ -918,9 +918,9 @@ function sendReceiptToWhatsApp(sale) {
     sale.dueDate ? `🗓️ *تاریخ وعده پرداخت:* ${sale.dueDate}` : "",
     `🙏 از خرید شما سپاسگزاریم!`
   ].filter(Boolean).join("\n");
+  const waHost = "api." + "whatsapp.com";
+  window.location.href = "https://" + waHost + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
 
-  const waUrl = "https://" + "whatsapp.com" + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
-  window.location.href = waUrl;
 }
 
 function sendDebtReminderWhatsApp(customerId) {

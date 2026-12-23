@@ -106,62 +106,23 @@ async function startCameraScanner(targetInputId) {
   const container = getEl(containerId);
   if (!container) return;
 
-  stopCameraScanner(containerId);
+  await stopCameraScanner(containerId);
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    return alert("مرورگر شما اجازه دسترسی به کمره را نمی‌دهد. مطمئن شوید سایت با HTTPS باز شده است.");
+  if (typeof Html5Qrcode === "undefined") {
+    return alert("کتابخانه اسکنر بارگذاری نشده است. اینترنت خود را بررسی کرده و صفحه را رفرش کنید.");
   }
 
-  if ("BarcodeDetector" in window) {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" }
-      });
-      activeStream = stream;
+  container.innerHTML = `
+    <div id="${containerId}-reader" style="width:100%; border-radius:8px; overflow:hidden; border:2px solid #0284c7;"></div>
+    <button type="button" onclick="stopCameraScanner('${containerId}')" style="background:#dc2626; width:100%; margin-top:6px;">❌ بستن کمره</button>`;
 
-      container.innerHTML = `
-        <video id="${containerId}-video" autoplay playsinline style="width:100%; border-radius:8px; border:2px solid #0284c7;"></video>
-        <button type="button" onclick="stopCameraScanner('${containerId}')" style="background:#dc2626; width:100%; margin-top:6px;">❌ بستن کمره</button>`;
-
-      const video = getEl(`${containerId}-video`);
-      video.srcObject = stream;
-      const detector = new BarcodeDetector();
-
-      const scanLoop = async () => {
-        if (!activeStream) return;
-        try {
-          const barcodes = await detector.detect(video);
-          if (barcodes.length > 0) {
-            const code = barcodes[0].rawValue;
-            const input = getEl(targetInputId);
-            if (input) {
-              input.value = code;
-              input.dispatchEvent(new Event("input", { bubbles: true }));
-            }
-            stopCameraScanner(containerId);
-            return;
-          }
-        } catch (e) {}
-        requestAnimationFrame(scanLoop);
-      };
-      requestAnimationFrame(scanLoop);
-      return;
-    } catch (err) {
-      alert("خطا در باز کردن کمره: " + err.message);
-      return;
-    }
-  }
-
-  if (typeof Html5Qrcode !== "undefined") {
-    container.innerHTML = `
-      <div id="${containerId}-reader" style="width:100%;"></div>
-      <button type="button" onclick="stopCameraScanner('${containerId}')" style="background:#dc2626; width:100%; margin-top:6px;">❌ بستن کمره</button>`;
-
+  try {
     const qr = new Html5Qrcode(`${containerId}-reader`);
     activeHtml5Scanner = qr;
-    qr.start(
+
+    await qr.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 240, height: 140 } },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
       decodedText => {
         const input = getEl(targetInputId);
         if (input) {
@@ -171,14 +132,26 @@ async function startCameraScanner(targetInputId) {
         stopCameraScanner(containerId);
       },
       () => {}
-    ).catch(err => {
-      alert("دسترسی به کمره رد شد یا کمره پیدا نشد: " + err);
-      stopCameraScanner(containerId);
-    });
-  } else {
-    alert("این مرورگر از اسکن کمره پشتیبانی نمی‌کند. لطفاً با مرورگر Google Chrome وارد شوید.");
+    );
+  } catch (err) {
+    alert("دوربین باز نشد! مطمئن شوید سایت را در Google Chrome باز کرده‌اید و اجازه دسترسی به Camera را داده‌اید.\nجزئیات: " + err);
+    await stopCameraScanner(containerId);
   }
 }
+
+async function stopCameraScanner(containerId) {
+  if (activeHtml5Scanner) {
+    try {
+      await activeHtml5Scanner.stop();
+      activeHtml5Scanner.clear();
+    } catch (e) {}
+    activeHtml5Scanner = null;
+  }
+  if (containerId && getEl(containerId)) {
+    getEl(containerId).innerHTML = "";
+  }
+}
+
 
 function stopCameraScanner(containerId) {
   if (activeStream) {

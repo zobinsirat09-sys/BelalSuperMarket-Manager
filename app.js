@@ -1259,6 +1259,74 @@ function downloadSalesCSV() {
   URL.revokeObjectURL(url);
 }
 
+function downloadSampleProductsCSV() {
+  const headers = ["نام جنس", "بارکد", "برند", "واحد", "قیمت خرید", "قیمت فروش", "موجودی فعلی", "حداقل موجودی", "تاریخ انقضا", "محل نگهداری"];
+  const sampleRow = ["روغن ۵ لیتری", "1001", "بهار", "عدد", "450", "500", "20", "5", "2027-06-01", "قفسه ۱"];
+  const csvContent = "\uFEFF" + [headers.join(","), sampleRow.join(",")].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Sample_Products_Belal.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importProductsFromCSV() {
+  const fileInput = $("productsCsvFile");
+  const file = fileInput?.files?.[0];
+  if (!file) return alert("لطفاً ابتدا فایل CSV را انتخاب کنید.");
+
+  const text = await file.text();
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return alert("فایل خالی است یا فقط سرستون دارد.");
+
+  const sep = lines[0].includes(";") ? ";" : ",";
+  let addedCount = 0;
+
+  try {
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+      const name = cols[0];
+      if (!name) continue;
+
+      const barcode = cols[1] || "";
+      const brand = cols[2] || "";
+      const unit = cols[3] || "عدد";
+      const costPrice = Number(cols[4] || 0);
+      const price = Number(cols[5] || 0);
+      const quantity = Number(cols[6] || 0);
+      const minimumStock = Number(cols[7] || 0);
+      const expiry = cols[8] || "";
+      const location = cols[9] || "";
+
+      if (appData.products.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) {
+        continue;
+      }
+
+      const productId = await addRecord("products", {
+        name, barcode, brand, categoryId: null, categoryName: "",
+        unit, costPrice, price, quantity, minimumStock, expiry, location,
+        createdAt: nowISO()
+      });
+
+      if (quantity > 0) {
+        await addInventoryMovement({
+          productName: name, productId, type: "adjustment",
+          quantity, note: "ورود گروهی از فایل اکسل", createdAt: nowISO()
+        });
+      }
+      addedCount++;
+    }
+
+    fileInput.value = "";
+    await refreshApp();
+    alert(`${addedCount} قلم جنس جدید با موفقیت از فایل اکسل وارد سیستم شد!`);
+  } catch (error) {
+    alert("خطا در خواندن فایل اکسل: " + error.message);
+  }
+}
+
 async function resetAllSystemData() {
   if (!confirm("آیا مطمئن هستید که می‌خواهید تمام اطلاعات ثبت‌شده را پاک کنید؟")) return;
   if (prompt("برای تایید نهایی، کلمه «حذف» را بنویسید:") !== "حذف") return alert("عملیات لغو شد.");
@@ -1339,6 +1407,7 @@ document.addEventListener("click", async event => {
     if (sale) printSaleReceipt(sale);
   }
 });
+
 
 // ==========================================
 // اتصال فرم‌ها و ورود مالک

@@ -1184,12 +1184,28 @@ function renderReports() {
   const area = $("reportsList");
   if (!area) return;
 
-  const salesTotal = appData.sales.reduce((s, x) => s + Number(x.total || 0), 0);
-  const purchasesTotal = appData.purchases.reduce((s, x) => s + Number(x.total || 0), 0);
-  const expensesTotal = appData.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const start = $("reportStartDate")?.value || "";
+  const end = $("reportEndDate")?.value || "";
+
+  const inRange = item => {
+    const d = String(item.createdAt || "").slice(0, 10);
+    if (start && d < start) return false;
+    if (end && d > end) return false;
+    return true;
+  };
+
+  const filteredSales = appData.sales.filter(inRange);
+  const filteredPurchases = appData.purchases.filter(inRange);
+  const filteredExpenses = appData.expenses.filter(inRange);
+
+  const salesTotal = filteredSales.reduce((s, x) => s + Number(x.total || 0), 0);
+  const costTotal = filteredSales.reduce((s, x) => s + Number(x.costTotal || 0), 0);
+  const purchasesTotal = filteredPurchases.reduce((s, x) => s + Number(x.total || 0), 0);
+  const expensesTotal = filteredExpenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const netProfit = salesTotal - costTotal - expensesTotal;
 
   const summary = {};
-  appData.sales.forEach(s => {
+  filteredSales.forEach(s => {
     const key = s.productName || "نامشخص";
     if (!summary[key]) summary[key] = { qty: 0, total: 0 };
     summary[key].qty += Number(s.quantity || 0);
@@ -1200,21 +1216,24 @@ function renderReports() {
     .sort((a, b) => b[1].qty - a[1].qty)
     .slice(0, 5);
 
+  const rangeLabel = (start || end)
+    ? `از ${start || "ابتدا"} تا ${end || "امروز"}`
+    : "کل دوره فعالیت فروشگاه";
+
   area.innerHTML = `
-    <button type="button" onclick="window.print()">🖨️ چاپ گزارش</button>
-    <h3>خلاصه عملکرد کلی</h3>
+    <h3>خلاصه عملکرد (${rangeLabel})</h3>
     ${tableHTML(
       ["بخش", "تعداد یا مبلغ"],
       [
-        `<tr><td>تعداد اجناس</td><td>${appData.products.length}</td></tr>`,
-        `<tr><td>تعداد مشتریان</td><td>${appData.customers.length}</td></tr>`,
-        `<tr><td>تعداد فروش‌ها</td><td>${appData.sales.length}</td></tr>`,
+        `<tr><td>تعداد بل‌های فروش</td><td>${filteredSales.length}</td></tr>`,
         `<tr><td>مجموع فروش</td><td>${money(salesTotal)}</td></tr>`,
-        `<tr><td>مجموع خرید</td><td>${money(purchasesTotal)}</td></tr>`,
-        `<tr><td>مجموع مصارف</td><td>${money(expensesTotal)}</td></tr>`
+        `<tr><td>بهای تمام‌شده کالاهای فروخته‌شده</td><td>${money(costTotal)}</td></tr>`,
+        `<tr><td>مجموع خرید عمده</td><td>${money(purchasesTotal)}</td></tr>`,
+        `<tr><td>مجموع مصارف</td><td>${money(expensesTotal)}</td></tr>`,
+        `<tr><td><strong>مفاد خالص این بازه</strong></td><td><strong>${money(netProfit)}</strong></td></tr>`
       ]
     )}
-    <h3>۵ کالای پرفروش فروشگاه</h3>
+    <h3>۵ کالای پرفروش این بازه</h3>
     ${tableHTML(
       ["نام جنس", "تعداد فروش‌رفته", "مجموع فروش"],
       topProducts.map(([name, info]) => `<tr><td>${safeText(name)}</td><td>${info.qty}</td><td>${money(info.total)}</td></tr>`)

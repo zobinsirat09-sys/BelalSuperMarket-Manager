@@ -1,7 +1,7 @@
 
 // سوپرمارکیت بلال - ذخیره فایل‌ها برای دسترسی آفلاین
 
-const CACHE_NAME = "belal-supermarket-v12";
+const CACHE_NAME = "belal-supermarket-v10";
 
 
 const FILES_TO_CACHE = [

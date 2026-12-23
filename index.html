@@ -39,7 +39,6 @@
   <nav class="menu" style="display:none;">
     <button onclick="showPage('dashboard')">📊 داشبورد</button>
     <button onclick="showPage('products')">📦 اجناس</button>
-    <button onclick="showPage('categories')">🏷️ دسته‌بندی</button>
     <button onclick="showPage('purchases')">🚚 خرید عمده</button>
     <button onclick="showPage('sales')">🛍️ فروش</button>
     <button onclick="showPage('customers')">👥 مشتریان</button>
@@ -145,7 +144,7 @@
 
     <!-- اجناس -->
     <section id="products" class="page">
-      <h2>📦 مدیریت اجناس</h2>
+      <h2>📦 مدیریت اجناس فروشگاه</h2>
 
       <form id="productForm">
         <label for="productName">نام جنس</label>
@@ -158,13 +157,8 @@
         </div>
         <div id="scanner-productBarcode" style="width:100%; max-width:350px; margin:8px auto;"></div>
 
-        <label for="productBrand">مارک یا برند</label>
+        <label for="productBrand">مارک یا برند (اختیاری)</label>
         <input id="productBrand" type="text" placeholder="نام مارک یا برند">
-
-        <label for="productCategory">دسته‌بندی</label>
-        <select id="productCategory">
-          <option value="">بدون دسته‌بندی</option>
-        </select>
 
         <label for="productUnit">واحد جنس</label>
         <select id="productUnit">
@@ -178,13 +172,17 @@
         </select>
 
         <label for="productCostPrice">قیمت خرید هر واحد (افغانی)</label>
-        <input id="productCostPrice" type="number" min="0" step="0.01" placeholder="قیمت خرید" required>
+        <input id="productCostPrice" type="number" min="0" step="0.01" placeholder="قیمت خرید" oninput="calcProductStockTotal()" required>
 
         <label for="productPrice">قیمت فروش هر واحد (افغانی)</label>
         <input id="productPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش" required>
 
         <label for="productQuantity">موجودی فعلی در دوکان</label>
-        <input id="productQuantity" type="number" min="0" step="1" placeholder="تعداد موجودی" required>
+        <input id="productQuantity" type="number" min="0" step="1" placeholder="تعداد موجودی" oninput="calcProductStockTotal()" required>
+
+        <div style="background:#eaf5f1; padding:10px; border-radius:8px; border:1px solid #166d53; font-size:14px;">
+          ارزش کل سرمایه این جنس در گدام: <strong id="prevProductStockTotal">0 افغانی</strong>
+        </div>
 
         <label for="productMinimumStock">حداقل موجودی (برای هشدار)</label>
         <input id="productMinimumStock" type="number" min="0" step="1" value="5" placeholder="حداقل موجودی" required>
@@ -192,7 +190,7 @@
         <label for="productExpiry">تاریخ انقضا (اختیاری)</label>
         <input id="productExpiry" type="date">
 
-        <label for="productLocation">محل نگهداری یا شماره قفسه</label>
+        <label for="productLocation">محل نگهداری یا شماره قفسه (اختیاری)</label>
         <input id="productLocation" type="text" placeholder="مثلاً: قفسه ۲ ردیف بالا">
 
         <button type="submit">✅ ثبت جنس</button>
@@ -209,25 +207,9 @@
 
       <hr>
       <label for="productTableSearch">🔍 جست‌وجوی سریع در لیست اجناس</label>
-      <input id="productTableSearch" type="text" placeholder="نام جنس، بارکد، برند یا دسته‌بندی را بنویسید..." oninput="renderProducts()">
+      <input id="productTableSearch" type="text" placeholder="نام جنس، بارکد یا برند را بنویسید..." oninput="renderProducts()">
 
       <div id="productsList"></div>
-    </section>
-
-    <!-- دسته‌بندی -->
-    <section id="categories" class="page">
-      <h2>🏷️ دسته‌بندی قفسه‌ها و اجناس</h2>
-      <p style="font-size:13px; color:#555;">دسته‌های اصلی فروشگاه (مثل: مواد غذایی، لبنیات، شوینده، نوشیدنی) را اینجا بسازید تا هنگام ثبت جنس انتخاب کنید.</p>
-      <form id="categoryForm">
-        <label for="categoryName">نام دسته‌بندی</label>
-        <input id="categoryName" type="text" placeholder="مثلاً: مواد غذایی و حبوبات" required>
-
-        <label for="categoryNote">توضیح یا شماره قفسه (اختیاری)</label>
-        <input id="categoryNote" type="text" placeholder="مثلاً: قفسه ۱ و ۲ سمت راست">
-
-        <button type="submit">✅ ثبت دسته‌بندی</button>
-      </form>
-      <div id="categoryTable">هنوز دسته‌بندی ثبت نشده است.</div>
     </section>
 
     <!-- خرید عمده -->
@@ -280,11 +262,9 @@
         <label for="purchaseCost">قیمت خرید هر واحد (افغانی)</label>
         <input id="purchaseCost" type="number" min="0.01" step="0.01" placeholder="قیمت خرید هر واحد" oninput="calcPurchasePreview()" required>
 
-        <label for="purchaseSupplierSelect">انتخاب عمده‌فروش / شرکت</label>
-        <select id="purchaseSupplierSelect" onchange="if(this.value) $('purchaseSupplier').value = this.options[this.selectedIndex].dataset.name;">
-          <option value="">-- انتخاب از لیست عمده‌فروشان (یا پایین تایپ کنید) --</option>
-        </select>
-        <input id="purchaseSupplier" type="text" placeholder="نام عمده‌فروش (اگر در لیست بالا نبود تایپ کنید)">
+        <label for="purchaseSupplier">نام عمده‌فروش / شرکت (تایپ کنید یا از لیست انتخاب کنید)</label>
+        <input id="purchaseSupplier" list="suppliersDataList" type="text" placeholder="نام عمده‌فروش را بنویسید...">
+        <datalist id="suppliersDataList"></datalist>
 
         <label for="purchaseInvoiceNo">شماره بل / فاکتور عمده‌فروش (اختیاری)</label>
         <input id="purchaseInvoiceNo" type="text" placeholder="مثلاً: 4520">
@@ -310,17 +290,28 @@
       <h2>🛍️ ثبت فروش (صندوق‌داری و سبد خرید)</h2>
 
       <form id="addToCartForm">
-        <label for="saleBarcodeSearch">🔍 جست‌وجوی نام جنس یا اسکن بارکد با کمره</label>
+        <label for="saleBarcodeSearch">🔍 تایپ نام جنس یا اسکن بارکد با کمره</label>
         <div style="display:flex; gap:8px;">
           <input id="saleBarcodeSearch" type="text" placeholder="نام جنس را تایپ کنید یا بارکد بزنید..." autocomplete="off">
           <button type="button" onclick="startCameraScanner('saleBarcodeSearch')" style="background:#0284c7; white-space:nowrap;">📷 اسکن کمره</button>
         </div>
         <div id="scanner-saleBarcodeSearch" style="width:100%; max-width:350px; margin:8px auto;"></div>
 
-        <label for="saleProductId">انتخاب جنس از فهرست</label>
+        <label for="saleProductId">جنس انتخاب‌شده</label>
         <select id="saleProductId" onchange="updateSaleItemPreview()" required>
           <option value="">ابتدا جنس را انتخاب کنید</option>
         </select>
+
+        <div id="saleNotFoundBox" style="margin:8px 0;">
+          <button type="button" onclick="toggleQuickAddProduct()" style="background:#64748b; font-size:13px; padding:7px 12px;">➕ جنس در لیست نیست؟ ثبت سریع همین‌جا</button>
+          <div id="quickAddProductFields" style="display:none; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-top:8px;">
+            <input id="quickProdName" type="text" placeholder="نام جنس جدید">
+            <input id="quickProdCost" type="number" min="0" step="0.01" placeholder="قیمت خرید (افغانی)">
+            <input id="quickProdPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش (افغانی)">
+            <input id="quickProdQty" type="number" min="1" step="1" placeholder="موجودی فعلی در دوکان">
+            <button type="button" onclick="saveQuickProductToCart()" style="background:#059669;">✅ ثبت و افزودن به سبد</button>
+          </div>
+        </div>
 
         <div id="saleItemInfo" style="background:#f0f9ff; padding:10px; border-radius:8px; border:1px solid #bae6fd; font-size:13px; display:none;">
           قیمت واحد: <strong id="salePreviewPrice">0</strong> | موجودی گدام: <strong id="salePreviewStock">0</strong>
@@ -337,23 +328,29 @@
         <div id="saleCartList"><p>سبد خرید خالی است.</p></div>
 
         <div style="margin-top:12px;">
-          <label for="saleDiscount">تخفیف کل بل (افغانی - اختیاری)</label>
-          <input id="saleDiscount" type="number" min="0" step="1" value="0" placeholder="مبلغ تخفیف" oninput="renderSaleCart()">
+          <label for="saleDiscount">تخفیف کل بل (افغانی - در صورت تخفیف دادن به مشتری)</label>
+          <input id="saleDiscount" type="number" min="0" step="1" value="0" placeholder="مثلاً: 20" oninput="renderSaleCart()">
         </div>
 
         <h3 id="saleCartTotal" style="color:#059669; font-size:18px;">مجموع قابل پرداخت: 0 افغانی</h3>
 
         <form id="checkoutSaleForm" style="margin-top: 15px;">
-          <label for="saleCustomerId">انتخاب مشتری (برای فروش نسیه الزامی است)</label>
-          <select id="saleCustomerId">
-            <option value="">مشتری گذری (فروش نقدی)</option>
-          </select>
+          <label for="saleCustomerName">نام مشتری (تایپ کنید یا از لیست انتخاب کنید - برای نسیه/نیمه الزامی است)</label>
+          <input id="saleCustomerName" list="customersDataList" type="text" placeholder="مشتری گذری (یا نام مشتری را تایپ کنید)">
+          <datalist id="customersDataList"></datalist>
 
           <label for="salePaymentType">نوع پرداخت</label>
-          <select id="salePaymentType">
-            <option value="cash">نقدی (دریافت پول)</option>
-            <option value="credit">نسیه (قرض به مشتری)</option>
+          <select id="salePaymentType" onchange="togglePartialPaymentBox()">
+            <option value="cash">نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)</option>
+            <option value="credit">نسیه (کل مبلغ قرض می‌ماند -> به قرض مشتری می‌رود)</option>
+            <option value="partial">نیمه (بخشی نقد و بخشی قرض می‌ماند)</option>
           </select>
+
+          <div id="partialPaymentBox" style="display:none; background:#fffbeb; padding:12px; border-radius:8px; border:1px solid #f59e0b; margin-top:8px;">
+            <label for="salePaidNow">مبلغ پرداخت‌شده نقدی همین الان (افغانی)</label>
+            <input id="salePaidNow" type="number" min="0" step="0.01" value="0" placeholder="مبلغ نقدی دریافتی" oninput="renderSaleCart()">
+            <p id="saleRemainingDebtText" style="margin:6px 0 0; color:#dc2626; font-weight:bold;">مبلغ باقی‌مانده (قرض مشتری): 0 افغانی</p>
+          </div>
 
           <button type="submit">✅ ثبت نهایی فروش و چاپ بل</button>
         </form>
@@ -562,14 +559,14 @@
 
   </main>
 
-    <footer style="display:none;">
+  <footer style="display:none;">
     <p>سیستم مدیریت سوپرمارکیت بلال | Sirat Digital Services</p>
   </footer>
 
   <!-- کتابخانه اسکن بارکد با کمره گوشی -->
   <script>
-    const qrHost = "unpkg.com";
-    const qrPath = "/html5-qrcode@2.3.8/html5-qrcode.min.js";
+    const qrHost = "cloudflare.com";
+    const qrPath = "/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js";
     document.write('<script src="https://' + qrHost + qrPath + '"><\/script>');
   </script>
 
@@ -584,7 +581,7 @@
 
   <script src="firebase.js"></script>
   <script src="database.js"></script>
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=25"></script>
 
   <!-- آفلاین و PWA -->
   <script>

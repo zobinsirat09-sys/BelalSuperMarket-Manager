@@ -427,13 +427,28 @@
       </div>
     </section>
 
-    <!-- گزارش‌ها -->
-    <section id="reports" class="page">
-      <h2>📈 گزارش‌های فروشگاه</h2>
-      <div id="reportsList">
-        گزارش‌ها پس از تکمیل محاسبات فعال می‌شوند.
+  <!-- گزارش‌ها -->
+  <section id="reports" class="page">
+    <h2>📈 گزارش‌های فروشگاه</h2>
+
+    <div class="dashboard-box" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end;">
+      <div>
+        <label for="reportStartDate">از تاریخ</label>
+        <input id="reportStartDate" type="date" onchange="renderReports()">
       </div>
-    </section>
+      <div>
+        <label for="reportEndDate">تا تاریخ</label>
+        <input id="reportEndDate" type="date" onchange="renderReports()">
+      </div>
+      <button type="button" onclick="$('reportStartDate').value=''; $('reportEndDate').value=''; renderReports();" style="background: #64748b;">نمایش کل تاریخ</button>
+      <button type="button" onclick="window.print()">🖨️ چاپ گزارش</button>
+    </div>
+
+    <div id="reportsList">
+      گزارش‌ها پس از تکمیل محاسبات فعال می‌شوند.
+    </div>
+  </section>
+
 
     <!-- تنظیمات -->
     <section id="settings" class="page">

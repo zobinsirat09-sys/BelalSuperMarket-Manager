@@ -145,6 +145,15 @@
 
     <!-- اجناس -->
     <section id="products" class="page">
+            <hr>
+      <div class="dashboard-box" style="margin: 20px 0;">
+        <h3>📥 ورود گروهی اجناس از فایل اکسل (CSV)</h3>
+        <p style="font-size: 13px; color: #555;">ابتدا فایل نمونه را دانلود کنید، لیست اجناس دوکان را در اکسل داخل آن بنویسید (با فرمت CSV UTF-8 ذخیره کنید) و سپس اینجا آپلود نمایید:</p>
+        <button type="button" onclick="downloadSampleProductsCSV()" style="background: #0284c7; margin-bottom: 12px;">📄 دانلود فایل نمونه اکسل (CSV)</button>
+        <input type="file" id="productsCsvFile" accept=".csv">
+        <button type="button" onclick="importProductsFromCSV()" style="margin-top: 10px;">⬆️ بارگذاری و ثبت یکجای اجناس</button>
+      </div>
+
           <hr>
     <label for="productTableSearch">🔍 جست‌وجوی سریع در لیست اجناس</label>
     <input id="productTableSearch" type="text" placeholder="نام جنس، بارکد، برند یا دسته‌بندی را بنویسید..." oninput="renderProducts()">

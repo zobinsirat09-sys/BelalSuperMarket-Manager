@@ -527,7 +527,8 @@
           <label for="reportEndDate">تا تاریخ</label>
           <input id="reportEndDate" type="date" onchange="renderReports()">
         </div>
-        <button type="button" onclick="$('reportStartDate').value=''; $('reportEndDate').value=''; renderReports();" style="background: #64748b;">نمایش کل تاریخ</button>
+                <button type="button" onclick="getEl('reportStartDate').value=''; getEl('reportEndDate').value=''; renderReports();" style="background: #64748b;">نمایش کل تاریخ</button>
+
         <button type="button" onclick="window.print()">🖨️ چاپ گزارش</button>
       </div>
 

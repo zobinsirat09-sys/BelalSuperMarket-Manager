@@ -1204,7 +1204,6 @@ function renderReports() {
 // ==========================================
 
 function printSaleReceipt(sale) {
-  function printSaleReceipt(sale) 
   const win = window.open("", "_blank", "width=350,height=500");
   if (!win) return alert("لطفاً اجازه باز شدن پنجره چاپ (Pop-up) را بدهید.");
 
@@ -1249,8 +1248,6 @@ function printSaleReceipt(sale) {
   win.document.close();
   win.focus();
   setTimeout(() => { win.print(); }, 300);
-}
-
 }
 
 function downloadBackupJSON() {

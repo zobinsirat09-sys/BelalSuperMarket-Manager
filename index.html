@@ -299,6 +299,12 @@
 
     <!-- مشتریان -->
     <section id="customers" class="page">
+          <hr>
+    <label for="customerTableSearch">🔍 جست‌وجوی سریع مشتری</label>
+    <input id="customerTableSearch" type="text" placeholder="نام مشتری یا شماره تماس را بنویسید..." oninput="renderCustomers()">
+
+    <div id="customersList"></div>
+
       <h2>👥 مدیریت مشتریان</h2>
 
       <form id="customerForm">

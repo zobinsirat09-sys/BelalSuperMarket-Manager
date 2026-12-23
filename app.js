@@ -2032,16 +2032,21 @@ document.addEventListener("click", function(e) {
 
     const paidAmt = sale.paidAmount !== undefined ? sale.paidAmount : (sale.paymentType === "credit" ? 0 : sale.total);
     const debtAmt = sale.debtAmount !== undefined ? sale.debtAmount : (sale.paymentType === "credit" ? sale.total : 0);
+    const promiseDate = sale.dueDate || sale.promiseDate || sale.paymentDate || "";
 
     const text = [
-      "سوپرمارکیت بلال (شبرغان)",
-      "بل فروش شماره: #" + sale.id,
-      "مشتری: " + (sale.customerName || "مشتری گذری"),
-      "اجناس: " + sale.productName,
-      "مجموع قابل پرداخت: " + sale.total + " افغانی",
-      "پرداخت نقدی: " + paidAmt + " افغانی",
-      debtAmt > 0 ? ("باقی قرض: " + debtAmt + " افغانی") : "",
-      sale.dueDate > 0 ? ("تاریخ وعده پرداخت: " + sale.dueDate) : ""
+      "*سوپرمارکیت بلال (شبرغان)*",
+      "━━━━━━━━━━━━━━━━━━",
+      "🧾 *بل فروش شماره:* #" + sale.id,
+      "👤 *مشتری:* " + (sale.customerName || "مشتری گذری"),
+      "📦 *اجناس:* " + sale.productName,
+      "━━━━━━━━━━━━━━━━━━",
+      "💰 *مجموع قابل پرداخت:* " + sale.total + " افغانی",
+      "💵 *پرداخت نقدی:* " + paidAmt + " افغانی",
+      debtAmt > 0 ? ("⚠️ *باقی قرض:* " + debtAmt + " افغانی") : "",
+      (debtAmt > 0 && promiseDate) ? ("⏳ *تاریخ وعده پرداخت:* " + promiseDate) : "",
+      "━━━━━━━━━━━━━━━━━━",
+      "🙏 *تشکر از خرید شما!*"
     ].filter(Boolean).join("\n");
 
     const host = "web." + "whatsapp.com";

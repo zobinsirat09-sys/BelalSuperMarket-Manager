@@ -858,16 +858,14 @@ async function handleCheckoutSale(event) {
     event.target.reset();
     await refreshApp();
 
-      if (confirm(`فروش ثبت شد!\nدریافت نقدی: ${money(paidAmount)} | باقی قرض: ${money(debtAmount)}\nآیا بل پرینت شود؟`)) {
+    if (confirm(`فروش ثبت شد!\nدریافت نقدی: ${money(paidAmount)} | باقی قرض: ${money(debtAmount)}\nآیا بل پرینت شود؟`)) {
       printSaleReceipt(receiptData);
     }
 
     if (finalPhone) {
-      setTimeout(() => {
-        if (confirm("آیا بل به واتساپ مشتری ارسال شود؟")) {
-          sendReceiptToWhatsApp(receiptData);
-        }
-      }, 600);
+      if (confirm("آیا بل به واتساپ مشتری ارسال شود؟")) {
+        sendReceiptToWhatsApp(receiptData);
+      }
     }
 
   } catch (error) {
@@ -913,8 +911,8 @@ function sendReceiptToWhatsApp(sale) {
     `🙏 از خرید شما سپاسگزاریم!`
   ].filter(Boolean).join("\n");
 
-  const waUrl = "https://" + "wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
-  window.open(waUrl, "_blank");
+  const waUrl = "https://whatsapp.com" + rawPhone + "&text=" + encodeURIComponent(msg);
+  window.location.href = waUrl;
 }
 
 function sendDebtReminderWhatsApp(customerId) {
@@ -940,9 +938,10 @@ function sendDebtReminderWhatsApp(customerId) {
     `لطفاً جهت تصفیه حساب اقدام فرمایید. با سپاس 🙏`
   ].join("\n");
 
-  const waUrl = "https://" + "wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
-  window.open(waUrl, "_blank");
+  const waUrl = "https://whatsapp.com" + rawPhone + "&text=" + encodeURIComponent(msg);
+  window.location.href = waUrl;
 }
+
 
 
 // ==========================================

@@ -45,34 +45,38 @@ body {
 }
 
 .app-logo {
-  width: 76px;
-  height: 76px;
-  border-radius: 18px;
-  object-fit: cover;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-sm);
+  width: 115px;
+  height: 115px;
+  border-radius: 22px;
+  object-fit: contain;
+  background: #f8fafc;
+  padding: 8px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
-.company-tag {
-  color: var(--text-muted);
-  font-size: 13px;
-  margin-bottom: 20px;
+.header-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  object-fit: contain;
+  background: #f8fafc;
+  padding: 5px;
+  border: 2px solid #cbd5e1;
 }
 
-/* سرصفحه مدرن تیره */
-.header {
-  background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
-  color: #fff;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border-color);
+.header h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.3px;
 }
 
-.header-brand {
-  max-width: 1320px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #e2e8f0;
 }
 
 .header-logo {

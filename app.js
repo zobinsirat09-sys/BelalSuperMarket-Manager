@@ -2041,7 +2041,7 @@ document.addEventListener("click", function(e) {
       "مجموع قابل پرداخت: " + sale.total + " افغانی",
       "پرداخت نقدی: " + paidAmt + " افغانی",
       debtAmt > 0 ? ("باقی قرض: " + debtAmt + " افغانی") : "",
-      sale.dueDate ? ("تاریخ وعده پرداخت: " + sale.dueDate) : ""
+      sale.dueDate > 0 ? ("تاریخ وعده پرداخت: " + sale.dueDate) : ""
     ].filter(Boolean).join("\n");
 
     const host = "web." + "whatsapp.com";

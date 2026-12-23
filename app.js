@@ -663,8 +663,9 @@ function renderSales() {
       const cleanPhone = String(s.customerPhone || "").replace(/\D/g, "");
       const intlPhone = cleanPhone.startsWith("0") ? ("93" + cleanPhone.slice(1)) : (cleanPhone.length === 9 ? "93" + cleanPhone : cleanPhone);
       const waText = encodeURIComponent(`سوپرمارکیت بلال - بل #${s.id}\nمشتری: ${s.customerName || "مشتری گذری"}\nمجموع: ${s.total} افغانی\nنقدی: ${paidAmt} | قرض: ${debtAmt}`);
+         const waHost = "api." + "whatsapp.com";
       const waLink = intlPhone
-        ? `<a href="https://whatsapp.com{intlPhone}&text=${waText}" style="display:inline-block; background:#16a34a; color:#fff; padding:5px 9px; border-radius:5px; text-decoration:none; font-size:12px;">📱 واتساپ</a>`
+        ? `<a href="https://${waHost}/send?phone=${intlPhone}&text=${waText}" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; padding:5px 9px; border-radius:5px; text-decoration:none; font-size:12px;">📱 واتساپ</a>`
         : actionButton("📱 واتساپ", "wa-sale", s.id);
 
       return `<tr>

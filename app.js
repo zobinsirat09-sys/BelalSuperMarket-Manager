@@ -660,6 +660,13 @@ function renderSales() {
       const paidAmt = s.paidAmount !== undefined ? s.paidAmount : (s.paymentType === "credit" ? 0 : s.total);
       const debtAmt = s.debtAmount !== undefined ? s.debtAmount : (s.paymentType === "credit" ? s.total : 0);
 
+      const cleanPhone = String(s.customerPhone || "").replace(/\D/g, "");
+      const intlPhone = cleanPhone.startsWith("0") ? ("93" + cleanPhone.slice(1)) : (cleanPhone.length === 9 ? "93" + cleanPhone : cleanPhone);
+      const waText = encodeURIComponent(`سوپرمارکیت بلال - بل #${s.id}\nمشتری: ${s.customerName || "مشتری گذری"}\nمجموع: ${s.total} افغانی\nنقدی: ${paidAmt} | قرض: ${debtAmt}`);
+      const waLink = intlPhone
+        ? `<a href="https://whatsapp.com{intlPhone}&text=${waText}" style="display:inline-block; background:#16a34a; color:#fff; padding:5px 9px; border-radius:5px; text-decoration:none; font-size:12px;">📱 واتساپ</a>`
+        : actionButton("📱 واتساپ", "wa-sale", s.id);
+
       return `<tr>
         <td>${s.id}</td>
         <td>${safeText(s.productName)}</td>
@@ -671,7 +678,7 @@ function renderSales() {
         <td>${safeText(String(s.createdAt || "").replace("T", " ").slice(0, 16))}</td>
         <td>
           ${actionButton("🖨️ چاپ بل", "print-sale", s.id)}
-          ${actionButton("📱 واتساپ", "wa-sale", s.id)}
+          ${waLink}
         </td>
       </tr>`;
     })
@@ -941,6 +948,7 @@ function sendDebtReminderWhatsApp(customerId) {
   const waUrl = "https://" + "whatsapp.com" + "/send?phone=" + rawPhone + "&text=" + encodeURIComponent(msg);
   window.location.href = waUrl;
 }
+
 
 
 

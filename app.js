@@ -1121,7 +1121,7 @@ document.addEventListener("input", event => {
     renderPurchaseProductSearch(event.target.value);
   }
 
-  if (event.target.id === "saleBarcodeSearch") {
+   if (event.target.id === "saleBarcodeSearch") {
     const q = event.target.value.trim().toLowerCase();
     const select = getEl("saleProductId");
     if (!select || !q) return;
@@ -1130,7 +1130,42 @@ document.addEventListener("input", event => {
     if (exactBarcode) {
       select.value = exactBarcode.id;
       updateSaleItemPreview();
-      getEl("saleQuantity")?.focus();
+
+      if (Number(exactBarcode.quantity || 0) < 1) {
+        alert(`موجودی «${exactBarcode.name}» در گدام تمام شده است!`);
+        event.target.value = "";
+        return;
+      }
+
+      const existing = saleCart.find(x => x.productId === Number(exactBarcode.id));
+      const newQty = (existing ? existing.quantity : 0) + 1;
+
+      if (newQty > Number(exactBarcode.quantity || 0)) {
+        alert(`موجودی کافی نیست. حداکثر موجودی: ${Number(exactBarcode.quantity || 0)}`);
+        event.target.value = "";
+        return;
+      }
+
+      const unitPrice = Number(exactBarcode.price || 0);
+      const costPrice = Number(exactBarcode.costPrice || 0);
+
+      if (existing) {
+        existing.quantity = newQty;
+        existing.total = newQty * unitPrice;
+        existing.costTotal = newQty * costPrice;
+      } else {
+        saleCart.push({
+          productId: Number(exactBarcode.id),
+          productName: exactBarcode.name,
+          quantity: 1,
+          unitPrice,
+          total: unitPrice,
+          costTotal: costPrice
+        });
+      }
+
+      renderSaleCart();
+      event.target.value = "";
       return;
     }
 
@@ -1140,6 +1175,7 @@ document.addEventListener("input", event => {
       updateSaleItemPreview();
     }
   }
+
 });
 
 document.addEventListener("change", event => {

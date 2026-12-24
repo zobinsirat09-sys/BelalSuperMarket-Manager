@@ -1,11 +1,11 @@
 // ==========================================
-// ماژول پیشرفته رابط کاربری فروشگاهی، چارت‌های متنوع و بیلانس جامع
-// نسخه: v22 | توسعه: Sirat Digital Services
+// ماژول جامع گرافیکی (SVG Icons)، چارت‌های مدرن و رفع قفل دکمه ثبت فروش
+// نسخه: v25 | توسعه: Sirat Digital Services
 // ==========================================
 
 let pendingProductImageBase64 = "";
 
-// ۱. آیکون‌های گرافیکی SVG برای کارت‌های داشبورد و بیلانس
+// ۱. مجموعه کامل آیکون‌های گرافیکی SVG برای کارت‌های داشبورد و بیلانس کل
 const MODERN_SVG_ICONS = {
   todaySales: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
   todayProfit: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>`,
@@ -26,7 +26,25 @@ const MODERN_SVG_ICONS = {
   sumStockValue: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>`
 };
 
-function upgradeDashboardCardsToSVG() {
+// ۲. تبدیل دکمه‌های منو، کمره اسکنر و دکمه ثبت سریع به آیکون‌های گرافیکی SVG سایه‌دار
+const MENU_SVG_ICONS = {
+  dashboard: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+  summaryPage: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
+  products: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>`,
+  purchases: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`,
+  sales: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>`,
+  customers: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>`,
+  suppliers: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>`,
+  warehouse: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path></svg>`,
+  capital: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
+  expenses: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>`,
+  accounting: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line></svg>`,
+  reports: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
+  settings: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`
+};
+
+function upgradeAllIconsAndButtons() {
+  // الف) کارت‌های داشبورد و بیلانس کل
   document.querySelectorAll(".card").forEach(card => {
     const p = card.querySelector("p");
     const iconBox = card.querySelector(".card-icon");
@@ -34,9 +52,49 @@ function upgradeDashboardCardsToSVG() {
       iconBox.innerHTML = MODERN_SVG_ICONS[p.id];
     }
   });
+
+  // ب) دکمه‌های منو
+  document.querySelectorAll(".menu button").forEach(btn => {
+    if (btn.dataset.svgDone) return;
+    const onclickStr = btn.getAttribute("onclick") || "";
+    const match = onclickStr.match(/showPage\('([^']+)'\)/);
+    if (match && MENU_SVG_ICONS[match[1]]) {
+      const cleanLabel = btn.textContent.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, "").trim();
+      btn.innerHTML = `${MENU_SVG_ICONS[match[1]]} <span>${cleanLabel}</span>`;
+      btn.dataset.svgDone = "yes";
+    }
+  });
+
+  // ج) ارتقای تمام دکمه‌های اسکن کمره به دکمه گرافیکی مدرن و سایه‌دار
+  document.querySelectorAll("button").forEach(btn => {
+    const onclickStr = btn.getAttribute("onclick") || "";
+    if (onclickStr.includes("startCameraScanner") && !btn.dataset.svgDone) {
+      btn.className = "btn-modern-cam";
+      btn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>اسکن بارکد</span>`;
+      btn.dataset.svgDone = "yes";
+    }
+
+    // د) ارتقای دکمه «جنس در لیست نیست؟ ثبت سریع همین‌جا»
+    if (onclickStr.includes("toggleQuickAddProduct") && !btn.dataset.svgDone) {
+      btn.className = "btn-modern-quick";
+      btn.innerHTML = `
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+        <span>جنس در لیست نیست؟ ثبت سریع همین‌جا</span>`;
+      btn.dataset.svgDone = "yes";
+    }
+  });
 }
 
-// ۲. مدیریت آپلود عکس اجناس
+// ۳. مدیریت آپلود عکس اجناس
 function handleProductImageUpload(input) {
   const file = input.files?.[0];
   if (!file) { pendingProductImageBase64 = ""; return; }
@@ -60,7 +118,7 @@ function handleProductImageUpload(input) {
   reader.readAsDataURL(file);
 }
 
-// ۳. کارت‌های تصویری و گرافیکی اجناس (نرخ فروش به مشتری + موجودی)
+// ۴. کارت‌های گرافیکی اجناس (نرخ فروش به مشتری + موجودی)
 function getProductCardGraphic(product) {
   if (product.image) {
     return `<img src="${product.image}" alt="${safeText(product.name)}" class="pos-item-img">`;
@@ -78,7 +136,7 @@ function getProductCardGraphic(product) {
   else if (n.includes("صابون") || n.includes("شامپو") || n.includes("پودر")) { label = "شوینده و بهداشتی"; color = "#a78bfa"; }
 
   return `
-    <div style="width:100%; height:80px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(10,16,29,0.95)); border:1px solid ${color}44; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:7px; padding:6px;">
+    <div style="width:100%; height:78px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(10,16,29,0.95)); border:1px solid ${color}44; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:7px; padding:6px;">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2">
         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
         <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
@@ -128,7 +186,6 @@ function renderVisualPOSGrid() {
   }).join("");
 }
 
-// جست‌وجوی یکپارچه و اسکن بارکد مستقیم به سبد خرید
 function handleUnifiedPosSearch(val) {
   renderVisualPOSGrid();
   const code = String(val || "").trim();
@@ -173,9 +230,10 @@ function quickAddVisualProduct(productId) {
   }
 
   renderSaleCart();
+  updateCheckoutButtonState();
 }
 
-// ۴. ارتقای سبد خرید با دکمه‌های + و - برای تغییر سریع تعداد جنس در سبد
+// ۵. سبد خرید با دکمه‌های + و - تغییر تعداد
 window.changeCartQty = function(idx, delta) {
   const item = saleCart[idx];
   if (!item) return;
@@ -194,13 +252,20 @@ window.changeCartQty = function(idx, delta) {
     item.costTotal = newQty * Number(prod?.costPrice || 0);
   }
   renderSaleCart();
+  updateCheckoutButtonState();
 };
 
 const originalRenderSaleCart = window.renderSaleCart;
 window.renderSaleCart = function() {
   if (typeof originalRenderSaleCart === "function") originalRenderSaleCart();
   const area = document.getElementById("saleCartList");
-  if (!area || !Array.isArray(saleCart) || !saleCart.length) return;
+  if (!area) return;
+
+  if (!Array.isArray(saleCart) || !saleCart.length) {
+    area.innerHTML = "<p>سبد خرید خالی است.</p>";
+    updateCheckoutButtonState();
+    return;
+  }
 
   area.innerHTML = tableHTML(
     ["جنس", "تعداد (کم/زیاد)", "نرخ فروش", "مجموع", "حذف"],
@@ -216,16 +281,17 @@ window.renderSaleCart = function() {
       <td><button type="button" data-remove-cart="${idx}">حذف</button></td>
     </tr>`)
   );
+  updateCheckoutButtonState();
 };
 
-// ۵. کنترل غیرفعال و خاکستری بودن دکمه ثبت نهایی تا انتخاب نوع پرداخت
+// ۶. رفع قطعی قفل دکمه ثبت نهایی فروش
 function updateCheckoutButtonState() {
   const paymentSelect = document.getElementById("salePaymentType");
   const checkoutBtn = document.querySelector("#checkoutSaleForm button[type='submit']");
   if (!paymentSelect || !checkoutBtn) return;
 
   const hasPaymentType = paymentSelect.value !== "";
-  const hasCartItems = Array.isArray(window.saleCart) && window.saleCart.length > 0;
+  const hasCartItems = typeof saleCart !== "undefined" && Array.isArray(saleCart) && saleCart.length > 0;
 
   if (!hasPaymentType || !hasCartItems) {
     checkoutBtn.disabled = true;
@@ -243,10 +309,9 @@ function updateCheckoutButtonState() {
 }
 
 // ==========================================
-// ۶. موتور انواع چارت‌های متنوع و بخش بیلانس جامع فروشگاه
+// ۷. موتور انواع چارت‌های متنوع و بخش بیلانس جامع فروشگاه
 // ==========================================
 
-// الف) سازنده چارت میله‌ای افقی متحرک
 function buildHorizontalBars(items) {
   const maxVal = Math.max(...items.map(i => i.value), 1);
   return items.map(item => {
@@ -265,19 +330,18 @@ function buildHorizontalBars(items) {
   }).join("");
 }
 
-// ب) سازنده چارت ستونی عمودی (Vertical Column Chart)
 function buildVerticalColumns(items) {
   if (!items.length) return "<p style='color:#94a3b8;'>هنوز داده‌ای برای نمایش نمودار ثبت نشده است.</p>";
   const maxVal = Math.max(...items.map(i => i.value), 1);
   return `
-    <div style="display:flex; align-items:flex-end; justify-content:space-around; gap:10px; height:180px; padding:18px 10px 6px; background:#0a101d; border-radius:12px; border:1px solid #1e293b; overflow-x:auto;">
+    <div style="display:flex; align-items:flex-end; justify-content:space-around; gap:10px; height:185px; padding:18px 10px 6px; background:#090e1a; border-radius:14px; border:1px solid #1e293b; overflow-x:auto;">
       ${items.map(item => {
         const hPct = Math.max(8, Math.round((item.value / maxVal) * 100));
         return `
-          <div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:54px; height:100%; justify-content:flex-end;">
+          <div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:56px; height:100%; justify-content:flex-end;">
             <span style="font-size:10.5px; color:#cbd5e1; margin-bottom:4px;">${Number(item.value).toLocaleString()}</span>
             <div class="v-col-bar" data-target-height="${hPct}%" style="width:100%; max-width:36px; height:4%; background:${item.color}; border-radius:8px 8px 0 0; transition: height 1s cubic-bezier(0.22, 1, 0.36, 1);"></div>
-            <span style="font-size:11px; color:#94a3b8; margin-top:6px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:75px;">${safeText(item.label)}</span>
+            <span style="font-size:11px; color:#94a3b8; margin-top:6px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:78px;">${safeText(item.label)}</span>
           </div>
         `;
       }).join("")}
@@ -285,7 +349,6 @@ function buildVerticalColumns(items) {
   `;
 }
 
-// ج) سازنده چارت دایره‌ای مدرن (Donut Ring Chart)
 function buildDonutChart(segments) {
   const total = segments.reduce((s, x) => s + x.value, 0);
   if (total <= 0) return "<p style='color:#94a3b8;'>داده‌ای برای رسم نمودار دایره‌ای موجود نیست.</p>";
@@ -300,15 +363,15 @@ function buildDonutChart(segments) {
 
   return `
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:24px; padding:12px;">
-      <div style="width:165px; height:165px; border-radius:50%; background:conic-gradient(${gradientParts}); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.5);">
-        <div style="width:105px; height:105px; border-radius:50%; background:#121a2b; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px;">
+      <div style="width:170px; height:170px; border-radius:50%; background:conic-gradient(${gradientParts}); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 28px rgba(0,0,0,0.55);">
+        <div style="width:108px; height:108px; border-radius:50%; background:#121a2b; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px;">
           <span style="font-size:10.5px; color:#94a3b8;">گردش کل</span>
           <strong style="font-size:12px; color:#34d399;">${money(total)}</strong>
         </div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:8px; min-width:220px;">
+      <div style="display:flex; flex-direction:column; gap:8px; min-width:225px;">
         ${segments.map(seg => `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; background:#0a101d; padding:7px 12px; border-radius:8px; border:1px solid #1e293b;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; background:#090e1a; padding:8px 12px; border-radius:10px; border:1px solid #1e293b;">
             <span style="display:flex; align-items:center; gap:8px;">
               <span style="width:11px; height:11px; border-radius:3px; background:${seg.hex}; display:inline-block;"></span>
               ${seg.label}
@@ -333,7 +396,6 @@ function renderAllSystemChartsAndBalance() {
   const expensesPlusSupplier = totalExpenses + supplierDebt;
   const netProfit = Math.max(0, totalSales - totalCost - totalExpenses);
 
-  // ۱. پر کردن کارت‌های صفحه «بیلانس و مجموع کل» (رفع صفر بودن کارت‌ها)
   const setMoneyText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = money(val); };
   setMoneyText("sumTotalSales", totalSales);
   setMoneyText("sumCustomerDebt", customerDebt);
@@ -342,7 +404,6 @@ function renderAllSystemChartsAndBalance() {
   setMoneyText("sumExpensesPlusSupplierDebt", expensesPlusSupplier);
   setMoneyText("sumStockValue", stockValue);
 
-  // ۲. چارت میله‌ای داشبورد
   const dashBox = document.getElementById("animatedFinanceChart");
   if (dashBox && !dashBox.dataset.drawn) {
     dashBox.innerHTML = buildHorizontalBars([
@@ -355,7 +416,6 @@ function renderAllSystemChartsAndBalance() {
     dashBox.dataset.drawn = "yes";
   }
 
-  // ۳. چارت دایره‌ای صفحه بیلانس و مجموع کل
   const sumChart = document.getElementById("summaryPageChart");
   if (sumChart && !sumChart.dataset.drawn) {
     sumChart.innerHTML = buildDonutChart([
@@ -367,7 +427,6 @@ function renderAllSystemChartsAndBalance() {
     sumChart.dataset.drawn = "yes";
   }
 
-  // ۴. چارت ستونی صفحه فروش (آخرین ۷ فروش)
   const salesChart = document.getElementById("salesPageChart");
   if (salesChart && !salesChart.dataset.drawn) {
     const recent7 = [...appData.sales].slice(-7).map(s => ({
@@ -379,7 +438,6 @@ function renderAllSystemChartsAndBalance() {
     salesChart.dataset.drawn = "yes";
   }
 
-  // ۵. چارت خرید عمده (پرداخت نقدی در برابر قرض عمده‌فروش)
   const purchChart = document.getElementById("purchasesPageChart");
   if (purchChart && !purchChart.dataset.drawn) {
     const totalPurch = appData.purchases.reduce((s, x) => s + Number(x.total || 0), 0);
@@ -392,7 +450,6 @@ function renderAllSystemChartsAndBalance() {
     purchChart.dataset.drawn = "yes";
   }
 
-  // ۶. چارت مشتریان قرض‌دار (بیشترین باقیداری‌ها)
   const custChart = document.getElementById("customersPageChart");
   if (custChart && !custChart.dataset.drawn) {
     const topDebtors = [...appData.customers]
@@ -404,7 +461,6 @@ function renderAllSystemChartsAndBalance() {
     custChart.dataset.drawn = "yes";
   }
 
-  // ۷. چارت گدام (پرارزش‌ترین اجناس موجود)
   const whChart = document.getElementById("warehousePageChart");
   if (whChart && !whChart.dataset.drawn) {
     const topStock = [...appData.products]
@@ -416,7 +472,6 @@ function renderAllSystemChartsAndBalance() {
     whChart.dataset.drawn = "yes";
   }
 
-  // ۸. چارت دایره‌ای مصارف بر اساس دسته‌بندی
   const expChart = document.getElementById("expensesPageChart");
   if (expChart && !expChart.dataset.drawn) {
     const catMap = {};
@@ -432,7 +487,6 @@ function renderAllSystemChartsAndBalance() {
     expChart.dataset.drawn = "yes";
   }
 
-  // اجرای انیمیشن باز شدن میله‌ها و ستون‌ها
   setTimeout(() => {
     document.querySelectorAll(".chart-fill").forEach(bar => {
       bar.style.width = bar.dataset.targetWidth;
@@ -443,8 +497,10 @@ function renderAllSystemChartsAndBalance() {
   }, 60);
 }
 
-// بازنشانی انیمیشن هنگام تغییر صفحه یا ثبت اطلاعات جدید
+document.addEventListener("change", updateCheckoutButtonState);
 document.addEventListener("click", e => {
+  setTimeout(updateCheckoutButtonState, 50);
+
   if (e.target.closest(".menu button") || e.target.closest(".card")) {
     const menuEl = document.querySelector(".menu");
     const btnEl = document.getElementById("mobileMenuBtn");
@@ -462,7 +518,7 @@ document.addEventListener("click", e => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  upgradeDashboardCardsToSVG();
+  upgradeAllIconsAndButtons();
   renderVisualPOSGrid();
   updateCheckoutButtonState();
 
@@ -486,7 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   setInterval(() => {
-    upgradeDashboardCardsToSVG();
+    upgradeAllIconsAndButtons();
     renderVisualPOSGrid();
     updateCheckoutButtonState();
     renderAllSystemChartsAndBalance();

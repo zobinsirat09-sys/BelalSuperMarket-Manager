@@ -160,15 +160,27 @@
       </div>
     </section>
 
-    <!-- بخش جدید: بیلانس و مجموع کل فروشگاه -->
+    <!-- بخش جامع: بیلانس و مجموع کل فروشگاه -->
     <section id="summaryPage" class="page">
-      <h2>💎 بیلانس جامع و مجموع کل فروشگاه</h2>
+      <h2>بیلانس جامع و مجموع کل فروشگاه</h2>
 
       <div class="cards" id="grandSummaryCards">
         <div class="card card-profit">
           <div class="card-icon">💰</div>
           <h3>مجموع عمومی فروش (کل)</h3>
           <p id="sumTotalSales">0 افغانی</p>
+        </div>
+
+        <div class="card card-profit">
+          <div class="card-icon">🏆</div>
+          <h3>مجموع مفاد خالص کل</h3>
+          <p id="sumGrandNetProfit">0 افغانی</p>
+        </div>
+
+        <div class="card card-info">
+          <div class="card-icon">🚚</div>
+          <h3>مجموع کل خریدهای عمده</h3>
+          <p id="sumTotalPurchases">0 افغانی</p>
         </div>
 
         <div class="card card-warning">
@@ -203,7 +215,7 @@
       </div>
 
       <div class="chart-container">
-        <h3>📈 نمودار تحلیلی دایره‌ای و میله‌ای بیلانس کل</h3>
+        <h3>نمودار تحلیلی دایره‌ای و میله‌ای بیلانس کل</h3>
         <div id="summaryPageChart"></div>
       </div>
     </section>
@@ -445,76 +457,96 @@
       <div id="salesList"></div>
     </section>
 
-    <!-- مشتریان -->
+      <!-- مشتریان (یکپارچه: جست‌وجو + افزودن سریع + تسویه حساب) -->
     <section id="customers" class="page">
-      <h2>👥 مدیریت مشتریان</h2>
+      <h2>مدیریت مشتریان و دریافت قرضه</h2>
 
-      <form id="customerForm">
-        <label for="customerName">نام مشتری</label>
-        <input id="customerName" type="text" placeholder="نام و تخلص مشتری" required>
+      <div class="dashboard-box">
+        <h3>جست‌وجوی مشتری یا ثبت مشتری جدید</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="smartCustomerSearch" type="text" placeholder="نام، تخلص یا شماره تماس مشتری را تایپ کنید..." oninput="handleSmartCustomerSearch(this.value)" style="flex:1; min-width:210px;">
+          <button type="button" id="btnShowNewCustomerForm" onclick="openQuickNewCustomerBox()" style="display:none; margin-top:0;">➕ افزودن مشتری جدید</button>
+        </div>
 
-        <label for="customerPhone">شماره تماس / واتساپ</label>
-        <input id="customerPhone" type="tel" placeholder="مثلاً: 0799000000">
+        <!-- کادر نمایش وضعیت قرض مشتری پیداشده -->
+        <div id="foundCustomerCard" style="display:none; margin-top:14px; background:#090e1a; padding:14px; border-radius:12px; border:1px solid #334155;">
+          <p style="margin:0 0 8px; font-size:14px;">مشتری: <strong id="foundCustName" style="color:#38bdf8;">-</strong> | تماس: <strong id="foundCustPhone">-</strong></p>
+          <p style="margin:0 0 12px; font-size:15px;">باقیداری فعلی (قرض از گذشته): <strong id="foundCustDebt" style="color:#fbbf24;">0 افغانی</strong></p>
 
-        <label for="customerAddress">آدرس یا ملاحظات (اختیاری)</label>
-        <input id="customerAddress" type="text" placeholder="مثلاً: کارته مامورین، شبرغان">
+          <form id="payDebtForm" style="padding:0; border:none; box-shadow:none; background:transparent; margin:0;">
+            <input type="hidden" id="debtCustomerId">
+            <label for="debtPayAmount">مبلغ پرداختی برای تسویه قرض (افغانی)</label>
+            <input id="debtPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی را وارد کنید" required>
+            <button type="submit" style="width:100%;">ثبت دریافت پول قرضه</button>
+          </form>
+        </div>
 
-        <button type="submit">✅ ثبت مشتری</button>
-      </form>
+        <!-- فرم افزودن مشتری جدید (فقط وقتی نامش پیدا نشود باز می‌شود) -->
+        <form id="customerForm" style="display:none; margin-top:14px; background:#090e1a; padding:14px; border-radius:12px; border:1px solid #10b981;">
+          <label for="customerName">نام و تخلص مشتری جدید</label>
+          <input id="customerName" type="text" placeholder="نام و تخلص مشتری" required>
 
-      <hr>
+          <label for="customerPhone">شماره تماس / واتساپ</label>
+          <input id="customerPhone" type="tel" placeholder="مثلاً: 0799000000">
 
-      <h3>💵 دریافت قرض از مشتری (تسویه حساب)</h3>
-      <form id="payDebtForm">
-        <select id="debtCustomerId" required>
-          <option value="">انتخاب مشتری قرض‌دار</option>
-        </select>
-        <input id="debtPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
-        <button type="submit">✅ ثبت دریافت پول</button>
-      </form>
+          <label for="customerAddress">آدرس یا ملاحظات (اختیاری)</label>
+          <input id="customerAddress" type="text" placeholder="مثلاً: کارته مامورین، شبرغان">
 
-      <!-- چارت مشتریان قرض‌دار -->
+          <button type="submit" style="width:100%;">ثبت مشتری جدید در سیستم</button>
+        </form>
+      </div>
+
       <div class="chart-container">
-        <h3>📊 نمودار بیشترین باقیداری مشتریان</h3>
+        <h3>نمودار بیشترین باقیداری مشتریان</h3>
         <div id="customersPageChart"></div>
       </div>
 
-      <hr>
-      <label for="customerTableSearch">🔍 جست‌وجوی سریع مشتری</label>
-      <input id="customerTableSearch" type="text" placeholder="نام مشتری یا شماره تماس را بنویسید..." oninput="renderCustomers()">
-
+      <input id="customerTableSearch" type="hidden">
       <div id="customersList"></div>
     </section>
 
-    <!-- عمده‌فروشان -->
+    <!-- عمده‌فروشان (یکپارچه: جست‌وجو + افزودن شرکت + پرداخت بدهی) -->
     <section id="suppliers" class="page">
-      <h2>🏢 مدیریت عمده‌فروشان</h2>
-      <form id="supplierForm">
-        <label for="supplierName">نام عمده‌فروش یا شرکت</label>
-        <input id="supplierName" type="text" placeholder="نام شرکت یا عمده‌فروش" required>
+      <h2>مدیریت عمده‌فروشان و پرداخت بدهی</h2>
 
-        <label for="supplierPhone">شماره تماس</label>
-        <input id="supplierPhone" type="tel" placeholder="شماره تماس">
+      <div class="dashboard-box">
+        <h3>جست‌وجوی عمده‌فروش یا ثبت شرکت جدید</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="smartSupplierSearch" type="text" placeholder="نام شرکت، عمده‌فروش یا شماره تماس را تایپ کنید..." oninput="handleSmartSupplierSearch(this.value)" style="flex:1; min-width:210px;">
+          <button type="button" id="btnShowNewSupplierForm" onclick="openQuickNewSupplierBox()" style="display:none; margin-top:0;">➕ افزودن عمده‌فروش جدید</button>
+        </div>
 
-        <label for="supplierAddress">آدرس یا نوع اجناس (اختیاری)</label>
-        <input id="supplierAddress" type="text" placeholder="مثلاً: عمده‌فروشی روغن و برنج">
+        <!-- کادر نمایش وضعیت بدهی به عمده‌فروش -->
+        <div id="foundSupplierCard" style="display:none; margin-top:14px; background:#090e1a; padding:14px; border-radius:12px; border:1px solid #334155;">
+          <p style="margin:0 0 8px; font-size:14px;">شرکت / عمده‌فروش: <strong id="foundSuppName" style="color:#38bdf8;">-</strong> | تماس: <strong id="foundSuppPhone">-</strong></p>
+          <p style="margin:0 0 12px; font-size:15px;">بدهی فعلی دوکان به این شرکت: <strong id="foundSuppDebt" style="color:#f87171;">0 افغانی</strong></p>
 
-        <button type="submit">✅ ثبت عمده‌فروش</button>
-      </form>
+          <form id="paySupplierForm" style="padding:0; border:none; box-shadow:none; background:transparent; margin:0;">
+            <input type="hidden" id="debtSupplierId">
+            <label for="supplierPayAmount">مبلغ پرداختی به عمده‌فروش (افغانی)</label>
+            <input id="supplierPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی را وارد کنید" required>
+            <button type="submit" style="width:100%;">ثبت پرداخت بدهی</button>
+          </form>
+        </div>
 
-      <hr>
+        <!-- فرم ثبت عمده‌فروش جدید -->
+        <form id="supplierForm" style="display:none; margin-top:14px; background:#090e1a; padding:14px; border-radius:12px; border:1px solid #10b981;">
+          <label for="supplierName">نام عمده‌فروش یا شرکت جدید</label>
+          <input id="supplierName" type="text" placeholder="نام شرکت یا عمده‌فروش" required>
 
-      <h3>💳 پرداخت بدهی به عمده‌فروش</h3>
-      <form id="paySupplierForm">
-        <select id="debtSupplierId" required>
-          <option value="">انتخاب عمده‌فروش طلبکار</option>
-        </select>
-        <input id="supplierPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
-        <button type="submit">✅ ثبت پرداخت بدهی</button>
-      </form>
+          <label for="supplierPhone">شماره تماس</label>
+          <input id="supplierPhone" type="tel" placeholder="شماره تماس">
+
+          <label for="supplierAddress">آدرس یا نوع اجناس (اختیاری)</label>
+          <input id="supplierAddress" type="text" placeholder="مثلاً: عمده‌فروشی روغن و برنج">
+
+          <button type="submit" style="width:100%;">ثبت عمده‌فروش جدید</button>
+        </form>
+      </div>
 
       <div id="supplierTable">هنوز عمده‌فروشی ثبت نشده است.</div>
     </section>
+
 
     <!-- گدام -->
     <section id="warehouse" class="page">

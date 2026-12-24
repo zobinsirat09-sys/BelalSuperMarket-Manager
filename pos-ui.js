@@ -1,5 +1,6 @@
 // ==========================================
-// ماژول نمایش تصویری اجناس (Visual POS) - نسخه سریع و اصلاح‌شده
+// ماژول نمایش تصویری و گرافیکی اجناس (Visual POS) - نسخه کامل و آفلاین
+// توسعه: Sirat Digital Services
 // ==========================================
 
 let pendingProductImageBase64 = "";
@@ -51,17 +52,32 @@ function handleProductImageUpload(input) {
   reader.readAsDataURL(file);
 }
 
-function getDefaultGroceryImage(name) {
-  const n = String(name || "").toLowerCase();
-  if (n.includes("روغن")) return "https://unsplash.com";
-  if (n.includes("برنج")) return "https://unsplash.com";
-  if (n.includes("چای")) return "https://unsplash.com";
-  if (n.includes("نوشابه") || n.includes("جوس") || n.includes("آب")) return "https://unsplash.com";
-  if (n.includes("شیر") || n.includes("ماست") || n.includes("پنیر")) return "https://unsplash.com";
-  if (n.includes("بیسکویت") || n.includes("کیک") || n.includes("شیرینی")) return "https://unsplash.com";
-  if (n.includes("صابون") || n.includes("شامپو") || n.includes("پودر")) return "https://unsplash.com";
-  if (n.includes("تخم")) return "https://unsplash.com";
-  return "https://unsplash.com";
+// ساخت کارت گرافیکی زیبا و آفلاین برای هر جنس (بدون نیاز به اینترنت یا عکس قبلی)
+function getProductCardGraphic(product) {
+  if (product.image) {
+    return `<img src="${product.image}" alt="${safeText(product.name)}" class="pos-item-img">`;
+  }
+
+  const n = String(product.name || "").toLowerCase();
+  let label = "کالای فروشگاه";
+  let color = "#10b981";
+
+  if (n.includes("روغن")) { label = "روغن و خوراکی"; color = "#f59e0b"; }
+  else if (n.includes("برنج") || n.includes("آرد")) { label = "غلات و حبوبات"; color = "#eab308"; }
+  else if (n.includes("چای") || n.includes("قهوه")) { label = "چای و دمنوش"; color = "#22c55e"; }
+  else if (n.includes("نوشابه") || n.includes("آب") || n.includes("جوس")) { label = "نوشیدنی"; color = "#38bdf8"; }
+  else if (n.includes("شیر") || n.includes("ماست") || n.includes("پنیر")) { label = "لبنیات"; color = "#60a5fa"; }
+  else if (n.includes("صابون") || n.includes("شامپو") || n.includes("پودر")) { label = "شوینده و بهداشتی"; color = "#a78bfa"; }
+
+  return `
+    <div style="width:100%; height:84px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.18), rgba(15,23,42,0.9)); border:1px solid ${color}44; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:7px; padding:6px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+      <span style="font-size:10px; color:${color}; margin-top:4px;">${label}</span>
+    </div>`;
 }
 
 // نمایش فوری کارت‌های تصویری بدون گیر کردن در حالت بارگذاری
@@ -93,12 +109,11 @@ function renderVisualPOSGrid() {
   grid.innerHTML = items.map(p => {
     const qty = Number(p.quantity || 0);
     const outClass = qty <= 0 ? "out" : "";
-    const imgSrc = p.image || getDefaultGroceryImage(p.name);
 
     return `
       <div class="pos-item-card" onclick="quickAddVisualProduct(${p.id})">
         <span class="pos-item-stock ${outClass}">${qty > 0 ? qty + " " + (p.unit || "عدد") : "تمام"}</span>
-        <img src="${imgSrc}" alt="${safeText(p.name)}" class="pos-item-img" loading="lazy">
+        ${getProductCardGraphic(p)}
         <p class="pos-item-name">${safeText(p.name)}</p>
         <p class="pos-item-price">نرخ فروش: ${money(p.price)}</p>
       </div>

@@ -727,26 +727,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// جذب خودکار عکس برای اجناس قبلی که هنوز عکس ندارند (به آرامی در پس‌زمینه)
-let autoFetchQueueRunning = false;
-async function autoPopulateMissingProductImages() {
-  if (autoFetchQueueRunning || typeof appData === "undefined" || !Array.isArray(appData.products)) return;
-  const missing = appData.products.filter(p => !p.image && !p._autoChecked);
-  if (!missing.length) return;
-
-  autoFetchQueueRunning = true;
-  for (const prod of missing.slice(0, 5)) {
-    prod._autoChecked = true;
-    const autoUrl = await fetchAutoProductPhoto(prod.name);
-    if (autoUrl) {
-      await updateRecord("products", { ...prod, image: autoUrl });
-    }
+// ۴. نمایش فقط عکس آپلودشده توسط خودتان (بدون جذب عکس اشتباه از اینترنت)
+function getProductCardGraphic(product) {
+  if (product.image && String(product.image).startsWith("data:image")) {
+    return `<img src="${product.image}" alt="${safeText(product.name)}" class="pos-item-img" style="width:100%; height:84px; object-fit:cover; border-radius:10px; display:block; margin-bottom:7px;">`;
   }
-  autoFetchQueueRunning = false;
-  if (typeof renderVisualPOSGrid === "function") renderVisualPOSGrid();
+
+  return `
+    <div style="width:100%; height:80px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(10,16,29,0.95)); border:1px solid #263552; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:7px; padding:6px;">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+      <span style="font-size:10px; color:#94a3b8; margin-top:4px;">بدون عکس</span>
+    </div>`;
 }
 
-setInterval(autoPopulateMissingProductImages, 5000);
 // ==========================================
 // منطق هوشمند مشتریان/عمده‌فروشان + تبدیل سراسری تمام ایموجی‌ها به SVG مدرن
 // ==========================================

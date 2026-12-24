@@ -2008,10 +2008,7 @@ console.log("سیستم سوپرمارکیت بلال آماده است.");
 // ==========================================
 document.addEventListener("click", function(e) {
   const el = e.target.closest("a, button");
-  if (!el) return;
-   const el = e.target.closest("a, button");
   if (!el || el.type === "submit") return;
-
 
   if (el.textContent.includes("واتساپ") || el.dataset.action === "wa-sale") {
     e.preventDefault();

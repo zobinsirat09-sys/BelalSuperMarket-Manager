@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#070b14">
   <meta name="description" content="سیستم مدیریت سوپرمارکیت بلال">
   <title>سوپرمارکیت بلال | سیستم مدیریت فروشگاه</title>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=15">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
   <!-- صفحه ورود -->
   <section id="loginSection" class="page active">
-    <img src="icon.png" alt="Sirat Digital Services" class="app-logo" onerror="this.style.display='none'">
+    <img src="icon.png?v=2" alt="سوپرمارکیت بلال" class="app-logo">
     <h2>ورود به سیستم سوپرمارکیت بلال</h2>
     <p class="company-tag">Sirat Digital Services - خدمات دیجیتلی سیرت</p>
     <form id="loginForm">
@@ -24,14 +24,19 @@
     </form>
   </section>
 
-  <!-- سرصفحه -->
-  <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" onclick="const m = document.querySelector('.menu'); if(m){ m.classList.toggle('open-mobile'); this.textContent = m.classList.contains('open-mobile') ? '✕ بستن منوی بخش‌های سیستم' : '☰ باز کردن منوی بخش‌های سیستم'; }">
-    ☰ باز کردن منوی بخش‌های سیستم
-  </button>
-
+  <!-- سرصفحه (لوگو و عنوان فروشگاه در مابین) -->
+  <header class="header" style="display:none;">
+    <div class="header-brand">
+      <img src="icon.png?v=2" alt="سوپرمارکیت بلال" class="header-logo">
+      <div>
+        <h1>سوپرمارکیت بلال</h1>
+        <p>سیستم جامع مدیریت فروشگاه، گدام و حسابداری | Sirat Digital Services</p>
+      </div>
+    </div>
+  </header>
 
   <!-- دکمه منوی کشویی در موبایل -->
-  <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" style="display:none;" onclick="document.querySelector('.menu').classList.toggle('open-mobile')">
+  <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" onclick="const m = document.querySelector('.menu'); if(m){ m.classList.toggle('open-mobile'); this.textContent = m.classList.contains('open-mobile') ? '✕ بستن منوی بخش‌های سیستم' : '☰ باز کردن منوی بخش‌های سیستم'; }">
     ☰ باز کردن منوی بخش‌های سیستم
   </button>
 
@@ -51,6 +56,7 @@
     <button onclick="showPage('settings')">⚙️ تنظیمات</button>
     <button type="button" onclick="logoutSystem()" class="btn-logout">🚪 خروج</button>
   </nav>
+
 
   <main class="container" style="display:none;">
 

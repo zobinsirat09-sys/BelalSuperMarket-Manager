@@ -659,3 +659,8 @@ footer {
   color: var(--text-muted);
   font-size: 12px;
 }
+/* مخفی بودن دکمه منو در صفحه ورود و نمایش خودکار پس از ورود در موبایل */
+#loginSection.active ~ .mobile-menu-toggle {
+  display: none !important;
+}
+

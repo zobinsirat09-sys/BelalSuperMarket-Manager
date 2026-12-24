@@ -869,14 +869,22 @@ function replaceAllRemainingEmojisWithSVG() {
     btn.dataset.cleanedBtn = "yes";
   });
 
-  const footerP = document.querySelector("footer p");
+   const footerP = document.querySelector("footer p");
   if (footerP && !footerP.dataset.styled) {
-    footerP.innerHTML = `<span style="display:inline-flex; align-items:center; gap:8px; background:#121a2b; padding:8px 16px; border-radius:20px; border:1px solid #1e293b; color:#34d399;">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-      سیستم جامع مدیریت سوپرمارکیت بلال | توسعه: Sirat Digital Services
-    </span>`;
+    footerP.innerHTML = `
+      <div style="display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; background:#121a2b; padding:10px 18px; border-radius:16px; border:1px solid #1e293b; color:#cbd5e1; font-size:12px;">
+        <span style="display:inline-flex; align-items:center; gap:6px; color:#34d399; font-weight:bold;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          توسعه و پشتیبانی: Sirat Digital Services
+        </span>
+        <span>|</span>
+        <a href="tel:+93787974040" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📞 +93787974040</a>
+        <span>|</span>
+        <a href="mailto:zobin.sirat09@gmail.com" style="color:#fbbf24; text-decoration:none;">✉️ zobin.sirat09@gmail.com</a>
+      </div>`;
     footerP.dataset.styled = "yes";
   }
+
 }
 
 function updateExtraBalanceCards() {

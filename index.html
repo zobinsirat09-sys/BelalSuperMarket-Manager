@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1120">
+  <meta name="theme-color" content="#070b14">
   <meta name="description" content="سیستم مدیریت سوپرمارکیت بلال">
   <title>سوپرمارکیت بلال | سیستم مدیریت فروشگاه</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=12">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-
 
   <!-- صفحه ورود -->
   <section id="loginSection" class="page active">
@@ -36,7 +35,12 @@
     </div>
   </header>
 
-  <!-- منوی اصلی -->
+  <!-- دکمه منوی کشویی در موبایل -->
+  <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" style="display:none;" onclick="document.querySelector('.menu').classList.toggle('open-mobile')">
+    ☰ باز کردن منوی بخش‌های سیستم
+  </button>
+
+  <!-- منوی اصلی (سایدبار سمت راست در لپ‌تاپ و کشویی در موبایل) -->
   <nav class="menu" style="display:none;">
     <button onclick="showPage('dashboard')">📊 داشبورد</button>
     <button onclick="showPage('products')">📦 اجناس</button>
@@ -127,8 +131,8 @@
         </div>
       </div>
 
-      <div class="dashboard-box" id="duePromisesBox" style="border: 2px solid #dc2626; background: #fef2f2; display: none;">
-        <h3 style="color: #dc2626;">🔔 هشدار سررسید قرض مشتریان (وعده پرداخت رسیده است)</h3>
+      <div class="dashboard-box" id="duePromisesBox" style="border: 2px solid #ef4444; background: rgba(239, 68, 68, 0.12); display: none;">
+        <h3 style="color: #f87171;">🔔 هشدار سررسید قرض مشتریان (وعده پرداخت رسیده است)</h3>
         <div id="duePromisesList"></div>
       </div>
 
@@ -186,8 +190,8 @@
         <label for="productQuantity">موجودی فعلی در دوکان</label>
         <input id="productQuantity" type="number" min="0" step="1" placeholder="تعداد موجودی" oninput="calcProductStockTotal()" required>
 
-        <div style="background:#eaf5f1; padding:10px; border-radius:8px; border:1px solid #166d53; font-size:14px;">
-          ارزش کل سرمایه این جنس در گدام: <strong id="prevProductStockTotal">0 افغانی</strong>
+        <div style="background:rgba(16,185,129,0.12); padding:10px; border-radius:10px; border:1px solid #10b981; font-size:14px; margin-top:8px;">
+          ارزش کل سرمایه این جنس در گدام: <strong id="prevProductStockTotal" style="color:#34d399;">0 افغانی</strong>
         </div>
 
         <label for="productMinimumStock">حداقل موجودی (برای هشدار)</label>
@@ -199,13 +203,17 @@
         <label for="productLocation">محل نگهداری یا شماره قفسه (اختیاری)</label>
         <input id="productLocation" type="text" placeholder="مثلاً: قفسه ۲ ردیف بالا">
 
+        <label for="productImageFile">📷 عکس جنس (اختیاری - از گالری یا کمره انتخاب کنید)</label>
+        <input id="productImageFile" type="file" accept="image/*" onchange="handleProductImageUpload(this)">
+        <img id="productImagePreview" src="" alt="پیش‌نمایش" style="display:none; width:90px; height:90px; object-fit:cover; border-radius:12px; margin-top:8px; border:1px solid #334155;">
+
         <button type="submit">✅ ثبت جنس</button>
       </form>
 
       <hr>
       <div class="dashboard-box" style="margin: 20px 0;">
         <h3>📥 ورود گروهی اجناس از فایل اکسل (CSV)</h3>
-        <p style="font-size: 13px; color: #555;">ابتدا فایل نمونه را دانلود کنید، لیست اجناس دوکان را در اکسل داخل آن بنویسید (با فرمت CSV UTF-8 ذخیره کنید) و سپس اینجا آپلود نمایید:</p>
+        <p style="font-size: 13px; color: #94a3b8;">ابتدا فایل نمونه را دانلود کنید، لیست اجناس دوکان را در اکسل داخل آن بنویسید (با فرمت CSV UTF-8 ذخیره کنید) و سپس اینجا آپلود نمایید:</p>
         <button type="button" onclick="downloadSampleProductsCSV()" style="background: #0284c7; margin-bottom: 12px;">📄 دانلود فایل نمونه اکسل (CSV)</button>
         <input type="file" id="productsCsvFile" accept=".csv">
         <button type="button" onclick="importProductsFromCSV()" style="margin-top: 10px;">⬆️ بارگذاری و ثبت یکجای اجناس</button>
@@ -222,8 +230,8 @@
     <section id="purchases" class="page">
       <h2>🚚 ثبت خرید عمده از شرکت‌ها</h2>
       <form id="purchaseForm">
-        <label style="display:flex; align-items:center;">
-          <input id="purchaseNewProduct" type="checkbox"> ثبت به عنوان جنس جدید (قبلاً در لیست نیست)
+        <label style="display:flex; align-items:center; gap:8px;">
+          <input id="purchaseNewProduct" type="checkbox" style="width:auto;"> ثبت به عنوان جنس جدید (قبلاً در لیست نیست)
         </label>
 
         <div id="purchaseExistingFields">
@@ -237,7 +245,7 @@
           <div id="purchaseProductResults"></div>
         </div>
 
-        <div id="purchaseNewProductFields" style="display:none; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;">
+        <div id="purchaseNewProductFields" style="display:none; background:#0a101d; padding:12px; border-radius:10px; border:1px solid #334155;">
           <label for="purchaseNewName">نام جنس جدید</label>
           <input id="purchaseNewName" type="text" placeholder="نام جنس جدید">
 
@@ -281,9 +289,9 @@
         <label for="purchasePaid">مبلغ پرداخت‌شده نقدی فعلی (افغانی)</label>
         <input id="purchasePaid" type="number" min="0" step="0.01" value="0" placeholder="مبلغ پرداخت‌شده فعلی" oninput="calcPurchasePreview()">
 
-        <div id="purchaseCalcBox" style="background:#eaf5f1; padding:12px; border-radius:8px; border:1px solid #166d53; font-size:14px;">
-          <p style="margin:4px 0;">مجموع کل خرید: <strong id="prevPurchaseTotal">0 افغانی</strong></p>
-          <p style="margin:4px 0; color:#dc2626;">مبلغ باقی‌مانده (قرض ما به عمده‌فروش): <strong id="prevPurchaseDebt">0 افغانی</strong></p>
+        <div id="purchaseCalcBox" style="background:rgba(16,185,129,0.12); padding:12px; border-radius:10px; border:1px solid #10b981; font-size:14px; margin-top:10px;">
+          <p style="margin:4px 0;">مجموع کل خرید: <strong id="prevPurchaseTotal" style="color:#34d399;">0 افغانی</strong></p>
+          <p style="margin:4px 0; color:#f87171;">مبلغ باقی‌مانده (قرض ما به عمده‌فروش): <strong id="prevPurchaseDebt">0 افغانی</strong></p>
         </div>
 
         <button type="submit">✅ ثبت خرید عمده</button>
@@ -291,83 +299,95 @@
       <div id="purchaseTable">هنوز خریدی ثبت نشده است.</div>
     </section>
 
-    <!-- فروش -->
+    <!-- فروش (دو ستونه در لپ‌تاپ، یک ستونه روان در موبایل) -->
     <section id="sales" class="page">
       <h2>🛍️ ثبت فروش (صندوق‌داری و سبد خرید)</h2>
 
-      <form id="addToCartForm">
-        <label for="saleBarcodeSearch">🔍 تایپ نام جنس یا اسکن بارکد با کمره</label>
-        <div style="display:flex; gap:8px;">
-          <input id="saleBarcodeSearch" type="text" placeholder="نام جنس را تایپ کنید یا بارکد بزنید..." autocomplete="off">
-          <button type="button" onclick="startCameraScanner('saleBarcodeSearch')" style="background:#0284c7; white-space:nowrap;">📷 اسکن کمره</button>
-        </div>
-        <div id="scanner-saleBarcodeSearch" style="width:100%; max-width:350px; margin:8px auto;"></div>
-
-        <label for="saleProductId">جنس انتخاب‌شده</label>
-        <select id="saleProductId" onchange="updateSaleItemPreview()" required>
-          <option value="">ابتدا جنس را انتخاب کنید</option>
-        </select>
-
-        <div id="saleNotFoundBox" style="margin:8px 0;">
-          <button type="button" onclick="toggleQuickAddProduct()" style="background:#64748b; font-size:13px; padding:7px 12px;">➕ جنس در لیست نیست؟ ثبت سریع همین‌جا</button>
-          <div id="quickAddProductFields" style="display:none; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-top:8px;">
-            <input id="quickProdName" type="text" placeholder="نام جنس جدید">
-            <input id="quickProdCost" type="number" min="0" step="0.01" placeholder="قیمت خرید (افغانی)">
-            <input id="quickProdPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش (افغانی)">
-            <input id="quickProdQty" type="number" min="1" step="1" placeholder="موجودی فعلی در دوکان">
-            <button type="button" onclick="saveQuickProductToCart()" style="background:#059669;">✅ ثبت و افزودن به سبد</button>
-          </div>
-        </div>
-
-        <div id="saleItemInfo" style="background:#f0f9ff; padding:10px; border-radius:8px; border:1px solid #bae6fd; font-size:13px; display:none;">
-          قیمت واحد: <strong id="salePreviewPrice">0</strong> | موجودی گدام: <strong id="salePreviewStock">0</strong>
-        </div>
-
-        <label for="saleQuantity">تعداد فروش</label>
-        <input id="saleQuantity" type="number" min="1" step="1" value="1" placeholder="تعداد" required>
-
-        <button type="submit">➕ افزودن به سبد خرید</button>
-      </form>
-
-      <div class="cart-box">
-        <h3>🛒 سبد خرید فعلی مشتری</h3>
-        <div id="saleCartList"><p>سبد خرید خالی است.</p></div>
-
-        <div style="margin-top:12px;">
-          <label for="saleDiscount">تخفیف کل بل (افغانی - در صورت تخفیف دادن به مشتری)</label>
-          <input id="saleDiscount" type="number" min="0" step="1" value="0" placeholder="مثلاً: 20" oninput="renderSaleCart()">
-        </div>
-
-        <h3 id="saleCartTotal" style="color:#059669; font-size:18px;">مجموع قابل پرداخت: 0 افغانی</h3>
-
-        <form id="checkoutSaleForm" style="margin-top: 15px;">
-          <label for="saleCustomerName">نام مشتری (تایپ کنید یا از لیست انتخاب کنید - برای نسیه/نیمه الزامی است)</label>
-          <input id="saleCustomerName" list="customersDataList" type="text" placeholder="مشتری گذری (یا نام مشتری را تایپ کنید)">
-          <datalist id="customersDataList"></datalist>
-
-          <label for="saleCustomerPhone">شماره واتساپ مشتری (برای ارسال بل - اختیاری)</label>
-          <input id="saleCustomerPhone" type="tel" placeholder="مثلاً: 0799123456">
-
-          <label for="salePaymentType">نوع پرداخت</label>
-          <select id="salePaymentType" onchange="togglePartialPaymentBox()">
-            <option value="cash">نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)</option>
-            <option value="credit">نسیه (کل مبلغ قرض می‌ماند -> به قرض مشتری می‌رود)</option>
-            <option value="partial">نیمه (بخشی نقد و بخشی قرض می‌ماند)</option>
-          </select>
-
-          <div id="partialPaymentBox" style="display:none; background:#fffbeb; padding:12px; border-radius:8px; border:1px solid #f59e0b; margin-top:8px;">
-            <label for="salePaidNow">مبلغ پرداخت‌شده نقدی همین الان (افغانی)</label>
-            <input id="salePaidNow" type="number" min="0" step="0.01" value="0" placeholder="مبلغ نقدی دریافتی" oninput="renderSaleCart()">
-            <p id="saleRemainingDebtText" style="margin:6px 0 0; color:#dc2626; font-weight:bold;">مبلغ باقی‌مانده (قرض مشتری): 0 افغانی</p>
+      <div class="pos-split-desktop">
+        <!-- ستون اول: کارت‌های تصویری + اسکن بارکد -->
+        <div>
+          <div class="dashboard-box">
+            <h3>🖼️ انتخاب سریع تصویری اجناس (لمس کنید تا به سبد برود)</h3>
+            <input id="visualPosSearch" type="text" placeholder="🔍 جست‌وجوی سریع در کارت‌های اجناس..." oninput="renderVisualPOSGrid()" style="margin-bottom:12px;">
+            <div id="visualPosGrid" class="pos-catalog-grid">در حال بارگذاری اجناس...</div>
           </div>
 
-          <div id="dueDateBox" style="display:none; background:#fef2f2; padding:12px; border-radius:8px; border:1px solid #f87171; margin-top:8px;">
-            <label for="saleDueDate">📅 تاریخ وعده پرداخت مشتری (سررسید قرض)</label>
-            <input id="saleDueDate" type="date">
+          <form id="addToCartForm">
+            <label for="saleBarcodeSearch">🔍 تایپ نام جنس یا اسکن بارکد با کمره</label>
+            <div style="display:flex; gap:8px;">
+              <input id="saleBarcodeSearch" type="text" placeholder="نام جنس را تایپ کنید یا بارکد بزنید..." autocomplete="off">
+              <button type="button" onclick="startCameraScanner('saleBarcodeSearch')" style="background:#0284c7; white-space:nowrap;">📷 اسکن</button>
+            </div>
+            <div id="scanner-saleBarcodeSearch" style="width:100%; max-width:350px; margin:8px auto;"></div>
+
+            <label for="saleProductId">جنس انتخاب‌شده</label>
+            <select id="saleProductId" onchange="updateSaleItemPreview()" required>
+              <option value="">ابتدا جنس را انتخاب کنید</option>
+            </select>
+
+            <div id="saleNotFoundBox" style="margin:8px 0;">
+              <button type="button" onclick="toggleQuickAddProduct()" style="background:#334155; font-size:13px; padding:7px 12px;">➕ جنس در لیست نیست؟ ثبت سریع همین‌جا</button>
+              <div id="quickAddProductFields" style="display:none; background:#0a101d; padding:12px; border-radius:10px; border:1px solid #334155; margin-top:8px;">
+                <input id="quickProdName" type="text" placeholder="نام جنس جدید">
+                <input id="quickProdCost" type="number" min="0" step="0.01" placeholder="قیمت خرید (افغانی)">
+                <input id="quickProdPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش (افغانی)">
+                <input id="quickProdQty" type="number" min="1" step="1" placeholder="موجودی فعلی در دوکان">
+                <button type="button" onclick="saveQuickProductToCart()" style="background:#059669;">✅ ثبت و افزودن به سبد</button>
+              </div>
+            </div>
+
+            <div id="saleItemInfo" style="background:rgba(56,189,248,0.12); padding:10px; border-radius:10px; border:1px solid #38bdf8; font-size:13px; display:none;">
+              قیمت واحد: <strong id="salePreviewPrice">0</strong> | موجودی گدام: <strong id="salePreviewStock">0</strong>
+            </div>
+
+            <label for="saleQuantity">تعداد فروش</label>
+            <input id="saleQuantity" type="number" min="1" step="1" value="1" placeholder="تعداد" required>
+
+            <button type="submit">➕ افزودن به سبد خرید</button>
+          </form>
+        </div>
+
+        <!-- ستون دوم: سبد خرید و فاکتور نهایی -->
+        <div class="cart-box">
+          <h3>🛒 سبد خرید فعلی مشتری</h3>
+          <div id="saleCartList"><p>سبد خرید خالی است.</p></div>
+
+          <div style="margin-top:12px;">
+            <label for="saleDiscount">تخفیف کل بل (افغانی - در صورت تخفیف دادن)</label>
+            <input id="saleDiscount" type="number" min="0" step="1" value="0" placeholder="مثلاً: 20" oninput="renderSaleCart()">
           </div>
 
-          <button type="submit">✅ ثبت نهایی فروش، ارسال واتساپ و چاپ بل</button>
-        </form>
+          <h3 id="saleCartTotal" style="color:#34d399; font-size:18px; margin-top:14px;">مجموع قابل پرداخت: 0 افغانی</h3>
+
+          <form id="checkoutSaleForm" style="margin-top: 15px; padding: 0; border: none; box-shadow: none;">
+            <label for="saleCustomerName">نام مشتری (برای نسیه/نیمه الزامی است)</label>
+            <input id="saleCustomerName" list="customersDataList" type="text" placeholder="مشتری گذری (یا نام مشتری را تایپ کنید)">
+            <datalist id="customersDataList"></datalist>
+
+            <label for="saleCustomerPhone">شماره واتساپ مشتری (برای ارسال بل - اختیاری)</label>
+            <input id="saleCustomerPhone" type="tel" placeholder="مثلاً: 0799123456">
+
+            <label for="salePaymentType">نوع پرداخت</label>
+            <select id="salePaymentType" onchange="togglePartialPaymentBox()">
+              <option value="cash">نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)</option>
+              <option value="credit">نسیه (کل مبلغ قرض می‌ماند -> به قرض مشتری می‌رود)</option>
+              <option value="partial">نیمه (بخشی نقد و بخشی قرض می‌ماند)</option>
+            </select>
+
+            <div id="partialPaymentBox" style="display:none; background:rgba(245,158,11,0.14); padding:12px; border-radius:10px; border:1px solid #f59e0b; margin-top:8px;">
+              <label for="salePaidNow">مبلغ پرداخت‌شده نقدی همین الان (افغانی)</label>
+              <input id="salePaidNow" type="number" min="0" step="0.01" value="0" placeholder="مبلغ نقدی دریافتی" oninput="renderSaleCart()">
+              <p id="saleRemainingDebtText" style="margin:6px 0 0; color:#f87171; font-weight:bold;">مبلغ باقی‌مانده (قرض مشتری): 0 افغانی</p>
+            </div>
+
+            <div id="dueDateBox" style="display:none; background:rgba(239,68,68,0.14); padding:12px; border-radius:10px; border:1px solid #ef4444; margin-top:8px;">
+              <label for="saleDueDate">📅 تاریخ وعده پرداخت مشتری (سررسید قرض)</label>
+              <input id="saleDueDate" type="date">
+            </div>
+
+            <button type="submit" style="width:100%;">✅ ثبت نهایی فروش، ارسال واتساپ و چاپ بل</button>
+          </form>
+        </div>
       </div>
 
       <h3>📜 تاریخچه فروش‌ها</h3>
@@ -540,7 +560,7 @@
           <label for="reportEndDate">تا تاریخ</label>
           <input id="reportEndDate" type="date" onchange="renderReports()">
         </div>
-        <button type="button" onclick="getEl('reportStartDate').value=''; getEl('reportEndDate').value=''; renderReports();" style="background: #64748b;">نمایش کل تاریخ</button>
+        <button type="button" onclick="getEl('reportStartDate').value=''; getEl('reportEndDate').value=''; renderReports();" style="background: #475569;">نمایش کل تاریخ</button>
         <button type="button" onclick="window.print()">🖨️ چاپ گزارش</button>
       </div>
 
@@ -566,7 +586,7 @@
       <hr>
 
       <h3>🗑️ شروع مجدد سیستم (حذف اطلاعات آزمایشی)</h3>
-      <p style="color: #dc2626; font-size: 13px;">توجه: با زدن این دکمه، تمام اجناس، فروش‌ها، خریدها، مشتریان، مصارف و شماره بل‌ها پاک می‌شوند و سیستم از صفر شروع می‌شود.</p>
+      <p style="color: #f87171; font-size: 13px;">توجه: با زدن این دکمه، تمام اجناس، فروش‌ها، خریدها، مشتریان، مصارف و شماره بل‌ها پاک می‌شوند و سیستم از صفر شروع می‌شود.</p>
       <button type="button" onclick="resetAllSystemData()" style="background: #dc2626;">⚠️ پاک کردن کل اطلاعات و شروع از صفر</button>
     </section>
 
@@ -595,8 +615,8 @@
   <script src="firebase.js"></script>
   <script src="database.js"></script>
   <script src="app.js?v=60"></script>
-    <script src="pos-ui.js?v=8"></script>
-
+  <script src="whatsapp.js?v=2"></script>
+  <script src="pos-ui.js?v=6"></script>
 
   <!-- آفلاین و PWA -->
   <script>

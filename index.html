@@ -25,15 +25,10 @@
   </section>
 
   <!-- سرصفحه -->
-  <header class="header" style="display:none;">
-    <div class="header-brand">
-      <img src="icon.png" alt="Sirat Digital Services" class="header-logo" onerror="this.style.display='none'">
-      <div>
-        <h1>سوپرمارکیت بلال</h1>
-        <p>سیستم جامع مدیریت فروشگاه، گدام و حسابداری | Sirat Digital Services</p>
-      </div>
-    </div>
-  </header>
+  <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" onclick="const m = document.querySelector('.menu'); if(m){ m.classList.toggle('open-mobile'); this.textContent = m.classList.contains('open-mobile') ? '✕ بستن منوی بخش‌های سیستم' : '☰ باز کردن منوی بخش‌های سیستم'; }">
+    ☰ باز کردن منوی بخش‌های سیستم
+  </button>
+
 
   <!-- دکمه منوی کشویی در موبایل -->
   <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" style="display:none;" onclick="document.querySelector('.menu').classList.toggle('open-mobile')">

@@ -190,3 +190,70 @@ document.addEventListener("click", e => {
     if (btnEl) btnEl.textContent = "☰ باز کردن منوی بخش‌های سیستم";
   }
 });
+// ==========================================
+// حل مشکل دوم و سوم: نمایش نرخ فروش به مشتری + کنترل رنگ دکمه‌های فروش
+// ==========================================
+
+function updateSalesButtonsAndPriceState() {
+  const productSelect = document.getElementById("saleProductId");
+  const addBtn = document.querySelector("#addToCartForm button[type='submit']");
+  const paymentSelect = document.getElementById("salePaymentType");
+  const checkoutBtn = document.querySelector("#checkoutSaleForm button[type='submit']");
+  const infoBox = document.getElementById("saleItemInfo");
+
+  // ۱. کنترل دکمه «افزودن به سبد خرید» و نمایش نرخ فروش
+  if (productSelect && addBtn) {
+    const selectedId = Number(productSelect.value || 0);
+    const product = (window.appData?.products || []).find(p => Number(p.id) === selectedId);
+
+    if (!product) {
+      addBtn.disabled = true;
+      addBtn.style.background = "#334155";
+      addBtn.style.color = "#94a3b8";
+      addBtn.style.cursor = "not-allowed";
+      addBtn.style.opacity = "0.6";
+    } else {
+      addBtn.disabled = false;
+      addBtn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+      addBtn.style.color = "#ffffff";
+      addBtn.style.cursor = "pointer";
+      addBtn.style.opacity = "1";
+
+      // نمایش صریح نرخ فروش به مشتری (نه قیمت خرید)
+      if (infoBox) {
+        infoBox.style.display = "block";
+        infoBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>🏷️ نرخ فروش به مشتری: <strong style="color:#34d399; font-size:15px;">${money(product.price)}</strong></span>
+            <span>📦 موجودی: <strong>${Number(product.quantity || 0)} ${safeText(product.unit || "عدد")}</strong></span>
+          </div>
+        `;
+      }
+    }
+  }
+
+  // ۲. کنترل دکمه «ثبت نهایی فروش» بر اساس انتخاب نوع پرداخت و پر بودن سبد
+  if (paymentSelect && checkoutBtn) {
+    const hasPaymentType = paymentSelect.value !== "";
+    const hasCartItems = Array.isArray(window.saleCart) && window.saleCart.length > 0;
+
+    if (!hasPaymentType || !hasCartItems) {
+      checkoutBtn.disabled = true;
+      checkoutBtn.style.background = "#334155";
+      checkoutBtn.style.color = "#94a3b8";
+      checkoutBtn.style.cursor = "not-allowed";
+      checkoutBtn.style.opacity = "0.6";
+    } else {
+      checkoutBtn.disabled = false;
+      checkoutBtn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+      checkoutBtn.style.color = "#ffffff";
+      checkoutBtn.style.cursor = "pointer";
+      checkoutBtn.style.opacity = "1";
+    }
+  }
+}
+
+// اجرای مداوم و لحظه‌ای برای به‌روز نگه داشتن وضعیت دکمه‌ها و نرخ فروش
+setInterval(updateSalesButtonsAndPriceState, 300);
+document.addEventListener("change", updateSalesButtonsAndPriceState);
+document.addEventListener("input", updateSalesButtonsAndPriceState);

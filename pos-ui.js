@@ -869,7 +869,7 @@ function replaceAllRemainingEmojisWithSVG() {
     btn.dataset.cleanedBtn = "yes";
   });
 
-   const footerP = document.querySelector("footer p");
+    const footerP = document.querySelector("footer p");
   if (footerP && !footerP.dataset.styled) {
     footerP.innerHTML = `
       <div style="display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; background:#121a2b; padding:10px 18px; border-radius:16px; border:1px solid #1e293b; color:#cbd5e1; font-size:12px;">
@@ -878,12 +878,15 @@ function replaceAllRemainingEmojisWithSVG() {
           توسعه و پشتیبانی: Sirat Digital Services
         </span>
         <span>|</span>
-        <a href="tel:+93787974040" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📞 +93787974040</a>
+        <a href="tel:+93787974040" dir="ltr" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📞 +93 787 974 040</a>
+        <span>|</span>
+        <a href="https://wa.me" target="_blank" style="color:#10b981; text-decoration:none; font-weight:bold;">💬 واتساپ پشتیبانی</a>
         <span>|</span>
         <a href="mailto:zobin.sirat09@gmail.com" style="color:#fbbf24; text-decoration:none;">✉️ zobin.sirat09@gmail.com</a>
       </div>`;
     footerP.dataset.styled = "yes";
   }
+
 
 }
 

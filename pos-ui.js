@@ -1,6 +1,6 @@
 // ==========================================
-// ماژول جامع گرافیکی (SVG Icons)، چارت‌های مدرن و رفع قفل دکمه ثبت فروش
-// نسخه: v25 | توسعه: Sirat Digital Services
+// ماژول جامع رابط کاربری فروشگاهی، چارت‌های متنوع، بیلانس و تعداد اعشاری
+// نسخه: v26 | توسعه: Sirat Digital Services
 // ==========================================
 
 let pendingProductImageBase64 = "";
@@ -44,7 +44,6 @@ const MENU_SVG_ICONS = {
 };
 
 function upgradeAllIconsAndButtons() {
-  // الف) کارت‌های داشبورد و بیلانس کل
   document.querySelectorAll(".card").forEach(card => {
     const p = card.querySelector("p");
     const iconBox = card.querySelector(".card-icon");
@@ -53,7 +52,6 @@ function upgradeAllIconsAndButtons() {
     }
   });
 
-  // ب) دکمه‌های منو
   document.querySelectorAll(".menu button").forEach(btn => {
     if (btn.dataset.svgDone) return;
     const onclickStr = btn.getAttribute("onclick") || "";
@@ -65,7 +63,6 @@ function upgradeAllIconsAndButtons() {
     }
   });
 
-  // ج) ارتقای تمام دکمه‌های اسکن کمره به دکمه گرافیکی مدرن و سایه‌دار
   document.querySelectorAll("button").forEach(btn => {
     const onclickStr = btn.getAttribute("onclick") || "";
     if (onclickStr.includes("startCameraScanner") && !btn.dataset.svgDone) {
@@ -79,7 +76,6 @@ function upgradeAllIconsAndButtons() {
       btn.dataset.svgDone = "yes";
     }
 
-    // د) ارتقای دکمه «جنس در لیست نیست؟ ثبت سریع همین‌جا»
     if (onclickStr.includes("toggleQuickAddProduct") && !btn.dataset.svgDone) {
       btn.className = "btn-modern-quick";
       btn.innerHTML = `
@@ -233,23 +229,45 @@ function quickAddVisualProduct(productId) {
   updateCheckoutButtonState();
 }
 
-// ۵. سبد خرید با دکمه‌های + و - تغییر تعداد
+// ۵. سبد خرید با قابلیت تایپ عدد اعشاری (مثلاً 1.5 کیلو یا 1.2 متر) و دکمه‌های + و -
+window.setCartExactQty = function(idx, rawVal) {
+  const item = saleCart[idx];
+  if (!item) return;
+
+  const newQty = Number(rawVal);
+  if (!Number.isFinite(newQty) || newQty <= 0) return;
+
+  const prod = appData.products.find(p => Number(p.id) === Number(item.productId));
+  if (prod && Number(prod.quantity || 0) < newQty) {
+    alert(`موجودی گدام برای «${item.productName}» فقط ${prod.quantity} ${prod.unit || "واحد"} است.`);
+    renderSaleCart();
+    return;
+  }
+
+  item.quantity = Math.round(newQty * 1000) / 1000;
+  item.total = Math.round(item.quantity * Number(item.unitPrice || 0) * 100) / 100;
+  item.costTotal = Math.round(item.quantity * Number(prod?.costPrice || 0) * 100) / 100;
+
+  renderSaleCart();
+  updateCheckoutButtonState();
+};
+
 window.changeCartQty = function(idx, delta) {
   const item = saleCart[idx];
   if (!item) return;
 
   const prod = appData.products.find(p => Number(p.id) === Number(item.productId));
-  const newQty = item.quantity + delta;
+  const newQty = Math.round((item.quantity + delta) * 1000) / 1000;
 
   if (newQty <= 0) {
     saleCart.splice(idx, 1);
   } else {
     if (prod && Number(prod.quantity || 0) < newQty) {
-      return alert(`موجودی گدام برای «${item.productName}» فقط ${prod.quantity} عدد است.`);
+      return alert(`موجودی گدام برای «${item.productName}» فقط ${prod.quantity} ${prod.unit || "واحد"} است.`);
     }
     item.quantity = newQty;
-    item.total = newQty * Number(item.unitPrice || 0);
-    item.costTotal = newQty * Number(prod?.costPrice || 0);
+    item.total = Math.round(newQty * Number(item.unitPrice || 0) * 100) / 100;
+    item.costTotal = Math.round(newQty * Number(prod?.costPrice || 0) * 100) / 100;
   }
   renderSaleCart();
   updateCheckoutButtonState();
@@ -268,13 +286,13 @@ window.renderSaleCart = function() {
   }
 
   area.innerHTML = tableHTML(
-    ["جنس", "تعداد (کم/زیاد)", "نرخ فروش", "مجموع", "حذف"],
+    ["جنس", "مقدار / تعداد (اعشاری مجاز)", "نرخ فروش", "مجموع", "حذف"],
     saleCart.map((item, idx) => `<tr>
       <td><strong>${safeText(item.productName)}</strong></td>
-      <td style="white-space:nowrap;">
-        <button type="button" onclick="changeCartQty(${idx}, -1)" style="background:#dc2626; color:#fff; padding:3px 9px; font-weight:bold;">−</button>
-        <span style="display:inline-block; min-width:26px; text-align:center; font-weight:bold;">${item.quantity}</span>
-        <button type="button" onclick="changeCartQty(${idx}, 1)" style="background:#059669; color:#fff; padding:3px 9px; font-weight:bold;">+</button>
+      <td style="white-space:nowrap; display:flex; align-items:center; gap:4px;">
+        <button type="button" onclick="changeCartQty(${idx}, -1)" style="background:#dc2626; color:#fff; padding:4px 9px; font-weight:bold; margin:0;">−</button>
+        <input type="number" step="0.01" min="0.01" value="${item.quantity}" onchange="setCartExactQty(${idx}, this.value)" style="width:68px; text-align:center; padding:5px 4px; font-weight:bold; border-radius:8px;">
+        <button type="button" onclick="changeCartQty(${idx}, 1)" style="background:#059669; color:#fff; padding:4px 9px; font-weight:bold; margin:0;">+</button>
       </td>
       <td>${money(item.unitPrice)}</td>
       <td style="color:#34d399; font-weight:bold;">${money(item.total)}</td>

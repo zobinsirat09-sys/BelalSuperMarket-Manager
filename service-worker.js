@@ -1,8 +1,7 @@
 
 // سوپرمارکیت بلال - ذخیره فایل‌ها برای دسترسی آفلاین
 
-const CACHE_NAME = "belal-supermarket-v20";
-
+const CACHE_NAME = "belal-supermarket-v35";
 
 const FILES_TO_CACHE = [
   "./",
@@ -11,8 +10,12 @@ const FILES_TO_CACHE = [
   "./app.js",
   "./database.js",
   "./firebase.js",
+  "./whatsapp.js",
+  "./pos-ui.js",
+  "./icon.png",
   "./manifest.json"
 ];
+
 
 // نصب نسخه جدید
 self.addEventListener("install", event => {

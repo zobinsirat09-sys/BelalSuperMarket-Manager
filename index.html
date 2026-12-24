@@ -358,7 +358,7 @@
             <input id="saleDiscount" type="number" min="0" step="1" value="0" placeholder="مثلاً: 20" oninput="renderSaleCart()">
           </div>
 
-          <h3 id="saleCartTotal" style="color:#34d399; font-size:18px; margin-top:14px;">مجموع قابل پرداخت: 0 افغانی</h3>
+                   <h3 id="saleCartTotal" style="color:#34d399; font-size:18px; margin-top:14px;">مجموع قابل پرداخت: 0 افغانی</h3>
 
           <form id="checkoutSaleForm" style="margin-top: 15px; padding: 0; border: none; box-shadow: none;">
             <label for="saleCustomerName">نام مشتری (برای نسیه/نیمه الزامی است)</label>
@@ -370,10 +370,12 @@
 
             <label for="salePaymentType">نوع پرداخت</label>
             <select id="salePaymentType" onchange="togglePartialPaymentBox()">
+              <option value="">-- ابتدا نوع پرداخت را انتخاب کنید --</option>
               <option value="cash">نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)</option>
               <option value="credit">نسیه (کل مبلغ قرض می‌ماند -> به قرض مشتری می‌رود)</option>
               <option value="partial">نیمه (بخشی نقد و بخشی قرض می‌ماند)</option>
             </select>
+
 
             <div id="partialPaymentBox" style="display:none; background:rgba(245,158,11,0.14); padding:12px; border-radius:10px; border:1px solid #f59e0b; margin-top:8px;">
               <label for="salePaidNow">مبلغ پرداخت‌شده نقدی همین الان (افغانی)</label>

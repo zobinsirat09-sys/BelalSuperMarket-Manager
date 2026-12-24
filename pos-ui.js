@@ -615,3 +615,135 @@ document.addEventListener("DOMContentLoaded", () => {
     filterPurchaseSearchBox();
   }, 1000);
 });
+// ==========================================
+// جذب و ذخیره خودکار عکس واقعی اجناس از اینترنت (Wikimedia API)
+// ==========================================
+
+const DARI_TO_ENGLISH_KEYWORDS = {
+  "شیر": "milk carton bottle",
+  "قیماق": "clotted cream dairy",
+  "پنیر": "cheese block",
+  "ماست": "yogurt bowl",
+  "مسکه": "butter",
+  "روغن": "cooking oil bottle",
+  "برنج": "rice grains",
+  "آرد": "wheat flour",
+  "چای": "tea leaves cup",
+  "قهوه": "coffee beans",
+  "بیسکویت": "biscuits cookies",
+  "بسکویت": "biscuits cookies",
+  "کیک": "sponge cake",
+  "ساجق": "chewing gum",
+  "آدامس": "chewing gum",
+  "شکلات": "chocolate bar",
+  "میوه": "fresh fruits",
+  "سیب": "red apple",
+  "انار": "pomegranate",
+  "انگور": "grapes",
+  "کیله": "banana",
+  "مالته": "orange fruit",
+  "سبزی": "fresh vegetables",
+  "کچالو": "potatoes",
+  "پیاز": "onions",
+  "مربا": "fruit jam jar",
+  "عسل": "honey jar",
+  "ماینیس": "mayonnaise jar",
+  "کیچیپ": "tomato ketchup bottle",
+  "کیچپ": "tomato ketchup bottle",
+  "سس": "sauce bottle",
+  "ترشی": "pickles jar",
+  "سرکه": "vinegar bottle",
+  "رب": "tomato paste",
+  "تون": "canned tuna",
+  "ماهی": "fish food",
+  "گوشت": "beef meat",
+  "مرغ": "chicken meat",
+  "پودر": "laundry detergent",
+  "شوینده": "dishwashing liquid",
+  "صابون": "soap bar",
+  "شامپو": "shampoo bottle",
+  "واسلین": "petroleum jelly",
+  "دستمال": "tissue box",
+  "نوشابه": "soda bottle",
+  "جوس": "fruit juice",
+  "آب": "water bottle",
+  "تخم": "eggs",
+  "بوره": "white sugar",
+  "شکر": "white sugar",
+  "نمک": "salt",
+  "ماکارونی": "pasta spaghetti",
+  "لوبیا": "kidney beans",
+  "نخود": "chickpeas"
+};
+
+function translateProductNameForImageSearch(dariName) {
+  const clean = String(dariName || "").trim().toLowerCase();
+  for (const [faKey, enVal] of Object.entries(DARI_TO_ENGLISH_KEYWORDS)) {
+    if (clean.includes(faKey)) return enVal;
+  }
+  return clean;
+}
+
+// جست‌وجوی خودکار عکس از بانک تصاویر Wikimedia
+async function fetchAutoProductPhoto(productName) {
+  try {
+    const query = translateProductNameForImageSearch(productName);
+    const apiHost = ["commons", "wikimedia", "org"].join(".");
+    const url = `https://${apiHost}/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + " filetype:bitmap")}&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=300&format=json&origin=*`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data?.query?.pages;
+    if (!pages) return "";
+
+    for (const pageId of Object.keys(pages)) {
+      const info = pages[pageId]?.imageinfo?.[0];
+      if (info?.thumburl) return info.thumburl;
+      if (info?.url) return info.url;
+    }
+    return "";
+  } catch (e) {
+    return "";
+  }
+}
+
+// جذب خودکار عکس هنگام ثبت جنس جدید
+document.addEventListener("DOMContentLoaded", () => {
+  const pForm = document.getElementById("productForm");
+  if (pForm) {
+    pForm.addEventListener("submit", () => {
+      setTimeout(async () => {
+        if (typeof appData === "undefined" || !appData.products?.length) return;
+        const latest = appData.products[appData.products.length - 1];
+        if (latest && !latest.image) {
+          const autoUrl = await fetchAutoProductPhoto(latest.name);
+          if (autoUrl) {
+            await updateRecord("products", { ...latest, image: autoUrl });
+            await refreshApp();
+          }
+        }
+      }, 1300);
+    });
+  }
+});
+
+// جذب خودکار عکس برای اجناس قبلی که هنوز عکس ندارند (به آرامی در پس‌زمینه)
+let autoFetchQueueRunning = false;
+async function autoPopulateMissingProductImages() {
+  if (autoFetchQueueRunning || typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+  const missing = appData.products.filter(p => !p.image && !p._autoChecked);
+  if (!missing.length) return;
+
+  autoFetchQueueRunning = true;
+  for (const prod of missing.slice(0, 5)) {
+    prod._autoChecked = true;
+    const autoUrl = await fetchAutoProductPhoto(prod.name);
+    if (autoUrl) {
+      await updateRecord("products", { ...prod, image: autoUrl });
+    }
+  }
+  autoFetchQueueRunning = false;
+  if (typeof renderVisualPOSGrid === "function") renderVisualPOSGrid();
+}
+
+setInterval(autoPopulateMissingProductImages, 5000);

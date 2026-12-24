@@ -747,3 +747,161 @@ async function autoPopulateMissingProductImages() {
 }
 
 setInterval(autoPopulateMissingProductImages, 5000);
+// ==========================================
+// منطق هوشمند مشتریان/عمده‌فروشان + تبدیل سراسری تمام ایموجی‌ها به SVG مدرن
+// ==========================================
+
+function handleSmartCustomerSearch(val) {
+  const q = String(val || "").trim().toLowerCase();
+  const addBtn = document.getElementById("btnShowNewCustomerForm");
+  const foundCard = document.getElementById("foundCustomerCard");
+  const newForm = document.getElementById("customerForm");
+  const tableFilter = document.getElementById("customerTableSearch");
+
+  if (tableFilter) {
+    tableFilter.value = val;
+    if (typeof renderCustomers === "function") renderCustomers();
+  }
+
+  if (!q || typeof appData === "undefined") {
+    if (addBtn) addBtn.style.display = "none";
+    if (foundCard) foundCard.style.display = "none";
+    return;
+  }
+
+  const match = appData.customers.find(c =>
+    String(c.name || "").toLowerCase().includes(q) ||
+    String(c.phone || "").toLowerCase().includes(q)
+  );
+
+  if (match) {
+    if (addBtn) addBtn.style.display = "none";
+    if (newForm) newForm.style.display = "none";
+    if (foundCard) {
+      foundCard.style.display = "block";
+      document.getElementById("foundCustName").textContent = match.name;
+      document.getElementById("foundCustPhone").textContent = match.phone || "ثبت نشده";
+      document.getElementById("foundCustDebt").textContent = money(match.debt || 0);
+      document.getElementById("debtCustomerId").value = match.id;
+    }
+  } else {
+    if (foundCard) foundCard.style.display = "none";
+    if (addBtn) addBtn.style.display = "inline-flex";
+  }
+}
+
+function openQuickNewCustomerBox() {
+  const q = document.getElementById("smartCustomerSearch")?.value.trim() || "";
+  const newForm = document.getElementById("customerForm");
+  if (!newForm) return;
+  newForm.style.display = "block";
+  if (/^\d+$/.test(q)) {
+    document.getElementById("customerPhone").value = q;
+  } else {
+    document.getElementById("customerName").value = q;
+  }
+}
+
+function handleSmartSupplierSearch(val) {
+  const q = String(val || "").trim().toLowerCase();
+  const addBtn = document.getElementById("btnShowNewSupplierForm");
+  const foundCard = document.getElementById("foundSupplierCard");
+  const newForm = document.getElementById("supplierForm");
+
+  if (!q || typeof appData === "undefined") {
+    if (addBtn) addBtn.style.display = "none";
+    if (foundCard) foundCard.style.display = "none";
+    return;
+  }
+
+  const match = appData.suppliers.find(s =>
+    String(s.name || "").toLowerCase().includes(q) ||
+    String(s.phone || "").toLowerCase().includes(q)
+  );
+
+  if (match) {
+    if (addBtn) addBtn.style.display = "none";
+    if (newForm) newForm.style.display = "none";
+    if (foundCard) {
+      foundCard.style.display = "block";
+      document.getElementById("foundSuppName").textContent = match.name;
+      document.getElementById("foundSuppPhone").textContent = match.phone || "ثبت نشده";
+      document.getElementById("foundSuppDebt").textContent = money(match.debt || 0);
+      document.getElementById("debtSupplierId").value = match.id;
+    }
+  } else {
+    if (foundCard) foundCard.style.display = "none";
+    if (addBtn) addBtn.style.display = "inline-flex";
+  }
+}
+
+function openQuickNewSupplierBox() {
+  const q = document.getElementById("smartSupplierSearch")?.value.trim() || "";
+  const newForm = document.getElementById("supplierForm");
+  if (!newForm) return;
+  newForm.style.display = "block";
+  if (/^\d+$/.test(q)) {
+    document.getElementById("supplierPhone").value = q;
+  } else {
+    document.getElementById("supplierName").value = q;
+  }
+}
+
+const GLOBAL_SVG_BADGE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" style="vertical-align:middle; margin-left:6px; flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+
+function replaceAllRemainingEmojisWithSVG() {
+  document.querySelectorAll("h2, h3").forEach(el => {
+    if (el.dataset.cleanedEmoji) return;
+    const raw = el.innerHTML;
+    const cleaned = raw.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+\s*/u, "");
+    if (cleaned !== raw) {
+      el.innerHTML = GLOBAL_SVG_BADGE + cleaned;
+    } else if (!el.querySelector("svg") && el.closest("section")) {
+      el.innerHTML = GLOBAL_SVG_BADGE + raw;
+    }
+    el.dataset.cleanedEmoji = "yes";
+  });
+
+  document.querySelectorAll("button").forEach(btn => {
+    if (btn.dataset.cleanedBtn || btn.querySelector("svg")) return;
+    const txt = btn.textContent.trim();
+    const cleaned = txt.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+\s*/u, "");
+    if (cleaned !== txt) {
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:middle; margin-left:5px;"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${cleaned}</span>`;
+    }
+    btn.dataset.cleanedBtn = "yes";
+  });
+
+  const footerP = document.querySelector("footer p");
+  if (footerP && !footerP.dataset.styled) {
+    footerP.innerHTML = `<span style="display:inline-flex; align-items:center; gap:8px; background:#121a2b; padding:8px 16px; border-radius:20px; border:1px solid #1e293b; color:#34d399;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      سیستم جامع مدیریت سوپرمارکیت بلال | توسعه: Sirat Digital Services
+    </span>`;
+    footerP.dataset.styled = "yes";
+  }
+}
+
+function updateExtraBalanceCards() {
+  if (typeof appData === "undefined" || !Array.isArray(appData.sales)) return;
+  const totalSales = appData.sales.reduce((s, x) => s + Number(x.total || 0), 0);
+  const totalCost = appData.sales.reduce((s, x) => s + Number(x.costTotal || 0), 0);
+  const totalExpenses = appData.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const totalPurchases = appData.purchases.reduce((s, x) => s + Number(x.total || 0), 0);
+  const netProfit = totalSales - totalCost - totalExpenses;
+
+  const elPurch = document.getElementById("sumTotalPurchases");
+  const elProfit = document.getElementById("sumGrandNetProfit");
+  if (elPurch) elPurch.textContent = money(totalPurchases);
+  if (elProfit) elProfit.textContent = money(netProfit);
+}
+
+Object.assign(MODERN_SVG_ICONS, {
+  sumGrandNetProfit: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`,
+  sumTotalPurchases: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`
+});
+
+setInterval(() => {
+  replaceAllRemainingEmojisWithSVG();
+  updateExtraBalanceCards();
+}, 900);

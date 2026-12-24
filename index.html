@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14">
   <meta name="description" content="سیستم مدیریت سوپرمارکیت بلال">
   <title>سوپرمارکیت بلال | سیستم مدیریت فروشگاه</title>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=18">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -42,6 +42,9 @@
 
   <!-- منوی اصلی (سایدبار سمت راست در لپ‌تاپ و کشویی در موبایل) -->
   <nav class="menu" style="display:none;">
+    <button type="button" class="mobile-close-menu-btn" onclick="document.querySelector('.menu').classList.remove('open-mobile')">✕ بستن منو</button>
+    <button onclick="showPage('dashboard')">📊 داشبورد</button>
+    <button onclick="showPage('summaryPage')">💎 بیلانس و مجموع کل</button>
     <button onclick="showPage('dashboard')">📊 داشبورد</button>
     <button onclick="showPage('products')">📦 اجناس</button>
     <button onclick="showPage('purchases')">🚚 خرید عمده</button>
@@ -70,6 +73,11 @@
           <h3>فروش امروز</h3>
           <p id="todaySales">0 افغانی</p>
         </div>
+              <!-- چارت و نمودار متحرک وضعیت مالی فروشگاه -->
+      <div class="chart-container" id="dashboardChartBox">
+        <h3>📊 نمودار مقایسه مالی و عملکرد فروشگاه</h3>
+        <div id="animatedFinanceChart" class="chart-bars"></div>
+      </div>
 
         <div class="card card-profit" onclick="showPage('accounting')">
           <div class="card-icon">📈</div>
@@ -150,6 +158,53 @@
       <div class="dashboard-box">
         <h3>🕒 آخرین فروش‌های ثبت‌شده</h3>
         <div id="recentSales">هنوز فروشی ثبت نشده است.</div>
+      </div>
+    </section>
+    <!-- بخش جدید: بیلانس و مجموع کل فروشگاه -->
+    <section id="summaryPage" class="page">
+      <h2>💎 بیلانس جامع و مجموع کل فروشگاه</h2>
+
+      <div class="cards" id="grandSummaryCards">
+        <div class="card card-profit">
+          <div class="card-icon">💰</div>
+          <h3>مجموع عمومی فروش (کل)</h3>
+          <p id="sumTotalSales">0 افغانی</p>
+        </div>
+
+        <div class="card card-warning">
+          <div class="card-icon">📒</div>
+          <h3>مجموع باقیداری مشتریان (طلب ما)</h3>
+          <p id="sumCustomerDebt">0 افغانی</p>
+        </div>
+
+        <div class="card card-warning">
+          <div class="card-icon">🏢</div>
+          <h3>مجموع باقیداری دوکان (قرض عمده‌فروشان)</h3>
+          <p id="sumSupplierDebt">0 افغانی</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">🧾</div>
+          <h3>مجموع مصارف دوکان</h3>
+          <p id="sumExpensesOnly">0 افغانی</p>
+        </div>
+
+        <div class="card card-warning" style="border: 1px solid #f59e0b;">
+          <div class="card-icon">⚖️</div>
+          <h3>مجموع مصارف + بدهی عمده‌فروشان</h3>
+          <p id="sumExpensesPlusSupplierDebt" style="color:#fbbf24;">0 افغانی</p>
+        </div>
+
+        <div class="card card-info">
+          <div class="card-icon">🏦</div>
+          <h3>ارزش کل سرمایه گدام</h3>
+          <p id="sumStockValue">0 افغانی</p>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h3>📈 نمودار تحلیلی کل سرمایه، بدهی‌ها و فروش</h3>
+        <div id="summaryPageChart" class="chart-bars"></div>
       </div>
     </section>
 
@@ -619,7 +674,7 @@
   <script src="database.js"></script>
   <script src="app.js?v=65"></script>
 
-  <script src="pos-ui.js?v=14"></script>
+  <script src="pos-ui.js?v=18"></script>
 
   <!-- آفلاین و PWA -->
   <script>

@@ -566,3 +566,25 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAllSystemChartsAndBalance();
   }, 1000);
 });
+// ==========================================
+// مخفی کردن لیست اجناس در «خرید عمده» تا زمان تایپ نام یا بارکد
+// ==========================================
+function filterPurchaseSearchBox() {
+  const input = document.getElementById("purchaseProductSearch");
+  const results = document.getElementById("purchaseProductResults");
+  if (!input || !results) return;
+
+  if (input.value.trim() === "") {
+    results.style.display = "none";
+  } else {
+    results.style.display = "block";
+  }
+}
+
+document.addEventListener("input", e => {
+  if (e.target.id === "purchaseProductSearch") {
+    filterPurchaseSearchBox();
+  }
+});
+
+setInterval(filterPurchaseSearchBox, 300);

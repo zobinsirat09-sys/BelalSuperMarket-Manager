@@ -183,3 +183,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, 1200);
 });
+
+// بستن خودکار منوی کشویی موبایل پس از کلیک روی هر گزینه
+document.addEventListener("click", e => {
+  if (e.target.closest(".menu button")) {
+    const menuEl = document.querySelector(".menu");
+    const btnEl = document.getElementById("mobileMenuBtn");
+    if (menuEl) menuEl.classList.remove("open-mobile");
+    if (btnEl) btnEl.textContent = "☰ باز کردن منوی بخش‌های سیستم";
+  }
+});
+

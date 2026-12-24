@@ -1,11 +1,10 @@
 // ==========================================
 // ماژول جامع رابط کاربری فروشگاهی، چارت‌های متنوع، بیلانس و تعداد اعشاری
-// نسخه: v26 | توسعه: Sirat Digital Services
+// نسخه: v31 | توسعه: Sirat Digital Services
 // ==========================================
 
 let pendingProductImageBase64 = "";
 
-// ۱. مجموعه کامل آیکون‌های گرافیکی SVG برای کارت‌های داشبورد و بیلانس کل
 const MODERN_SVG_ICONS = {
   todaySales: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
   todayProfit: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>`,
@@ -26,7 +25,6 @@ const MODERN_SVG_ICONS = {
   sumStockValue: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>`
 };
 
-// ۲. تبدیل دکمه‌های منو، کمره اسکنر و دکمه ثبت سریع به آیکون‌های گرافیکی SVG سایه‌دار
 const MENU_SVG_ICONS = {
   dashboard: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
   summaryPage: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
@@ -90,7 +88,6 @@ function upgradeAllIconsAndButtons() {
   });
 }
 
-// ۳. مدیریت آپلود عکس اجناس
 function handleProductImageUpload(input) {
   const file = input.files?.[0];
   if (!file) { pendingProductImageBase64 = ""; return; }
@@ -114,31 +111,76 @@ function handleProductImageUpload(input) {
   reader.readAsDataURL(file);
 }
 
-// ۴. کارت‌های گرافیکی اجناس (نرخ فروش به مشتری + موجودی)
 function getProductCardGraphic(product) {
   if (product.image) {
     return `<img src="${product.image}" alt="${safeText(product.name)}" class="pos-item-img">`;
   }
 
   const n = String(product.name || "").toLowerCase();
+  let photoUrl = "https://unsplash.com";
   let label = "کالای فروشگاه";
   let color = "#10b981";
 
-  if (n.includes("روغن")) { label = "روغن و خوراکی"; color = "#f59e0b"; }
-  else if (n.includes("برنج") || n.includes("آرد")) { label = "غلات و حبوبات"; color = "#eab308"; }
-  else if (n.includes("چای") || n.includes("قهوه")) { label = "چای و دمنوش"; color = "#22c55e"; }
-  else if (n.includes("نوشابه") || n.includes("آب") || n.includes("جوس")) { label = "نوشیدنی"; color = "#38bdf8"; }
-  else if (n.includes("شیر") || n.includes("ماست") || n.includes("پنیر")) { label = "لبنیات"; color = "#60a5fa"; }
-  else if (n.includes("صابون") || n.includes("شامپو") || n.includes("پودر")) { label = "شوینده و بهداشتی"; color = "#a78bfa"; }
+  if (n.includes("ساجق") || n.includes("آدامس") || n.includes("شکلات") || n.includes("شیرینی")) {
+    photoUrl = "https://unsplash.com";
+    label = "ساجق و شکلات"; color = "#ec4899";
+  } else if (n.includes("میوه") || n.includes("سیب") || n.includes("انار") || n.includes("انگور") || n.includes("کیله") || n.includes("مالته") || n.includes("تربوز")) {
+    photoUrl = "https://unsplash.com";
+    label = "میوه تازه"; color = "#22c55e";
+  } else if (n.includes("سبزی") || n.includes("کچالو") || n.includes("پیاز") || n.includes("بادنجان") || n.includes("رومی")) {
+    photoUrl = "https://unsplash.com";
+    label = "سبزیجات تازه"; color = "#10b981";
+  } else if (n.includes("شیر")) {
+    photoUrl = "https://unsplash.com";
+    label = "شیر و لبنیات"; color = "#38bdf8";
+  } else if (n.includes("قیماق") || n.includes("پنیر") || n.includes("ماست") || n.includes("مسکه")) {
+    photoUrl = "https://unsplash.com";
+    label = "لبنیات و صبحانه"; color = "#60a5fa";
+  } else if (n.includes("بیسکویت") || n.includes("کیک") || n.includes("بسکویت") || n.includes("کلچه")) {
+    photoUrl = "https://unsplash.com";
+    label = "بیسکویت و کیک"; color = "#f59e0b";
+  } else if (n.includes("مربا") || n.includes("عسل")) {
+    photoUrl = "https://unsplash.com";
+    label = "مربا و عسل"; color = "#f43f5e";
+  } else if (n.includes("ماینیس") || n.includes("کیچیپ") || n.includes("کیچپ") || n.includes("سس") || n.includes("ترشی") || n.includes("سرکه") || n.includes("رب")) {
+    photoUrl = "https://unsplash.com";
+    label = "سس و چاشنی"; color = "#ef4444";
+  } else if (n.includes("تون") || n.includes("ماهی") || n.includes("گوشت") || n.includes("مرغ")) {
+    photoUrl = "https://unsplash.com";
+    label = "گوشت و کنسرو"; color = "#fb923c";
+  } else if (n.includes("چای") || n.includes("قهوه")) {
+    photoUrl = "https://unsplash.com";
+    label = "چای و دمنوش"; color = "#22c55e";
+  } else if (n.includes("روغن")) {
+    photoUrl = "https://unsplash.com";
+    label = "روغن خوراکی"; color = "#eab308";
+  } else if (n.includes("برنج") || n.includes("آرد") || n.includes("ماکارونی") || n.includes("لوبیا") || n.includes("نخود")) {
+    photoUrl = "https://unsplash.com";
+    label = "برنج و حبوبات"; color = "#facc15";
+  } else if (n.includes("پودر") || n.includes("شوینده") || n.includes("واسلین") || n.includes("صابون") || n.includes("شامپو")) {
+    photoUrl = "https://unsplash.com";
+    label = "مواد شوینده"; color = "#a78bfa";
+  } else if (n.includes("دستمال")) {
+    photoUrl = "https://unsplash.com";
+    label = "دستمال و بهداشتی"; color = "#2dd4bf";
+  } else if (n.includes("نوشابه") || n.includes("آب") || n.includes("جوس") || n.includes("انرژی")) {
+    photoUrl = "https://unsplash.com";
+    label = "نوشیدنی"; color = "#38bdf8";
+  } else if (n.includes("تخم")) {
+    photoUrl = "https://unsplash.com";
+    label = "تخم‌مرغ"; color = "#fbbf24";
+  } else if (n.includes("بوره") || n.includes("شکر") || n.includes("نمک")) {
+    photoUrl = "https://unsplash.com";
+    label = "شکر و نمک"; color = "#e2e8f0";
+  }
 
   return `
-    <div style="width:100%; height:78px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(10,16,29,0.95)); border:1px solid ${color}44; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:7px; padding:6px;">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-      </svg>
-      <span style="font-size:10px; color:${color}; margin-top:4px;">${label}</span>
+    <div style="position:relative; width:100%; height:80px; margin-bottom:7px;">
+      <img src="${photoUrl}" alt="${safeText(product.name)}" class="pos-item-img" style="width:100%; height:80px; object-fit:cover; border-radius:10px; display:block;"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div style="display:none; width:100%; height:80px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(10,16,29,0.95)); border:1px solid ${color}44; flex-direction:column; align-items:center; justify-content:center; padding:6px;">
+        <span style="font-size:11px; font-weight:bold; color:${color};">${label}</span>
+      </div>
     </div>`;
 }
 
@@ -229,7 +271,6 @@ function quickAddVisualProduct(productId) {
   updateCheckoutButtonState();
 }
 
-// ۵. سبد خرید با قابلیت تایپ عدد اعشاری (مثلاً 1.5 کیلو یا 1.2 متر) و دکمه‌های + و -
 window.setCartExactQty = function(idx, rawVal) {
   const item = saleCart[idx];
   if (!item) return;
@@ -302,7 +343,6 @@ window.renderSaleCart = function() {
   updateCheckoutButtonState();
 };
 
-// ۶. رفع قطعی قفل دکمه ثبت نهایی فروش
 function updateCheckoutButtonState() {
   const paymentSelect = document.getElementById("salePaymentType");
   const checkoutBtn = document.querySelector("#checkoutSaleForm button[type='submit']");
@@ -325,10 +365,6 @@ function updateCheckoutButtonState() {
     checkoutBtn.style.opacity = "1";
   }
 }
-
-// ==========================================
-// ۷. موتور انواع چارت‌های متنوع و بخش بیلانس جامع فروشگاه
-// ==========================================
 
 function buildHorizontalBars(items) {
   const maxVal = Math.max(...items.map(i => i.value), 1);
@@ -515,6 +551,17 @@ function renderAllSystemChartsAndBalance() {
   }, 60);
 }
 
+function filterPurchaseSearchBox() {
+  const input = document.getElementById("purchaseProductSearch");
+  const results = document.getElementById("purchaseProductResults");
+  if (!input || !results) return;
+  results.style.display = input.value.trim() === "" ? "none" : "block";
+}
+
+document.addEventListener("input", e => {
+  if (e.target.id === "purchaseProductSearch") filterPurchaseSearchBox();
+});
+
 document.addEventListener("change", updateCheckoutButtonState);
 document.addEventListener("click", e => {
   setTimeout(updateCheckoutButtonState, 50);
@@ -539,6 +586,7 @@ document.addEventListener("DOMContentLoaded", () => {
   upgradeAllIconsAndButtons();
   renderVisualPOSGrid();
   updateCheckoutButtonState();
+  filterPurchaseSearchBox();
 
   const productForm = document.getElementById("productForm");
   if (productForm) {
@@ -564,27 +612,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderVisualPOSGrid();
     updateCheckoutButtonState();
     renderAllSystemChartsAndBalance();
+    filterPurchaseSearchBox();
   }, 1000);
 });
-// ==========================================
-// مخفی کردن لیست اجناس در «خرید عمده» تا زمان تایپ نام یا بارکد
-// ==========================================
-function filterPurchaseSearchBox() {
-  const input = document.getElementById("purchaseProductSearch");
-  const results = document.getElementById("purchaseProductResults");
-  if (!input || !results) return;
-
-  if (input.value.trim() === "") {
-    results.style.display = "none";
-  } else {
-    results.style.display = "block";
-  }
-}
-
-document.addEventListener("input", e => {
-  if (e.target.id === "purchaseProductSearch") {
-    filterPurchaseSearchBox();
-  }
-});
-
-setInterval(filterPurchaseSearchBox, 300);

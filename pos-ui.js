@@ -257,3 +257,81 @@ function updateSalesButtonsAndPriceState() {
 setInterval(updateSalesButtonsAndPriceState, 300);
 document.addEventListener("change", updateSalesButtonsAndPriceState);
 document.addEventListener("input", updateSalesButtonsAndPriceState);
+// ==========================================
+// موتور نمودارهای متحرک رنگی و بخش بیلانس جامع فروشگاه
+// ==========================================
+
+function renderAnimatedChartsAndSummary() {
+  if (typeof appData === "undefined" || !Array.isArray(appData.sales)) return;
+
+  const totalSales = appData.sales.reduce((s, x) => s + Number(x.total || 0), 0);
+  const totalCost = appData.sales.reduce((s, x) => s + Number(x.costTotal || 0), 0);
+  const totalExpenses = appData.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const customerDebt = appData.customers.reduce((s, c) => s + Number(c.debt || 0), 0);
+  const supplierDebt = appData.suppliers.reduce((s, x) => s + Number(x.debt || 0), 0);
+  const stockValue = appData.products.reduce((s, p) => s + Number(p.quantity || 0) * Number(p.costPrice || 0), 0);
+  const expensesPlusSupplier = totalExpenses + supplierDebt;
+  const netProfit = totalSales - totalCost - totalExpenses;
+
+  // پر کردن کارت‌های صفحه «بیلانس و مجموع کل»
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = money(val); };
+  setVal("sumTotalSales", totalSales);
+  setVal("sumCustomerDebt", customerDebt);
+  setVal("sumSupplierDebt", supplierDebt);
+  setVal("sumExpensesOnly", totalExpenses);
+  setVal("sumExpensesPlusSupplierDebt", expensesPlusSupplier);
+  setVal("sumStockValue", stockValue);
+
+  // ساخت داده‌های نمودار متحرک
+  const chartItems = [
+    { label: "مجموع عمومی فروش", value: totalSales, color: "linear-gradient(90deg, #10b981, #34d399)" },
+    { label: "ارزش موجودی گدام", value: stockValue, color: "linear-gradient(90deg, #0284c7, #38bdf8)" },
+    { label: "باقیداری مشتریان (طلب ما)", value: customerDebt, color: "linear-gradient(90deg, #f59e0b, #fbbf24)" },
+    { label: "مجموع مصارف + قرض عمده‌فروشان", value: expensesPlusSupplier, color: "linear-gradient(90deg, #ef4444, #f87171)" },
+    { label: "مفاد خالص کل", value: Math.max(0, netProfit), color: "linear-gradient(90deg, #8b5cf6, #a78bfa)" }
+  ];
+
+  const maxVal = Math.max(...chartItems.map(i => i.value), 1);
+
+  const buildBarsHTML = () => chartItems.map(item => {
+    const pct = Math.min(100, Math.round((item.value / maxVal) * 100));
+    return `
+      <div class="chart-row">
+        <div class="chart-label-row">
+          <span>${item.label}</span>
+          <strong style="color:#f8fafc;">${money(item.value)} (${pct}%)</strong>
+        </div>
+        <div class="chart-track">
+          <div class="chart-fill" data-target-width="${pct}%" style="background:${item.color};"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  ["animatedFinanceChart", "summaryPageChart"].forEach(containerId => {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    // فقط زمانی که بخش فعال است یا هنوز رسم نشده انیمیشن را اجرا کن
+    if (!box.dataset.rendered || box.closest(".page")?.classList.contains("active")) {
+      box.innerHTML = buildBarsHTML();
+      box.dataset.rendered = "yes";
+      setTimeout(() => {
+        box.querySelectorAll(".chart-fill").forEach(bar => {
+          bar.style.width = bar.dataset.targetWidth;
+        });
+      }, 80);
+    }
+  });
+}
+
+// اجرای انیمیشن چارت هنگام جابه‌جایی بین صفحات
+document.addEventListener("click", e => {
+  if (e.target.closest(".menu button") || e.target.closest(".card")) {
+    setTimeout(() => {
+      document.querySelectorAll(".chart-bars").forEach(b => delete b.dataset.rendered);
+      renderAnimatedChartsAndSummary();
+    }, 120);
+  }
+});
+
+setInterval(renderAnimatedChartsAndSummary, 2500);

@@ -988,3 +988,286 @@ setInterval(() => {
   renderQuickPhotoManagerBox();
   syncPhotoManagerDropdown();
 }, 1000);
+// ==========================================
+// ۱. سیستم صدای حرفه‌ای (اسکن بارکد و ثبت موفق) بدون نیاز به فایل صوتی
+// ==========================================
+const ShopAudioFX = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+  },
+  playBeep() {
+    try {
+      this.init();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1050, this.ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.09);
+    } catch (e) {}
+  },
+  playSuccess() {
+    try {
+      this.init();
+      [587.33, 880].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.1);
+        gain.gain.setValueAtTime(0.14, this.ctx.currentTime + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + i * 0.1);
+        osc.stop(this.ctx.currentTime + i * 0.1 + 0.22);
+      });
+    } catch (e) {}
+  }
+};
+
+// اتصال صدا به دکمه‌های ثبت، لاگین و انتخاب کارت اجناس
+document.addEventListener("submit", () => ShopAudioFX.playSuccess());
+document.addEventListener("click", e => {
+  if (e.target.closest(".pos-item-card")) ShopAudioFX.playBeep();
+  const btn = e.target.closest("button");
+  if (btn && btn.type === "submit") ShopAudioFX.playSuccess();
+});
+
+// ==========================================
+// ۲. نوار بالای صفحه (تغییر زبان دری/انگلیسی + تاریخ هجری شمسی و میلادی + آب و هوا)
+// ==========================================
+let currentAppLang = "fa";
+
+const EN_TRANSLATIONS = {
+  "داشبورد": "Dashboard",
+  "بیلانس و مجموع کل": "Grand Balance",
+  "اجناس": "Products",
+  "خرید عمده": "Purchases",
+  "فروش": "Sales POS",
+  "مشتریان": "Customers",
+  "عمده‌فروشان": "Suppliers",
+  "گدام": "Warehouse",
+  "صندوق و سرمایه": "Capital & Cash",
+  "مصارف": "Expenses",
+  "حسابداری": "Accounting",
+  "گزارش‌ها": "Reports",
+  "تنظیمات": "Settings",
+  "خروج": "Logout"
+};
+
+function toggleSystemLanguage() {
+  currentAppLang = currentAppLang === "fa" ? "en" : "fa";
+  const langBtn = document.getElementById("sysLangToggleBtn");
+  if (langBtn) langBtn.textContent = currentAppLang === "fa" ? "🌐 English" : "🌐 دری";
+
+  document.querySelectorAll(".menu button span").forEach(span => {
+    const txt = span.textContent.trim();
+    if (currentAppLang === "en" && EN_TRANSLATIONS[txt]) {
+      span.dataset.fa = txt;
+      span.textContent = EN_TRANSLATIONS[txt];
+    } else if (currentAppLang === "fa" && span.dataset.fa) {
+      span.textContent = span.dataset.fa;
+    }
+  });
+  ShopAudioFX.playBeep();
+}
+
+function initTopStatusBar() {
+  if (document.getElementById("topUtilityBar")) return;
+
+  const now = new Date();
+  let shamsiDate = "";
+  try {
+    shamsiDate = new Intl.DateTimeFormat("fa-AF-u-ca-persian", {
+      year: "numeric", month: "long", day: "numeric"
+    }).format(now);
+  } catch (e) {
+    shamsiDate = "۱۴۰۵";
+  }
+
+  const miladiDate = new Intl.DateTimeFormat("en-GB", {
+    year: "numeric", month: "short", day: "numeric"
+  }).format(now);
+
+  const bar = document.createElement("div");
+  bar.id = "topUtilityBar";
+  bar.style.cssText = `
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #cbd5e1;
+  `;
+
+  bar.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+      <span style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#34d399;">
+        📅 <strong>هـ.ش:</strong> ${shamsiDate}
+      </span>
+      <span style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#38bdf8;">
+        🗓️ <strong>میلادی:</strong> ${miladiDate}
+      </span>
+      <span id="liveWeatherBadge" style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#fbbf24;">
+        ⛅ آب‌وهوای شبرغان: در حال دریافت...
+      </span>
+    </div>
+
+    <div style="margin-right:auto;">
+      <button type="button" id="sysLangToggleBtn" onclick="toggleSystemLanguage()" style="background:#1e293b; color:#f8fafc; border:1px solid #334155; padding:5px 12px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer; margin:0;">
+        🌐 English
+      </button>
+    </div>
+  `;
+
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  // دریافت زنده آب و هوای شبرغان (عرض جغرافیایی 36.66 و طول 65.75)
+  const wHost = ["api", "open-meteo", "com"].join(".");
+  fetch(`https://${wHost}/v1/forecast?latitude=36.665&longitude=65.752&current_weather=true`)
+    .then(r => r.json())
+    .then(d => {
+      const temp = d?.current_weather?.temperature;
+      const wEl = document.getElementById("liveWeatherBadge");
+      if (wEl && temp !== undefined) {
+        wEl.innerHTML = `🌤️ شبرغان: <strong>${temp}°C</strong>`;
+      }
+    })
+    .catch(() => {
+      const wEl = document.getElementById("liveWeatherBadge");
+      if (wEl) wEl.innerHTML = `🌤️ شبرغان (افغانستان)`;
+    });
+}
+
+// ==========================================
+// ۳. نوار متحرک زیر فوتر و پنجره معرفی «خدمات دیجیتلی سیرت»
+// ==========================================
+(function initSiratServicesTickerAndModal() {
+  if (document.getElementById("devMarqueeBar")) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .dev-ticker-wrap {
+      width: 100%;
+      background: linear-gradient(90deg, #090d16 0%, #0f172a 50%, #090d16 100%);
+      border-top: 1px solid #1e293b;
+      padding: 10px 0;
+      overflow: hidden;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .dev-ticker-wrap:hover {
+      background: #131c2e;
+      border-top-color: #10b981;
+    }
+    .dev-ticker-move {
+      display: inline-block;
+      white-space: nowrap;
+      color: #34d399;
+      font-size: 13px;
+      font-weight: 700;
+      animation: moveLeftToRight 22s linear infinite;
+    }
+    .dev-ticker-wrap:hover .dev-ticker-move {
+      animation-play-state: paused;
+    }
+    @keyframes moveLeftToRight {
+      0% { transform: translateX(-100vw); }
+      100% { transform: translateX(100vw); }
+    }
+    .dev-about-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      overflow-y: auto;
+      padding: 20px 14px;
+    }
+    .dev-about-card {
+      max-width: 620px;
+      margin: 25px auto;
+      background: #121a2b;
+      border: 1px solid #263552;
+      border-radius: 22px;
+      padding: 24px 20px;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      direction: rtl;
+      text-align: right;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const ticker = document.createElement("div");
+  ticker.id = "devMarqueeBar";
+  ticker.className = "dev-ticker-wrap";
+  ticker.innerHTML = `
+    <div class="dev-ticker-move">
+      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاهی و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
+    </div>
+  `;
+  ticker.onclick = () => {
+    const modal = document.getElementById("devAboutModal");
+    if (modal) modal.style.display = "block";
+    ShopAudioFX.playBeep();
+  };
+  document.body.appendChild(ticker);
+
+  const modal = document.createElement("div");
+  modal.id = "devAboutModal";
+  modal.className = "dev-about-overlay";
+  modal.innerHTML = `
+    <div class="dev-about-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #23304a; padding-bottom:14px; margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0; font-size:19px; color:#34d399;">خدمات دیجیتلی سیرت (Sirat Digital Services)</h2>
+          <p style="margin:4px 0 0; font-size:12.5px; color:#94a3b8;">ارائه‌دهنده راهکارهای نرم‌افزاری، فروشگاهی و دیجیتلی</p>
+        </div>
+        <button type="button" onclick="document.getElementById('devAboutModal').style.display='none'" style="background:rgba(239,68,68,0.18); color:#f87171; border:1px solid rgba(239,68,68,0.4); padding:7px 13px; border-radius:10px; font-weight:bold; cursor:pointer; margin:0;">✕ بستن</button>
+      </div>
+
+      <p style="font-size:14px; line-height:1.8; color:#e2e8f0;">
+        <strong>خدمات دیجیتلی سیرت (Sirat Digital Services)</strong> به مدیریت <strong>احمد زوبین سیرت</strong>، در زمینه طراحی و پیاده‌سازی سیستم‌های مدرن فروشگاهی (POS)، مدیریت گدام، حسابداری اصناف، دیتابیس‌های ابری و وب‌سایت‌های تجاری فعالیت می‌کند تا کسب‌وکارها و فروشگاه‌ها بتوانند حساب و کتاب خود را به صورت دقیق، سریع و بدون خطا مدیریت نمایند.
+      </p>
+
+      <div style="background:#090e1a; border:1px solid #1e293b; border-radius:14px; padding:14px 16px; margin:16px 0;">
+        <h3 style="margin:0 0 10px; font-size:15px; color:#38bdf8;">خدمات ما برای فروشگاه‌ها و شرکت‌ها</h3>
+        <ul style="margin:0; padding-right:18px; color:#cbd5e1; font-size:13.5px; line-height:1.9;">
+          <li>طراحی و نصب سیستم‌های مدیریت سوپرمارکیت، دواخانه و عمده‌فروشی</li>
+          <li>اتصال سیستم فروش به بارکدخوان، کمره گوشی و ارسال بل در واتساپ</li>
+          <li>ساخت دیتابیس‌های اختصاصی و سیستم‌های گزارش‌گیری مالی و انبارداری</li>
+          <li>طراحی وب‌سایت و اپلیکیشن‌های تحت وب سازگار با موبایل و کامپیوتر</li>
+        </ul>
+      </div>
+
+      <div style="background:#090e1a; border:1px solid #1e293b; border-radius:14px; padding:14px 16px; margin:16px 0; font-size:13.5px; line-height:1.9;">
+        <h3 style="margin:0 0 8px; font-size:15px; color:#fbbf24;">ارتباط با خدمات دیجیتلی سیرت</h3>
+        <div>📞 <strong>تماس و واتساپ:</strong> <a href="tel:+93787974040" dir="ltr" style="color:#38bdf8; text-decoration:none; font-weight:bold;">+93 787 974 040</a></div>
+        <div>✉️ <strong>ایمیل:</strong> <a href="mailto:zobin.sirat09@gmail.com" style="color:#34d399; text-decoration:none;">zobin.sirat09@gmail.com</a></div>
+        <div>🌐 <strong>وب‌سایت رسمی:</strong> <a href="https://google.com" target="_blank" style="color:#fbbf24; text-decoration:underline;">مشاهده وب‌سایت</a></div>
+      </div>
+
+      <button type="button" onclick="document.getElementById('devAboutModal').style.display='none'" style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; border:none; padding:12px; border-radius:12px; font-size:14px; font-weight:bold; cursor:pointer;">بازگشت به برنامه</button>
+    </div>
+  `;
+  modal.onclick = e => {
+    if (e.target === modal) modal.style.display = "none";
+  };
+  document.body.appendChild(modal);
+})();
+
+document.addEventListener("DOMContentLoaded", initTopStatusBar);

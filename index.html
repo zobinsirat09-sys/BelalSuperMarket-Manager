@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14">
   <meta name="description" content="سیستم مدیریت سوپرمارکیت بلال">
   <title>سوپرمارکیت بلال | سیستم مدیریت فروشگاه</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=20">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -45,7 +45,6 @@
     <button type="button" class="mobile-close-menu-btn" onclick="document.querySelector('.menu').classList.remove('open-mobile')">✕ بستن منو</button>
     <button onclick="showPage('dashboard')">📊 داشبورد</button>
     <button onclick="showPage('summaryPage')">💎 بیلانس و مجموع کل</button>
-    <button onclick="showPage('dashboard')">📊 داشبورد</button>
     <button onclick="showPage('products')">📦 اجناس</button>
     <button onclick="showPage('purchases')">🚚 خرید عمده</button>
     <button onclick="showPage('sales')">🛍️ فروش</button>
@@ -60,7 +59,6 @@
     <button type="button" onclick="logoutSystem()" class="btn-logout">🚪 خروج</button>
   </nav>
 
-
   <main class="container" style="display:none;">
 
     <!-- داشبورد -->
@@ -73,11 +71,6 @@
           <h3>فروش امروز</h3>
           <p id="todaySales">0 افغانی</p>
         </div>
-              <!-- چارت و نمودار متحرک وضعیت مالی فروشگاه -->
-      <div class="chart-container" id="dashboardChartBox">
-        <h3>📊 نمودار مقایسه مالی و عملکرد فروشگاه</h3>
-        <div id="animatedFinanceChart" class="chart-bars"></div>
-      </div>
 
         <div class="card card-profit" onclick="showPage('accounting')">
           <div class="card-icon">📈</div>
@@ -140,6 +133,12 @@
         </div>
       </div>
 
+      <!-- چارت میله‌ای متحرک در داشبورد -->
+      <div class="chart-container" id="dashboardChartBox">
+        <h3>📊 نمودار مقایسه مالی و عملکرد فروشگاه</h3>
+        <div id="animatedFinanceChart" class="chart-bars"></div>
+      </div>
+
       <div class="dashboard-box" id="duePromisesBox" style="border: 2px solid #ef4444; background: rgba(239, 68, 68, 0.12); display: none;">
         <h3 style="color: #f87171;">🔔 هشدار سررسید قرض مشتریان (وعده پرداخت رسیده است)</h3>
         <div id="duePromisesList"></div>
@@ -160,6 +159,7 @@
         <div id="recentSales">هنوز فروشی ثبت نشده است.</div>
       </div>
     </section>
+
     <!-- بخش جدید: بیلانس و مجموع کل فروشگاه -->
     <section id="summaryPage" class="page">
       <h2>💎 بیلانس جامع و مجموع کل فروشگاه</h2>
@@ -203,8 +203,8 @@
       </div>
 
       <div class="chart-container">
-        <h3>📈 نمودار تحلیلی کل سرمایه، بدهی‌ها و فروش</h3>
-        <div id="summaryPageChart" class="chart-bars"></div>
+        <h3>📈 نمودار تحلیلی دایره‌ای و میله‌ای بیلانس کل</h3>
+        <div id="summaryPageChart"></div>
       </div>
     </section>
 
@@ -352,68 +352,56 @@
 
         <button type="submit">✅ ثبت خرید عمده</button>
       </form>
+
+      <!-- چارت خرید عمده -->
+      <div class="chart-container">
+        <h3>📊 نمودار مقایسه پرداخت نقدی و باقی‌مانده قرض در خریدهای عمده</h3>
+        <div id="purchasesPageChart"></div>
+      </div>
+
       <div id="purchaseTable">هنوز خریدی ثبت نشده است.</div>
     </section>
 
-    <!-- فروش (دو ستونه در لپ‌تاپ، یک ستونه روان در موبایل) -->
+    <!-- فروش یکپارچه و مدرن -->
     <section id="sales" class="page">
-      <h2>🛍️ ثبت فروش (صندوق‌داری و سبد خرید)</h2>
+      <h2>🛍️ صندوق فروش سریع و تصویری</h2>
 
       <div class="pos-split-desktop">
-        <!-- ستون اول: کارت‌های تصویری + اسکن بارکد -->
-        <div>
-          <div class="dashboard-box">
-            <h3>🖼️ انتخاب سریع تصویری اجناس (لمس کنید تا به سبد برود)</h3>
-            <input id="visualPosSearch" type="text" placeholder="🔍 جست‌وجوی سریع در کارت‌های اجناس..." oninput="renderVisualPOSGrid()" style="margin-bottom:12px;">
-            <div id="visualPosGrid" class="pos-catalog-grid">در حال بارگذاری اجناس...</div>
+        <!-- ستون اول: جست‌وجو، اسکن کمره و کارت‌های تصویری اجناس -->
+        <div class="dashboard-box">
+          <h3>🖼️ انتخاب سریع اجناس (روی کارت لمس کنید یا بارکد بزنید)</h3>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input id="visualPosSearch" type="text" placeholder="🔍 نام جنس یا شماره بارکد را تایپ کنید..." oninput="handleUnifiedPosSearch(this.value)" autocomplete="off">
+            <button type="button" onclick="startCameraScanner('visualPosSearch')" style="background:#0284c7; white-space:nowrap; margin-top:0;">📷 اسکن بارکد</button>
+          </div>
+          <div id="scanner-visualPosSearch" style="width:100%; max-width:350px; margin:8px auto;"></div>
+
+          <div style="margin-bottom:12px;">
+            <button type="button" onclick="toggleQuickAddProduct()" style="background:#334155; font-size:12.5px; padding:7px 12px; margin-top:0;">➕ جنس در لیست نیست؟ ثبت سریع همین‌جا</button>
+            <div id="quickAddProductFields" style="display:none; background:#0a101d; padding:12px; border-radius:10px; border:1px solid #334155; margin-top:8px;">
+              <input id="quickProdName" type="text" placeholder="نام جنس جدید">
+              <input id="quickProdCost" type="number" min="0" step="0.01" placeholder="قیمت خرید (افغانی)">
+              <input id="quickProdPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش (افغانی)">
+              <input id="quickProdQty" type="number" min="1" step="1" placeholder="موجودی فعلی در دوکان">
+              <button type="button" onclick="saveQuickProductToCart()" style="background:#059669;">✅ ثبت و افزودن به سبد</button>
+            </div>
           </div>
 
-          <form id="addToCartForm">
-            <label for="saleBarcodeSearch">🔍 تایپ نام جنس یا اسکن بارکد با کمره</label>
-            <div style="display:flex; gap:8px;">
-              <input id="saleBarcodeSearch" type="text" placeholder="نام جنس را تایپ کنید یا بارکد بزنید..." autocomplete="off">
-              <button type="button" onclick="startCameraScanner('saleBarcodeSearch')" style="background:#0284c7; white-space:nowrap;">📷 اسکن</button>
-            </div>
-            <div id="scanner-saleBarcodeSearch" style="width:100%; max-width:350px; margin:8px auto;"></div>
-
-            <label for="saleProductId">جنس انتخاب‌شده</label>
-            <select id="saleProductId" onchange="updateSaleItemPreview()" required>
-              <option value="">ابتدا جنس را انتخاب کنید</option>
-            </select>
-
-            <div id="saleNotFoundBox" style="margin:8px 0;">
-              <button type="button" onclick="toggleQuickAddProduct()" style="background:#334155; font-size:13px; padding:7px 12px;">➕ جنس در لیست نیست؟ ثبت سریع همین‌جا</button>
-              <div id="quickAddProductFields" style="display:none; background:#0a101d; padding:12px; border-radius:10px; border:1px solid #334155; margin-top:8px;">
-                <input id="quickProdName" type="text" placeholder="نام جنس جدید">
-                <input id="quickProdCost" type="number" min="0" step="0.01" placeholder="قیمت خرید (افغانی)">
-                <input id="quickProdPrice" type="number" min="0" step="0.01" placeholder="قیمت فروش (افغانی)">
-                <input id="quickProdQty" type="number" min="1" step="1" placeholder="موجودی فعلی در دوکان">
-                <button type="button" onclick="saveQuickProductToCart()" style="background:#059669;">✅ ثبت و افزودن به سبد</button>
-              </div>
-            </div>
-
-            <div id="saleItemInfo" style="background:rgba(56,189,248,0.12); padding:10px; border-radius:10px; border:1px solid #38bdf8; font-size:13px; display:none;">
-              قیمت واحد: <strong id="salePreviewPrice">0</strong> | موجودی گدام: <strong id="salePreviewStock">0</strong>
-            </div>
-
-            <label for="saleQuantity">تعداد فروش</label>
-            <input id="saleQuantity" type="number" min="1" step="1" value="1" placeholder="تعداد" required>
-
-            <button type="submit">➕ افزودن به سبد خرید</button>
-          </form>
+          <div id="visualPosGrid" class="pos-catalog-grid">در حال بارگذاری اجناس...</div>
         </div>
 
-        <!-- ستون دوم: سبد خرید و فاکتور نهایی -->
+           <!-- ستون دوم: سبد خرید مشتری و تسویه حساب -->
         <div class="cart-box">
           <h3>🛒 سبد خرید فعلی مشتری</h3>
           <div id="saleCartList"><p>سبد خرید خالی است.</p></div>
 
           <div style="margin-top:12px;">
-            <label for="saleDiscount">تخفیف کل بل (افغانی - در صورت تخفیف دادن)</label>
+            <label for="saleDiscount">تخفیف کل بل (افغانی)</label>
             <input id="saleDiscount" type="number" min="0" step="1" value="0" placeholder="مثلاً: 20" oninput="renderSaleCart()">
           </div>
 
-                   <h3 id="saleCartTotal" style="color:#34d399; font-size:18px; margin-top:14px;">مجموع قابل پرداخت: 0 افغانی</h3>
+          <h3 id="saleCartTotal" style="color:#34d399; font-size:18px; margin-top:14px;">مجموع قابل پرداخت: 0 افغانی</h3>
 
           <form id="checkoutSaleForm" style="margin-top: 15px; padding: 0; border: none; box-shadow: none;">
             <label for="saleCustomerName">نام مشتری (برای نسیه/نیمه الزامی است)</label>
@@ -431,7 +419,6 @@
               <option value="partial">نیمه (بخشی نقد و بخشی قرض می‌ماند)</option>
             </select>
 
-
             <div id="partialPaymentBox" style="display:none; background:rgba(245,158,11,0.14); padding:12px; border-radius:10px; border:1px solid #f59e0b; margin-top:8px;">
               <label for="salePaidNow">مبلغ پرداخت‌شده نقدی همین الان (افغانی)</label>
               <input id="salePaidNow" type="number" min="0" step="0.01" value="0" placeholder="مبلغ نقدی دریافتی" oninput="renderSaleCart()">
@@ -448,9 +435,16 @@
         </div>
       </div>
 
+      <!-- چارت ستونی پرفروش‌ترین اجناس و فروش‌های اخیر -->
+      <div class="chart-container" style="margin-top:20px;">
+        <h3>📊 نمودار ستونی پرفروش‌ترین اجناس و فروش‌ها</h3>
+        <div id="salesPageChart"></div>
+      </div>
+
       <h3>📜 تاریخچه فروش‌ها</h3>
       <div id="salesList"></div>
     </section>
+
     <!-- مشتریان -->
     <section id="customers" class="page">
       <h2>👥 مدیریت مشتریان</h2>
@@ -478,6 +472,12 @@
         <input id="debtPayAmount" type="number" min="1" step="0.01" placeholder="مبلغ پرداختی (افغانی)" required>
         <button type="submit">✅ ثبت دریافت پول</button>
       </form>
+
+      <!-- چارت مشتریان قرض‌دار -->
+      <div class="chart-container">
+        <h3>📊 نمودار بیشترین باقیداری مشتریان</h3>
+        <div id="customersPageChart"></div>
+      </div>
 
       <hr>
       <label for="customerTableSearch">🔍 جست‌وجوی سریع مشتری</label>
@@ -541,6 +541,12 @@
         <button type="submit">✅ ثبت در گدام</button>
       </form>
 
+      <!-- چارت موجودی گدام -->
+      <div class="chart-container">
+        <h3>📊 نمودار ارزش سرمایه اجناس در گدام</h3>
+        <div id="warehousePageChart"></div>
+      </div>
+
       <h3>📦 موجودی فعلی اجناس در گدام</h3>
       <div id="warehouseTable">معلومات گدام در این بخش نمایش داده می‌شود.</div>
 
@@ -593,6 +599,12 @@
 
         <button type="submit">✅ ثبت مصرف</button>
       </form>
+
+      <!-- چارت مصارف -->
+      <div class="chart-container">
+        <h3>📊 نمودار دسته‌بندی مصارف فروشگاه</h3>
+        <div id="expensesPageChart"></div>
+      </div>
 
       <div id="expensesList"></div>
     </section>
@@ -663,7 +675,7 @@
 
   <!-- اتصال Firebase -->
   <script>
-    const fbHost = "gstatic.com";
+    const fbHost = "www.gstatic.com";
     const fbPath = "/firebasejs/10.14.1/";
     ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(file => {
       document.write('<script src="https://' + fbHost + fbPath + file + '"><\/script>');
@@ -673,8 +685,7 @@
   <script src="firebase.js"></script>
   <script src="database.js"></script>
   <script src="app.js?v=65"></script>
-
-  <script src="pos-ui.js?v=18"></script>
+  <script src="pos-ui.js?v=22"></script>
 
   <!-- آفلاین و PWA -->
   <script>

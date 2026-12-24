@@ -902,3 +902,78 @@ setInterval(() => {
   replaceAllRemainingEmojisWithSVG();
   updateExtraBalanceCards();
 }, 900);
+// ==========================================
+// ابزار آپلود و تغییر عکس برای اجناس ثبت‌شده (ذخیره دائمی)
+// ==========================================
+function renderQuickPhotoManagerBox() {
+  const searchInput = document.getElementById("productTableSearch");
+  if (!searchInput || document.getElementById("quickPhotoUploaderBox")) return;
+
+  const box = document.createElement("div");
+  box.id = "quickPhotoUploaderBox";
+  box.className = "dashboard-box";
+  box.style.marginBottom = "16px";
+  box.innerHTML = `
+    <h3>تنظیم یا تغییر عکس اجناس (یک بار آپلود کنید برای همیشه می‌ماند)</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <select id="photoTargetProductSelect" style="flex:1; min-width:200px;">
+        <option value="">-- انتخاب جنس برای گذاشتن عکس --</option>
+      </select>
+      <input type="file" id="quickTargetPhotoInput" accept="image/*" style="flex:1; min-width:200px;" onchange="uploadPhotoForSelectedProduct(this)">
+    </div>
+  `;
+  searchInput.parentNode.insertBefore(box, searchInput);
+}
+
+function syncPhotoManagerDropdown() {
+  const sel = document.getElementById("photoTargetProductSelect");
+  if (!sel || typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+  if (sel.options.length - 1 === appData.products.length) return;
+
+  const currentVal = sel.value;
+  sel.innerHTML = `<option value="">-- انتخاب جنس برای گذاشتن عکس --</option>` +
+    appData.products.map(p => `<option value="${p.id}">${safeText(p.name)} ${p.image && String(p.image).startsWith("data:image") ? "(دارای عکس)" : ""}</option>`).join("");
+  sel.value = currentVal;
+}
+
+function uploadPhotoForSelectedProduct(input) {
+  const prodId = Number(document.getElementById("photoTargetProductSelect")?.value || 0);
+  if (!prodId) {
+    input.value = "";
+    return alert("ابتدا از لیست، نام جنس مورد نظر را انتخاب کنید!");
+  }
+
+  const file = input.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = async function () {
+      const canvas = document.createElement("canvas");
+      const maxSize = 260;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+      else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+      const base64Img = canvas.toDataURL("image/jpeg", 0.78);
+      const product = appData.products.find(p => Number(p.id) === prodId);
+      if (product) {
+        await updateRecord("products", { ...product, image: base64Img });
+        input.value = "";
+        alert(`عکس جنس «${product.name}» با موفقیت ذخیره شد!`);
+        await refreshApp();
+        if (typeof renderVisualPOSGrid === "function") renderVisualPOSGrid();
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+setInterval(() => {
+  renderQuickPhotoManagerBox();
+  syncPhotoManagerDropdown();
+}, 1000);

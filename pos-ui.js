@@ -2063,12 +2063,33 @@ setInterval(ensureDashboardCardsDivider, 1000);
   }, 900);
 })();
 // ==========================================
-// پاک‌سازی نوار تکراری بالایی و تثبیت نوار واحد (v105)
+// تثبیت قطعی نوار بالا (بدون چشمک زدن)، آیکون منوی موبایل و جست‌وجوی کنار لوگو (v110)
 // ==========================================
-setInterval(() => {
-  document.querySelectorAll("#topUtilityBar").forEach(el => el.remove());
-  const wText = document.getElementById("liveWeatherText");
-  if (wText && (wText.textContent.includes("Baghlan") || wText.textContent.includes("در حال تشخیص"))) {
-    wText.innerHTML = `شبرغان: <strong style="color:#fbbf24;">-3°C</strong>`;
+(function stabilizeHeaderAndMenu() {
+  // جلوگیری از ساخته شدن مجدد نوار قدیمی و چشمک زدن صفحه
+  window.createTopBar = function () {};
+  const oldTop = document.getElementById("topUtilityBar");
+  if (oldTop) oldTop.remove();
+
+  // اصلاح آیکون دکمه منوی موبایل (فقط آیکون سه خط منو، بدون تیک)
+  const mobBtn = document.getElementById("mobileMenuBtn");
+  if (mobBtn) {
+    mobBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:middle; margin-left:6px;"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><span>منوی بخش‌های سیستم</span>`;
   }
-}, 400);
+
+  // اطمینان از وجود کادر جست‌وجوی کوچک در همان سطر لوگو
+  const header = document.querySelector(".header");
+  if (header && !document.getElementById("headerQuickSearchWrap")) {
+    const sw = document.createElement("div");
+    sw.id = "headerQuickSearchWrap";
+    sw.className = "header-search-box";
+    sw.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" style="flex-shrink:0;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="globalHeaderSearchInput" placeholder="جست‌وجوی سریع..." onkeyup="handleGlobalHeaderSearch(event, this.value)">
+    `;
+    header.appendChild(sw);
+  }
+})();

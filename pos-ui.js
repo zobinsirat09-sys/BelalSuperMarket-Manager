@@ -1749,3 +1749,316 @@ function ensureDashboardCardsDivider() {
 
 ensureDashboardCardsDivider();
 setInterval(ensureDashboardCardsDivider, 1000);
+// ==========================================
+// تکمیل امکانات قالب SmartMart: جست‌وجوی سرصفحه، زنگوله نوتیفیکیشن، تب‌های روزانه/هفتگی/ماهانه، پرفروش‌ها با عکس و تنظیمات جامع (v99)
+// ==========================================
+(function initSmartMartExperience() {
+  // ۱. افزودن کادر جست‌وجوی سریع در سمت چپ سرصفحه (مقابل لوگو)
+  function injectHeaderSearch() {
+    const header = document.querySelector(".header");
+    if (!header || document.getElementById("headerQuickSearchWrap")) return;
+
+    const searchWrap = document.createElement("div");
+    searchWrap.id = "headerQuickSearchWrap";
+    searchWrap.className = "header-search-box";
+    searchWrap.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" style="flex-shrink:0;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="globalHeaderSearchInput" placeholder="جست‌وجوی سریع جنس، بارکد یا مشتری..." onkeyup="handleGlobalHeaderSearch(event, this.value)">
+    `;
+    header.appendChild(searchWrap);
+  }
+
+  window.handleGlobalHeaderSearch = function (e, val) {
+    if (e.key !== "Enter") return;
+    const q = String(val || "").trim();
+    if (!q) return;
+
+    if (typeof showPage === "function") showPage("products");
+    const prodSearch = document.getElementById("productTableSearch");
+    if (prodSearch) {
+      prodSearch.value = q;
+      if (typeof renderProducts === "function") renderProducts();
+    }
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  // ۲. افزودن دکمه زنگوله نوتیفیکیشن + تمام‌صفحه به نوار بالای صفحه
+  function enhanceTopBarWithNotifAndFullscreen() {
+    const actionGroup = document.querySelector("#proTopControlBar .pro-action-group");
+    if (!actionGroup || document.getElementById("headerNotifBellBtn")) return;
+
+    const bellBtn = document.createElement("button");
+    bellBtn.type = "button";
+    bellBtn.id = "headerNotifBellBtn";
+    bellBtn.className = "pro-3d-ctrl-btn";
+    bellBtn.title = "اعلان‌ها و هشدارهای مهم سیستم";
+    bellBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.3">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+      <span id="notifBellCounter" class="notif-badge-count">0</span>
+    `;
+    bellBtn.onclick = () => {
+      const panel = document.getElementById("smartNotifDropdown");
+      if (panel) panel.style.display = panel.style.display === "block" ? "none" : "block";
+      if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+    };
+
+    const fsBtn = document.createElement("button");
+    fsBtn.type = "button";
+    fsBtn.id = "headerFullscreenBtn";
+    fsBtn.className = "pro-3d-ctrl-btn";
+    fsBtn.title = "تمام‌صفحه (Fullscreen)";
+    fsBtn.innerHTML = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <line x1="21" y1="3" x2="14" y2="10"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+    `;
+    fsBtn.onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    actionGroup.prepend(fsBtn);
+    actionGroup.prepend(bellBtn);
+
+    if (!document.getElementById("smartNotifDropdown")) {
+      const drop = document.createElement("div");
+      drop.id = "smartNotifDropdown";
+      drop.style.cssText = "display:none; position:fixed; top:54px; left:18px; width:310px; max-width:92vw; background:#121a2b; border:1px solid #2a3b5c; border-radius:16px; padding:14px; z-index:9999; box-shadow:0 16px 40px rgba(0,0,0,0.65);";
+      drop.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:10px;">
+          <strong style="color:#fbbf24; font-size:13.5px;">🔔 اعلان‌ها و هشدارهای مهم</strong>
+          <button type="button" onclick="document.getElementById('smartNotifDropdown').style.display='none'" style="background:transparent; color:#94a3b8; border:none; cursor:pointer; margin:0; padding:2px 6px;">✕</button>
+        </div>
+        <div id="smartNotifListContent" style="font-size:12.5px; line-height:1.7; max-height:260px; overflow-y:auto;"></div>
+      `;
+      document.body.appendChild(drop);
+    }
+  }
+
+  function updateSystemNotifications() {
+    if (typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+    const alerts = [];
+
+    appData.products.forEach(p => {
+      const qty = Number(p.quantity || 0);
+      const min = Number(p.minStock || 5);
+      if (qty <= 0) alerts.push(`🔴 اتمام موجودی: <strong>${safeText(p.name)}</strong> (۰ عدد)`);
+      else if (qty <= min) alerts.push(`🟠 موجودی کم: <strong>${safeText(p.name)}</strong> (${qty} عدد باقی‌مانده)`);
+    });
+
+    (appData.customers || []).forEach(c => {
+      if (Number(c.debt || 0) > 0) {
+        alerts.push(`💳 طلب از مشتری: <strong>${safeText(c.name)}</strong> (${money(c.debt)})`);
+      }
+    });
+
+    const badge = document.getElementById("notifBellCounter");
+    const content = document.getElementById("smartNotifListContent");
+    if (badge) badge.textContent = alerts.length;
+    if (content) {
+      content.innerHTML = alerts.length
+        ? alerts.slice(0, 12).map(a => `<div style="padding:6px 8px; border-bottom:1px solid #1e293b;">${a}</div>`).join("")
+        : "<p style='color:#34d399; margin:6px 0;'>✅ هیچ هشدار فوری وجود ندارد.</p>";
+    }
+  }
+
+  // ۳. انتقال دکمه‌های زبان و حالت شب/روز به بخش «تنظیمات» و افزودن گزینه‌های هوشمند
+  function moveControlsAndEnrichSettings() {
+    const settingsSection = document.getElementById("settings");
+    if (!settingsSection || document.getElementById("settingsAppearanceBox")) return;
+
+    const langBtn = document.getElementById("sysLangToggleBtn");
+    const themeBtn = document.getElementById("dayNightToggleBtn");
+
+    const box = document.createElement("div");
+    box.id = "settingsAppearanceBox";
+    box.className = "dashboard-box";
+    box.style.cssText = "margin-bottom:18px; border:1px solid rgba(16,185,129,0.4);";
+    box.innerHTML = `
+      <h3 style="margin-top:0; color:#34d399;">تنظیمات ظاهر، زبان و عملکرد سیستم</h3>
+      <div id="settingsControlsSlot" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;"></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:14px; padding-top:14px; border-top:1px solid #1e293b;">
+        <label style="display:flex; align-items:center; justify-content:space-between; background:#090e1a; padding:10px 14px; border-radius:12px; border:1px solid #1e293b; cursor:pointer; margin:0;">
+          <span>🔊 صدای کلیک و اسکنر</span>
+          <input type="checkbox" ${localStorage.getItem("belal_sound_muted") !== "true" ? "checked" : ""} onchange="window.toggleSystemSoundMute()">
+        </label>
+        <label style="display:flex; align-items:center; justify-content:space-between; background:#090e1a; padding:10px 14px; border-radius:12px; border:1px solid #1e293b; cursor:pointer; margin:0;">
+          <span>🖨️ باز شدن خودکار چاپ بل</span>
+          <input type="checkbox" ${localStorage.getItem("belal_auto_print") === "true" ? "checked" : ""} onchange="localStorage.setItem('belal_auto_print', this.checked)">
+        </label>
+        <label style="display:flex; align-items:center; justify-content:space-between; background:#090e1a; padding:10px 14px; border-radius:12px; border:1px solid #1e293b; cursor:pointer; margin:0;">
+          <span>🔔 هشدار موجودی کم و انقضا</span>
+          <input type="checkbox" checked onchange="if(window.ShopAudioFX) window.ShopAudioFX.playBeep()">
+        </label>
+      </div>
+    `;
+
+    const firstH2 = settingsSection.querySelector("h2");
+    if (firstH2 && firstH2.nextSibling) {
+      settingsSection.insertBefore(box, firstH2.nextSibling);
+    } else {
+      settingsSection.prepend(box);
+    }
+
+    const slot = document.getElementById("settingsControlsSlot");
+    if (themeBtn) {
+      themeBtn.style.padding = "10px 18px";
+      themeBtn.style.fontSize = "13.5px";
+      slot.appendChild(themeBtn);
+    }
+    if (langBtn) {
+      langBtn.style.padding = "10px 18px";
+      langBtn.style.fontSize = "13.5px";
+      slot.appendChild(langBtn);
+    }
+  }
+
+  // ۴. ارتقای داشبورد (نمودار جمع‌وجور با تب روزانه/هفتگی/ماهانه + پرفروش‌ترین محصولات با عکس + هشدارهای ۳-۴ تایی با «بیشتر ببینید»)
+  let currentChartRange = "daily";
+  let showAllAlertsExpanded = false;
+
+  window.setDashboardChartRange = function (range) {
+    currentChartRange = range;
+    renderSmartMartDashboardWidgets(true);
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  window.toggleExpandDashboardAlerts = function () {
+    showAllAlertsExpanded = !showAllAlertsExpanded;
+    renderSmartMartDashboardWidgets(true);
+  };
+
+  function renderSmartMartDashboardWidgets(forceRedraw) {
+    const dashBox = document.getElementById("animatedFinanceChart");
+    if (!dashBox || typeof appData === "undefined" || !Array.isArray(appData.sales)) return;
+    if (dashBox.dataset.smartDone === currentChartRange && !forceRedraw) return;
+
+    const salesCountMap = {};
+    appData.sales.forEach(s => {
+      (s.items || []).forEach(it => {
+        const key = Number(it.productId);
+        if (!salesCountMap[key]) salesCountMap[key] = { id: key, name: it.productName, qty: 0 };
+        salesCountMap[key].qty += Number(it.quantity || 0);
+      });
+    });
+
+    const topProducts = Object.values(salesCountMap)
+      .sort((a, b) => b.qty - a.qty)
+      .slice(0, 4);
+
+    const maxQty = Math.max(...topProducts.map(x => x.qty), 1);
+
+    const topProductsHTML = `
+      <div class="smart-widget-box" style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:14px;">
+        <h4 style="margin:0 0 12px; color:#fbbf24; font-size:14.5px; display:flex; align-items:center; gap:6px;">
+          ⭐ محصولات پرفروش فروشگاه
+        </h4>
+        ${topProducts.length ? topProducts.map(tp => {
+          const prodObj = appData.products.find(p => Number(p.id) === tp.id);
+          const imgSrc = (prodObj && prodObj.image && String(prodObj.image).startsWith("data:image")) ? prodObj.image : "";
+          const pct = Math.min(100, Math.round((tp.qty / maxQty) * 100));
+          return `
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #1e293b;">
+              ${imgSrc
+                ? `<img src="${imgSrc}" style="width:40px; height:40px; border-radius:9px; object-fit:cover; border:1px solid #334155;">`
+                : `<div style="width:40px; height:40px; border-radius:9px; background:#162036; display:flex; align-items:center; justify-content:center; color:#10b981; font-weight:bold; font-size:12px;">📦</div>`
+              }
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                  <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeText(tp.name)}</strong>
+                  <span style="color:#34d399; font-weight:bold;">${tp.qty} عدد</span>
+                </div>
+                <div style="width:100%; height:6px; background:#1e293b; border-radius:99px; overflow:hidden;">
+                  <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,#0ea5e9,#10b981);"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") : "<p style='color:#94a3b8; font-size:12.5px;'>هنوز فروشی برای رتبه‌بندی ثبت نشده است.</p>"}
+      </div>
+    `;
+
+    const sliceCount = currentChartRange === "daily" ? 6 : (currentChartRange === "weekly" ? 12 : 20);
+    const recentSales = [...appData.sales].slice(-sliceCount);
+    const points = recentSales.length
+      ? recentSales.map((s, idx) => ({ label: `#${s.id || idx + 1}`, val: Number(s.total || 0) }))
+      : [{ label: "۱", val: 0 }, { label: "۲", val: 0 }, { label: "۳", val: 0 }];
+
+    const maxV = Math.max(...points.map(p => p.val), 1);
+    const svgW = 420, svgH = 165, padB = 24, padT = 22;
+    const chartH = svgH - padB - padT;
+    const stepX = svgW / points.length;
+    let linePts = [], dots = "", labels = "";
+
+    points.forEach((pt, i) => {
+      const x = i * stepX + stepX / 2;
+      const y = svgH - padB - Math.max(8, (pt.val / maxV) * chartH);
+      linePts.push(`${x},${y}`);
+      dots += `<circle cx="${x}" cy="${y}" r="4" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.8"></circle>`;
+      labels += `<text x="${x}" y="${svgH - 6}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${safeText(pt.label)}</text>`;
+    });
+
+    const chartCardHTML = `
+      <div class="smart-widget-box" style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h4 style="margin:0; color:#38bdf8; font-size:14.5px;">📈 نمودار فروش</h4>
+          <div class="chart-period-tabs">
+            <button type="button" class="${currentChartRange === 'daily' ? 'active-tab' : ''}" onclick="window.setDashboardChartRange('daily')">روزانه</button>
+            <button type="button" class="${currentChartRange === 'weekly' ? 'active-tab' : ''}" onclick="window.setDashboardChartRange('weekly')">هفتگی</button>
+            <button type="button" class="${currentChartRange === 'monthly' ? 'active-tab' : ''}" onclick="window.setDashboardChartRange('monthly')">ماهانه</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:165px; display:block;">
+          <line x1="0" y1="${svgH - padB}" x2="${svgW}" y2="${svgH - padB}" stroke="#334155" stroke-width="1"></line>
+          <polyline fill="none" stroke="#0ea5e9" stroke-width="3" points="${linePts.join(" ")}"></polyline>
+          ${dots}
+          ${labels}
+        </svg>
+      </div>
+    `;
+
+    dashBox.className = "smart-dashboard-grid";
+    dashBox.innerHTML = chartCardHTML + topProductsHTML;
+    dashBox.dataset.smartDone = currentChartRange;
+
+    const lowStockList = document.getElementById("lowStockList");
+    if (lowStockList) {
+      const items = lowStockList.querySelectorAll("li, tr, div");
+      if (items.length > 4) {
+        items.forEach((el, idx) => {
+          el.style.display = (!showAllAlertsExpanded && idx >= 4) ? "none" : "";
+        });
+        let moreBtn = document.getElementById("btnToggleMoreAlerts");
+        if (!moreBtn) {
+          moreBtn = document.createElement("button");
+          moreBtn.id = "btnToggleMoreAlerts";
+          moreBtn.type = "button";
+          moreBtn.style.cssText = "margin-top:8px; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid #38bdf8; border-radius:10px; padding:5px 14px; font-size:12px; font-weight:bold; cursor:pointer;";
+          moreBtn.onclick = window.toggleExpandDashboardAlerts;
+          lowStockList.parentNode.appendChild(moreBtn);
+        }
+        moreBtn.textContent = showAllAlertsExpanded ? "⌃ بستن لیست" : `⌄ بیشتر ببینید (${items.length} مورد)`;
+      }
+    }
+  }
+
+  setInterval(() => {
+    injectHeaderSearch();
+    enhanceTopBarWithNotifAndFullscreen();
+    updateSystemNotifications();
+    moveControlsAndEnrichSettings();
+    renderSmartMartDashboardWidgets(false);
+  }, 900);
+})();

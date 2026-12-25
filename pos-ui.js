@@ -2093,3 +2093,42 @@ setInterval(ensureDashboardCardsDivider, 1000);
     header.appendChild(sw);
   }
 })();
+// ==========================================
+// کوتاه کردن جدول‌های هشدار انقضا و موجودی کم به ۴ سطر + دکمه «بیشتر ببینید» (v115)
+// ==========================================
+function setupAlertTablesCollapse() {
+  ["expiringList", "lowStockList"].forEach(id => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    const rows = container.querySelectorAll("tbody tr");
+    const btnId = id + "_moreBtn";
+    let btn = document.getElementById(btnId);
+
+    if (rows.length > 4) {
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = btnId;
+        btn.type = "button";
+        btn.style.cssText = "margin-top:10px; background:rgba(56,189,248,0.15); color:#38bdf8; border:1px solid #38bdf8; border-radius:10px; padding:6px 16px; font-size:12px; font-weight:bold; cursor:pointer;";
+        btn.onclick = function () {
+          const isOpen = container.classList.toggle("show-all-rows");
+          btn.textContent = isOpen ? "⌃ بستن لیست" : `⌄ بیشتر ببینید (${rows.length} مورد)`;
+        };
+        container.parentNode.appendChild(btn);
+      }
+      if (!container.classList.contains("show-all-rows")) {
+        btn.textContent = `⌄ بیشتر ببینید (${rows.length} مورد)`;
+      }
+    } else if (btn) {
+      btn.remove();
+    }
+  });
+
+  // تثبیت نام شهر شبرغان در آب‌وهوا
+  const wText = document.getElementById("liveWeatherText");
+  if (wText && wText.textContent.includes("Baghlan")) {
+    wText.innerHTML = wText.innerHTML.replace("Baghlan", "شبرغان");
+  }
+}
+
+setInterval(setupAlertTablesCollapse, 800);

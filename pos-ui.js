@@ -1541,3 +1541,54 @@ function renderDualModernCharts() {
 }
 
 setInterval(renderDualModernCharts, 1500);
+// ==========================================
+// دکمه گرافیکی تغییر حالت شب (تیره) و روز (سفید 3D) در گوشه چپ بالا
+// ==========================================
+(function initDayNightThemeSwitcher() {
+  const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+  const MOON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+  window.toggleDayNightTheme = function() {
+    const isDay = document.body.classList.toggle("day-mode");
+    localStorage.setItem("belal_theme_mode", isDay ? "day" : "night");
+    updateThemeButtonUI();
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  function updateThemeButtonUI() {
+    const btn = document.getElementById("dayNightToggleBtn");
+    if (!btn) return;
+    const isDay = document.body.classList.contains("day-mode");
+    btn.innerHTML = isDay
+      ? `${MOON_SVG}<span>حالت شب</span>`
+      : `${SUN_SVG}<span>حالت روز</span>`;
+  }
+
+  function injectThemeButtonUnderLang() {
+    const topBar = document.getElementById("topUtilityBar");
+    const langBtn = document.getElementById("sysLangToggleBtn");
+    if (!topBar || !langBtn || document.getElementById("dayNightToggleBtn")) return;
+
+    const rightControlsWrap = langBtn.parentElement;
+    rightControlsWrap.style.display = "flex";
+    rightControlsWrap.style.flexDirection = "column";
+    rightControlsWrap.style.alignItems = "flex-end";
+    rightControlsWrap.style.gap = "6px";
+
+    const themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.id = "dayNightToggleBtn";
+    themeBtn.className = "theme-toggle-pill";
+    themeBtn.onclick = window.toggleDayNightTheme;
+
+    rightControlsWrap.appendChild(themeBtn);
+
+    if (localStorage.getItem("belal_theme_mode") === "day") {
+      document.body.classList.add("day-mode");
+    }
+    updateThemeButtonUI();
+  }
+
+  injectThemeButtonUnderLang();
+  setInterval(injectThemeButtonUnderLang, 700);
+})();

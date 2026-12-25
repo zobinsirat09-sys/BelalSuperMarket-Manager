@@ -1042,11 +1042,21 @@ document.addEventListener("click", e => {
 });
 
 // ==========================================
-// ۲. نوار بالای صفحه (تغییر زبان دری/انگلیسی + تاریخ هجری شمسی و میلادی + آب و هوا)
+// ۲. نوار بالای صفحه + موتور ترجمه کامل و سراسری کل سیستم (دری <-> English)
 // ==========================================
 let currentAppLang = "fa";
 
-const EN_TRANSLATIONS = {
+const FULL_DARI_TO_ENGLISH = {
+  // سرصفحه و صفحه ورود
+  "ورود به سیستم سوپرمارکیت بلال": "Login to Belal Supermarket System",
+  "سوپرمارکیت بلال": "Belal Supermarket",
+  "سیستم جامع مدیریت فروشگاه، گدام و حسابداری | Sirat Digital Services": "Complete Store, Warehouse & Accounting System | Sirat Digital Services",
+  "ورود به سیستم": "Login to System",
+  "باز کردن منوی بخش‌های سیستم": "Open System Menu",
+  "بستن منوی بخش‌های سیستم": "Close System Menu",
+  "بستن منو": "Close Menu",
+
+  // منوی اصلی
   "داشبورد": "Dashboard",
   "بیلانس و مجموع کل": "Grand Balance",
   "اجناس": "Products",
@@ -1060,25 +1070,128 @@ const EN_TRANSLATIONS = {
   "حسابداری": "Accounting",
   "گزارش‌ها": "Reports",
   "تنظیمات": "Settings",
-  "خروج": "Logout"
+  "خروج": "Logout",
+
+  // عنوان‌های صفحات
+  "داشبورد مدیریتی فروشگاه": "Store Management Dashboard",
+  "بیلانس جامع و مجموع کل فروشگاه": "Comprehensive Store Grand Balance",
+  "مدیریت اجناس فروشگاه": "Store Products Management",
+  "ثبت خرید عمده از شرکت‌ها": "Record Wholesale Purchases",
+  "صندوق فروش سریع و تصویری": "Fast Visual Sales POS",
+  "مدیریت مشتریان و دریافت قرضه": "Customers & Debt Collection",
+  "مدیریت عمده‌فروشان و پرداخت بدهی": "Suppliers & Debt Payment",
+  "مدیریت گدام و انبار": "Warehouse & Inventory",
+  "صندوق و سرمایه": "Cash Box & Capital",
+  "ثبت مصارف روزانه فروشگاه": "Daily Store Expenses",
+  "حسابداری فروشگاه": "Store Accounting",
+  "گزارش‌های فروشگاه": "Store Reports",
+  "تنظیمات و پشتیبان‌گیری سیستم": "System Settings & Backup",
+
+  // کارت‌های داشبورد و بیلانس
+  "فروش امروز": "Today's Sales",
+  "مفاد خالص امروز": "Today's Net Profit",
+  "مفاد خالص کل": "Total Net Profit",
+  "ارزش موجودی گدام": "Warehouse Stock Value",
+  "خرید امروز": "Today's Purchases",
+  "مصارف امروز": "Today's Expenses",
+  "قرض مشتریان (طلب ما)": "Customer Debts (Receivable)",
+  "بدهی عمده‌فروشان": "Supplier Debts (Payable)",
+  "تعداد اجناس": "Total Products",
+  "تعداد مشتریان": "Total Customers",
+  "تعداد کل بل‌های فروش": "Total Sales Invoices",
+  "مجموع عمومی فروش (کل)": "Total Overall Sales",
+  "مجموع مفاد خالص کل": "Total Overall Net Profit",
+  "مجموع کل خریدهای عمده": "Total Wholesale Purchases",
+  "مجموع باقیداری مشتریان (طلب ما)": "Total Customer Debts",
+  "مجموع باقیداری دوکان (قرض عمده‌فروشان)": "Total Supplier Debts",
+  "مجموع مصارف دوکان": "Total Store Expenses",
+  "مجموع مصارف + بدهی عمده‌فروشان": "Expenses + Supplier Debts",
+  "ارزش کل سرمایه گدام": "Total Warehouse Value",
+
+  // عنوان‌های چارت‌ها و بخش‌ها
+  "نمودار مقایسه مالی و عملکرد فروشگاه": "Financial & Performance Chart",
+  "هشدار تاریخ انقضا (کمتر از ۳۰ روز)": "Expiry Alert (Under 30 Days)",
+  "هشدار موجودی کم (نیاز به سفارش)": "Low Stock Alert (Reorder Needed)",
+  "آخرین فروش‌های ثبت‌شده": "Recent Recorded Sales",
+  "انتخاب سریع اجناس (روی کارت لمس کنید یا بارکد بزنید)": "Quick Product Selection (Tap Card or Scan Barcode)",
+  "سبد خرید فعلی مشتری": "Current Customer Cart",
+  "تخفیف کل بل (افغانی)": "Total Bill Discount (AFN)",
+  "نام مشتری (برای نسیه/نیمه الزامی است)": "Customer Name (Required for Credit/Partial)",
+  "شماره واتساپ مشتری (برای ارسال بل - اختیاری)": "Customer WhatsApp (Optional)",
+  "نوع پرداخت": "Payment Type",
+  "ثبت نهایی فروش، ارسال واتساپ و چاپ بل": "Complete Sale, WhatsApp & Print",
+  "تاریخچه فروش‌ها": "Sales History",
+
+  // لیبل‌های فرم‌ها و دکمه‌ها
+  "نام جنس": "Product Name",
+  "بارکد (اسکن با کمره یا بارکدخوان)": "Barcode (Scan with Camera or Scanner)",
+  "مارک یا برند (اختیاری)": "Brand (Optional)",
+  "واحد جنس": "Product Unit",
+  "قیمت خرید هر واحد (افغانی)": "Purchase Cost per Unit (AFN)",
+  "قیمت فروش هر واحد (افغانی)": "Selling Price per Unit (AFN)",
+  "موجودی فعلی در دوکان": "Current Stock Quantity",
+  "حداقل موجودی (برای هشدار)": "Minimum Stock Alert",
+  "تاریخ انقضا (اختیاری)": "Expiry Date (Optional)",
+  "محل نگهداری یا شماره قفسه (اختیاری)": "Shelf / Location (Optional)",
+  "ثبت جنس": "Save Product",
+  "اسکن بارکد": "Scan Barcode",
+  "جنس در لیست نیست؟ ثبت سریع همین‌جا": "Not in list? Quick Add Here",
+  "افزودن مشتری جدید": "Add New Customer",
+  "افزودن عمده‌فروش جدید": "Add New Supplier",
+  "چاپ گزارش": "Print Report",
+  "دانلود فایل پشتیبان کامل (JSON)": "Download Full Backup (JSON)",
+  "دانلود فایل اکسل فروش‌ها (CSV)": "Download Sales Excel (CSV)",
+  "پاک کردن کل اطلاعات و شروع از صفر": "Reset All Data & Start Fresh"
 };
+
+const EN_TO_DARI_MAP = Object.fromEntries(
+  Object.entries(FULL_DARI_TO_ENGLISH).map(([fa, en]) => [en, fa])
+);
+
+function translateEntirePageDOM(targetLang) {
+  const dict = targetLang === "en" ? FULL_DARI_TO_ENGLISH : EN_TO_DARI_MAP;
+
+  document.documentElement.dir = targetLang === "en" ? "ltr" : "rtl";
+  document.documentElement.lang = targetLang === "en" ? "en" : "fa";
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+
+    if (dict[trimmed]) {
+      node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+    }
+  }
+
+  document.querySelectorAll("input[placeholder]").forEach(inp => {
+    if (targetLang === "en") {
+      if (!inp.dataset.faPh) inp.dataset.faPh = inp.placeholder;
+      if (inp.placeholder.includes("جست‌وجو") || inp.placeholder.includes("تایپ")) {
+        inp.placeholder = "Search or type here...";
+      }
+    } else if (inp.dataset.faPh) {
+      inp.placeholder = inp.dataset.faPh;
+    }
+  });
+}
 
 function toggleSystemLanguage() {
   currentAppLang = currentAppLang === "fa" ? "en" : "fa";
   const langBtn = document.getElementById("sysLangToggleBtn");
   if (langBtn) langBtn.textContent = currentAppLang === "fa" ? "🌐 English" : "🌐 دری";
 
-  document.querySelectorAll(".menu button span").forEach(span => {
-    const txt = span.textContent.trim();
-    if (currentAppLang === "en" && EN_TRANSLATIONS[txt]) {
-      span.dataset.fa = txt;
-      span.textContent = EN_TRANSLATIONS[txt];
-    } else if (currentAppLang === "fa" && span.dataset.fa) {
-      span.textContent = span.dataset.fa;
-    }
-  });
-  ShopAudioFX.playBeep();
+  translateEntirePageDOM(currentAppLang);
+  if (typeof ShopAudioFX !== "undefined") ShopAudioFX.playBeep();
 }
+
+setInterval(() => {
+  if (currentAppLang === "en") {
+    translateEntirePageDOM("en");
+  }
+}, 800);
 
 function initTopStatusBar() {
   if (document.getElementById("topUtilityBar")) return;
@@ -1134,7 +1247,6 @@ function initTopStatusBar() {
 
   document.body.insertBefore(bar, document.body.firstChild);
 
-  // دریافت زنده آب و هوای شبرغان (عرض جغرافیایی 36.66 و طول 65.75)
   const wHost = ["api", "open-meteo", "com"].join(".");
   fetch(`https://${wHost}/v1/forecast?latitude=36.665&longitude=65.752&current_weather=true`)
     .then(r => r.json())

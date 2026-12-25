@@ -1474,3 +1474,118 @@ html[dir="ltr"] .menu button {
     flex: 1 1 100% !important;
   }
 }
+/* ==========================================
+   اصلاح نهایی: یک نوار ثابت، حذف فاصله منو تا کارت‌ها، مخفی کردن دکمه منو در لپ‌تاپ و جست‌وجوی هم‌سطر لوگو (v65)
+   ========================================== */
+
+/* ۱. فقط یک نوار واحد در بالاترین نقطه صفحه (بدون چشمک زدن) */
+#topUtilityBar {
+  display: none !important;
+}
+
+#proTopControlBar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 7px 18px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* ۲. مخفی کردن دکمه «باز کردن منو» در لپ‌تاپ و نمایش آن فقط در موبایل */
+@media (min-width: 821px) {
+  #mobileMenuBtn {
+    display: none !important;
+  }
+
+  /* چیدمان دقیق منو و پنل‌ها در دری (بدون فاصله اضافی) */
+  html[dir="rtl"] body {
+    padding-right: 235px !important;
+    padding-left: 0 !important;
+    margin: 0 !important;
+  }
+  html[dir="rtl"] .menu {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 235px !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    z-index: 1000 !important;
+  }
+
+  /* چیدمان دقیق منو و پنل‌ها در انگلیسی */
+  html[dir="ltr"] body {
+    padding-left: 235px !important;
+    padding-right: 0 !important;
+    margin: 0 !important;
+  }
+  html[dir="ltr"] .menu {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 235px !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    z-index: 1000 !important;
+  }
+
+  .header,
+  .page,
+  footer {
+    max-width: 100% !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* ۳. سرصفحه هم‌سطر: لوگو در یک سمت و کادر جست‌وجوی کوچک در سمت مقابل در یک خط */
+.header {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 10px 18px !important;
+}
+
+.header-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+#headerQuickSearchWrap.header-search-box {
+  display: flex !important;
+  align-items: center !important;
+  width: 250px !important;
+  max-width: 250px !important;
+  min-width: 180px !important;
+  flex: 0 0 250px !important;
+  padding: 5px 12px !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 820px) {
+  #mobileMenuBtn {
+    display: flex !important;
+  }
+  #proTopControlBar {
+    flex-wrap: wrap !important;
+  }
+  .header {
+    flex-wrap: wrap !important;
+  }
+  #headerQuickSearchWrap.header-search-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+}

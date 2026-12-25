@@ -1012,298 +1012,212 @@ input[type="file"]::file-selector-button:hover {
     grid-template-columns: 1fr !important;
   }
 }
-/* ==========================================
-   دکمه گرافیکی شب و روز (Theme Switcher)
-   ========================================== */
-.theme-toggle-pill {
+/* ==========================================================================
+   قالب مدرن و یکپارچه SmartMart UI (منوی تراز، هدر نوتیفیکیشن، چارت تب‌دار، روز/شب)
+   ========================================================================== */
+
+/* ۱. حذف فلش‌های زشت اعداد و زیباسازی آپلود فایل */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+input[type="file"] {
+  background: #0d1422 !important;
+  border: 1.5px dashed #0284c7 !important;
+  border-radius: 12px !important;
+  padding: 7px 12px !important;
+  color: #cbd5e1 !important;
+  cursor: pointer !important;
+}
+input[type="file"]::file-selector-button {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  margin-left: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ۲. منوی کناری (Sidebar) جمع‌وجور، تراز، بدون اسکرول اضافی و دکمه خروج در بالا */
+@media (min-width: 901px) {
+  body {
+    overflow-x: hidden;
+  }
+  .menu {
+    width: 245px !important;
+    padding: 12px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+  }
+  .menu button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 9px 14px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    margin: 0 !important;
+  }
+  .menu button svg {
+    width: 19px !important;
+    height: 19px !important;
+    min-width: 19px !important;
+    flex-shrink: 0 !important;
+  }
+  .menu .btn-logout {
+    margin-top: 10px !important;
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    color: #fff !important;
+    justify-content: center !important;
+  }
+  .header, main, footer, .sirat-bottom-ticker {
+    margin-right: 245px !important;
+  }
+  html[dir="ltr"] .header,
+  html[dir="ltr"] main,
+  html[dir="ltr"] footer,
+  html[dir="ltr"] .sirat-bottom-ticker {
+    margin-right: 0 !important;
+    margin-left: 245px !important;
+  }
+  html[dir="ltr"] .menu {
+    right: auto !important;
+    left: 0 !important;
+  }
+}
+
+/* ۳. نوار ابزار بالای صفحه (جست‌وجو + تاریخ + زنگوله نوتیفیکیشن + تمام‌صفحه) */
+.smart-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  padding: 8px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 950;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 901px) {
+  .smart-top-bar { margin-right: 245px; }
+  html[dir="ltr"] .smart-top-bar { margin-right: 0; margin-left: 245px; }
+}
+
+.smart-search-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #162036;
+  border: 1px solid #2a3b5c;
+  border-radius: 11px;
+  padding: 5px 12px;
+  min-width: 240px;
+  max-width: 340px;
+  flex: 1;
+}
+.smart-search-pill input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 3px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #f8fafc !important;
+  width: 100% !important;
+}
+
+.smart-bar-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.smart-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  border: 1px solid #334155;
-  border-radius: 20px;
-  padding: 5px 12px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: all 0.25s ease;
-  color: #f8fafc;
+  background: #162036;
+  border: 1px solid #263552;
+  border-radius: 10px;
+  padding: 5px 10px;
   font-size: 12px;
   font-weight: 700;
+  color: #e2e8f0;
 }
 
-.theme-toggle-pill:hover {
-  transform: translateY(-1px);
-  border-color: #10b981;
+.smart-icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px !important;
+  background: #162036 !important;
+  border: 1px solid #2a3b5c !important;
+  color: #f8fafc !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+}
+.smart-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0f172a;
 }
 
-/* ==========================================
-   حالت روز (Day Mode - پس‌زمینه سفید، کارت‌های سه‌بعدی 3D و نوشته‌های مشکی)
-   ========================================== */
-body.day-mode {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-}
-
-body.day-mode #topUtilityBar {
-  background: #ffffff !important;
-  border-bottom: 1px solid #cbd5e1 !important;
-  color: #0f172a !important;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
-}
-
-body.day-mode #topUtilityBar span {
-  background: #f8fafc !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #0f172a !important;
-}
-
-body.day-mode .theme-toggle-pill {
-  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%) !important;
-  border: 1px solid #94a3b8 !important;
-  color: #0f172a !important;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12) !important;
-}
-
-/* منوی کناری (Sidebar) در حالت روز */
-body.day-mode .menu {
-  background: #ffffff !important;
-  border-left: 1px solid #cbd5e1 !important;
-  box-shadow: -4px 0 18px rgba(15, 23, 42, 0.08) !important;
-}
-
-body.day-mode .menu::before {
-  color: #059669 !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-}
-
-body.day-mode .menu button {
-  background: #f8fafc !important;
-  color: #0f172a !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
-}
-
-body.day-mode .menu button:hover {
-  background: #ecfdf5 !important;
-  border-color: #10b981 !important;
-  color: #047857 !important;
-}
-
-body.day-mode .menu button svg {
-  color: #0f172a !important;
-}
-
-/* سرصفحه، بخش ورود، کارت‌ها، فرم‌ها و باکس‌ها به شکل سفید و سه‌بعدی 3D */
-body.day-mode .header,
-body.day-mode #loginSection,
-body.day-mode .cards .card,
-body.day-mode .dashboard-box,
-body.day-mode .cart-box,
-body.day-mode .chart-container,
-body.day-mode form,
-body.day-mode .pos-item-card,
-body.day-mode .dev-about-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  border-bottom: 3px solid #cbd5e1 !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
-}
-
-/* مشکی کردن تمام عنوان‌ها، پاراگراف‌ها، لیبل‌ها و جدول‌ها در حالت روز */
-body.day-mode h1,
-body.day-mode h2,
-body.day-mode h3,
-body.day-mode h4,
-body.day-mode p,
-body.day-mode label,
-body.day-mode span,
-body.day-mode strong,
-body.day-mode td,
-body.day-mode th,
-body.day-mode li,
-body.day-mode div {
-  color: #0f172a !important;
-}
-
-/* حفظ رنگ سفید روی دکمه‌های رنگی اصلی */
-body.day-mode button[type="submit"],
-body.day-mode .btn-modern-cam,
-body.day-mode .btn-pro-blue,
-body.day-mode .btn-pro-emerald,
-body.day-mode .btn-pro-danger,
-body.day-mode .btn-logout {
-  color: #ffffff !important;
-}
-body.day-mode button[type="submit"] span,
-body.day-mode .btn-modern-cam span,
-body.day-mode .btn-pro-blue span,
-body.day-mode .btn-pro-emerald span,
-body.day-mode .btn-pro-danger span {
-  color: #ffffff !important;
-}
-
-/* کادرهای تایپ و جدول‌ها در حالت روز */
-body.day-mode input,
-body.day-mode select,
-body.day-mode textarea {
-  background: #ffffff !important;
-  color: #0f172a !important;
-  border: 1.5px solid #94a3b8 !important;
-  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05) !important;
-}
-
-body.day-mode table {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-body.day-mode th {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
-}
-
-body.day-mode tr:nth-child(even) {
-  background: #f8fafc !important;
-}
-
-/* نمودارها در حالت روز */
-body.day-mode .dual-charts-grid > div,
-body.day-mode .chart-track {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-body.day-mode .sirat-bottom-ticker {
-  background: #ffffff !important;
-  border-top: 1px solid #cbd5e1 !important;
-}
-/* ==========================================
-   اصلاح برچسب موجودی روی کارت‌های فروش و دکمه ثبت سریع در حالت روز
-   ========================================== */
-
-/* ۱. حفظ رنگ سفید نوشته روی برچسب تعداد موجودی (مثل ۱۰ بسته) در حالت روز */
-body.day-mode .pos-item-stock {
-  background: rgba(15, 23, 42, 0.88) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
-}
-
-body.day-mode .pos-item-stock.out {
-  background: #dc2626 !important;
-  color: #ffffff !important;
-}
-
-/* ۲. تبدیل دکمه «جنس در لیست نیست؟ ثبت سریع همین‌جا» به دکمه سفید 3D با نوشته سبز در حالت روز */
-body.day-mode .btn-modern-quick {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
-  border: 1.5px solid #10b981 !important;
-  border-bottom: 3px solid #059669 !important;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18) !important;
-}
-
-body.day-mode .btn-modern-quick span {
-  color: #047857 !important;
-  font-weight: 800 !important;
-}
-
-body.day-mode .btn-modern-quick:hover {
-  background: #ecfdf5 !important;
-}
-/* ==========================================
-   تنظیم فشرده و ۲ ردیفی نوار بالای صفحه در گوشی موبایل (بدون اسکرول اضافی)
-   ========================================== */
-@media (max-width: 768px) {
-  #topUtilityBar {
-    padding: 6px 8px !important;
-    gap: 6px !important;
-    justify-content: center !important;
-  }
-
-  /* ردیف اول: تاریخ هجری شمسی، میلادی و آب‌وهوا در یک خط افقی */
-  #topUtilityBar > div:first-child {
-    width: 100% !important;
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    gap: 4px !important;
-  }
-
-  #topUtilityBar > div:first-child span {
-    font-size: 10px !important;
-    padding: 3px 6px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    flex: 1 !important;
-    text-align: center !important;
-  }
-
-  /* ردیف دوم: دکمه زبان و دکمه حالت شب/روز در کنار هم (افقی نه زیر هم) */
-  #topUtilityBar > div:last-child {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    margin: 0 !important;
-  }
-
-  #sysLangToggleBtn,
-  #dayNightToggleBtn {
-    flex: 1 !important;
-    justify-content: center !important;
-    padding: 5px 10px !important;
-    font-size: 11.5px !important;
-  }
-}
-/* ==========================================
-   نمایش ۴ کارت اول در لپ‌تاپ (۱ سطر) و موبایل (۲ سطر) + دکمه «ادامه کارت‌ها»
-   ========================================== */
+/* ۴. چیدمان ۴ کارت اول داشبورد + دکمه ادامه کارت‌ها */
 @media (min-width: 769px) {
   #dashboard .cards {
     grid-template-columns: repeat(4, 1fr) !important;
-    gap: 16px !important;
+    gap: 14px !important;
   }
 }
-
 @media (max-width: 768px) {
   #dashboard .cards {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 10px !important;
   }
-
-  #dashboard .cards .card {
-    min-height: 132px !important;
-    padding: 14px 8px !important;
-  }
-
-  #dashboard .cards .card p {
-    font-size: 17px !important;
-  }
-
-  #dashboard .cards .card h3 {
-    font-size: 12.5px !important;
-  }
+  #dashboard .cards .card { min-height: 125px !important; padding: 14px 8px !important; }
+  #dashboard .cards .card p { font-size: 17px !important; }
+  #dashboard .cards .card h3 { font-size: 12.5px !important; }
 }
-
-/* پنهان ماندن کارت پنجم به بعد در لپ‌تاپ و موبایل تا زمان کلیک روی «ادامه کارت‌ها» */
 #dashboard .cards:not(.expanded-cards) .card:nth-child(n+5) {
   display: none !important;
 }
 
-/* خط جداکننده نازک و دکمه باز/بسته کردن کارت‌ها در لپ‌تاپ و موبایل */
 .dashboard-cards-divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 4px 0 22px;
-  width: 100%;
+  margin: 2px 0 18px;
 }
-
 .dashboard-cards-divider::before,
 .dashboard-cards-divider::after {
   content: "";
@@ -1311,146 +1225,152 @@ body.day-mode .btn-modern-quick:hover {
   height: 1px;
   background: linear-gradient(90deg, transparent, #334155, transparent);
 }
-
 .dashboard-cards-divider button {
   background: #121a2b;
   color: #34d399;
   border: 1px solid #10b981;
   border-radius: 20px;
-  padding: 6px 18px;
-  font-size: 12.5px;
+  padding: 5px 16px;
+  font-size: 12px;
   font-weight: 700;
-  cursor: pointer;
   margin: 0;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.dashboard-cards-divider button:hover {
-  background: rgba(16, 185, 129, 0.15);
-  transform: translateY(-1px);
+/* ۵. شبکه داشبورد مدرن (چارت تب‌دار + محصولات پرفروش با عکس + هشدارهای محدود) */
+.smart-dash-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+@media (max-width: 860px) {
+  .smart-dash-grid { grid-template-columns: 1fr; }
 }
 
-body.day-mode .dashboard-cards-divider button {
-  background: #ffffff !important;
-  color: #059669 !important;
-  border: 1px solid #10b981 !important;
+.smart-panel-card {
+  background: #121a2b;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
-/* ==========================================
-   نوار ابزار لوکس و سه‌بعدی 3D (تاریخ‌ها، آب‌وهوای GPS، صدا، شب/روز و زبان)
-   ========================================== */
-#proTopControlBar {
+
+.smart-panel-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
-  border-bottom: 1px solid #23314d;
-  padding: 10px 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  position: relative;
-  z-index: 999;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.pro-info-group,
-.pro-action-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-/* کادرهای سه‌بعدی 3D اطلاعات (تاریخ هجری، میلادی و آب‌وهوا) */
-.pro-3d-badge {
+.chart-period-tabs {
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: linear-gradient(180deg, #162036 0%, #0d1424 100%);
-  border: 1px solid #2a3b5c;
-  border-bottom: 3px solid #1e293b;
-  border-radius: 12px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #f1f5f9;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  background: #090e1a;
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid #1e293b;
 }
-
-/* دکمه‌های کنترلی سه‌بعدی 3D (صدا، شب/روز، زبان) */
-.pro-3d-ctrl-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
-  border: 1px solid #334155 !important;
-  border-bottom: 3px solid #020617 !important;
-  border-radius: 12px !important;
-  padding: 6px 13px !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  color: #f8fafc !important;
-  cursor: pointer !important;
+.chart-period-tabs button {
+  background: transparent !important;
+  color: #94a3b8 !important;
+  border: none !important;
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 7px !important;
   margin: 0 !important;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+.chart-period-tabs button.active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
 }
 
-.pro-3d-ctrl-btn:hover {
-  transform: translateY(-2px);
-  border-color: #10b981 !important;
-  box-shadow: 0 7px 18px rgba(16, 185, 129, 0.25) !important;
+/* ۶. سوئیچ‌های مدرن بخش تنظیمات (Toggle Switches) */
+.settings-grid-modern {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
 }
-
-.pro-3d-ctrl-btn:active {
-  transform: translateY(1px);
-  border-bottom-width: 1px !important;
+.setting-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
 }
+.setting-switch-row:last-child { border-bottom: none; }
 
-.pro-3d-ctrl-btn.muted-state {
-  border-color: rgba(239, 68, 68, 0.5) !important;
-  color: #f87171 !important;
+.pro-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
 }
-
-/* هماهنگی کامل با حالت روز (Day Mode - سفید سه‌بعدی با نوشته‌های مشکی) */
-body.day-mode #proTopControlBar {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
-  border-bottom: 1px solid #cbd5e1 !important;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+.pro-switch input { opacity: 0; width: 0; height: 0; }
+.pro-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #334155;
+  transition: .3s;
+  border-radius: 24px;
 }
+.pro-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+.pro-switch input:checked + .pro-slider { background-color: #0284c7; }
+.pro-switch input:checked + .pro-slider:before { transform: translateX(20px); }
 
-body.day-mode .pro-3d-badge,
-body.day-mode .pro-3d-ctrl-btn {
-  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
-  border: 1px solid #94a3b8 !important;
-  border-bottom: 3px solid #64748b !important;
+/* ۷. حالت روز (Day Mode - سفید سه‌بعدی با نوشته‌های مشکی) */
+body.day-mode { background: #f1f5f9 !important; color: #0f172a !important; }
+body.day-mode .smart-top-bar,
+body.day-mode .menu,
+body.day-mode .header,
+body.day-mode #loginSection,
+body.day-mode .cards .card,
+body.day-mode .dashboard-box,
+body.day-mode .cart-box,
+body.day-mode .chart-container,
+body.day-mode .smart-panel-card,
+body.day-mode form,
+body.day-mode .pos-item-card,
+body.day-mode .dev-about-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
   color: #0f172a !important;
-  text-shadow: none !important;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-bottom: 3px solid #cbd5e1 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
 }
+body.day-mode .smart-search-pill,
+body.day-mode .smart-chip,
+body.day-mode .smart-icon-btn,
+body.day-mode .menu button {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+body.day-mode h1, body.day-mode h2, body.day-mode h3, body.day-mode h4,
+body.day-mode p, body.day-mode label, body.day-mode span,
+body.day-mode strong, body.day-mode td, body.day-mode th, body.day-mode li {
+  color: #0f172a !important;
+}
+body.day-mode .pos-item-stock { background: rgba(15, 23, 42, 0.88) !important; color: #ffffff !important; }
+body.day-mode .smart-notif-badge { color: #ffffff !important; }
+body.day-mode button[type="submit"],
+body.day-mode .btn-logout,
+body.day-mode .chart-period-tabs button.active { color: #ffffff !important; }
+body.day-mode input, body.day-mode select { background: #ffffff !important; color: #0f172a !important; border: 1.5px solid #94a3b8 !important; }
+body.day-mode th { background: #e2e8f0 !important; }
 
-@media (max-width: 768px) {
-  #proTopControlBar {
-    padding: 8px 10px !important;
-    gap: 7px !important;
-  }
-  .pro-info-group,
-  .pro-action-group {
-    width: 100% !important;
-    justify-content: space-between !important;
-  }
-  .pro-3d-badge {
-    flex: 1 !important;
-    justify-content: center !important;
-    font-size: 10.5px !important;
-    padding: 5px 6px !important;
-  }
-  .pro-3d-ctrl-btn {
-    flex: 1 !important;
-    font-size: 11px !important;
-    padding: 6px 8px !important;
-  }
 }

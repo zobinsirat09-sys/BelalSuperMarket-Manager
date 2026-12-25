@@ -1012,3 +1012,169 @@ input[type="file"]::file-selector-button:hover {
     grid-template-columns: 1fr !important;
   }
 }
+/* ==========================================
+   دکمه گرافیکی شب و روز (Theme Switcher)
+   ========================================== */
+.theme-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-radius: 20px;
+  padding: 5px 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: all 0.25s ease;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.theme-toggle-pill:hover {
+  transform: translateY(-1px);
+  border-color: #10b981;
+}
+
+/* ==========================================
+   حالت روز (Day Mode - پس‌زمینه سفید، کارت‌های سه‌بعدی 3D و نوشته‌های مشکی)
+   ========================================== */
+body.day-mode {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body.day-mode #topUtilityBar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.day-mode #topUtilityBar span {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+body.day-mode .theme-toggle-pill {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%) !important;
+  border: 1px solid #94a3b8 !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* منوی کناری (Sidebar) در حالت روز */
+body.day-mode .menu {
+  background: #ffffff !important;
+  border-left: 1px solid #cbd5e1 !important;
+  box-shadow: -4px 0 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.day-mode .menu::before {
+  color: #059669 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+body.day-mode .menu button {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.day-mode .menu button:hover {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+  color: #047857 !important;
+}
+
+body.day-mode .menu button svg {
+  color: #0f172a !important;
+}
+
+/* سرصفحه، بخش ورود، کارت‌ها، فرم‌ها و باکس‌ها به شکل سفید و سه‌بعدی 3D */
+body.day-mode .header,
+body.day-mode #loginSection,
+body.day-mode .cards .card,
+body.day-mode .dashboard-box,
+body.day-mode .cart-box,
+body.day-mode .chart-container,
+body.day-mode form,
+body.day-mode .pos-item-card,
+body.day-mode .dev-about-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-bottom: 3px solid #cbd5e1 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
+}
+
+/* مشکی کردن تمام عنوان‌ها، پاراگراف‌ها، لیبل‌ها و جدول‌ها در حالت روز */
+body.day-mode h1,
+body.day-mode h2,
+body.day-mode h3,
+body.day-mode h4,
+body.day-mode p,
+body.day-mode label,
+body.day-mode span,
+body.day-mode strong,
+body.day-mode td,
+body.day-mode th,
+body.day-mode li,
+body.day-mode div {
+  color: #0f172a !important;
+}
+
+/* حفظ رنگ سفید روی دکمه‌های رنگی اصلی */
+body.day-mode button[type="submit"],
+body.day-mode .btn-modern-cam,
+body.day-mode .btn-pro-blue,
+body.day-mode .btn-pro-emerald,
+body.day-mode .btn-pro-danger,
+body.day-mode .btn-logout {
+  color: #ffffff !important;
+}
+body.day-mode button[type="submit"] span,
+body.day-mode .btn-modern-cam span,
+body.day-mode .btn-pro-blue span,
+body.day-mode .btn-pro-emerald span,
+body.day-mode .btn-pro-danger span {
+  color: #ffffff !important;
+}
+
+/* کادرهای تایپ و جدول‌ها در حالت روز */
+body.day-mode input,
+body.day-mode select,
+body.day-mode textarea {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #94a3b8 !important;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.day-mode table {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+body.day-mode th {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+body.day-mode tr:nth-child(even) {
+  background: #f8fafc !important;
+}
+
+/* نمودارها در حالت روز */
+body.day-mode .dual-charts-grid > div,
+body.day-mode .chart-track {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+body.day-mode .sirat-bottom-ticker {
+  background: #ffffff !important;
+  border-top: 1px solid #cbd5e1 !important;
+}

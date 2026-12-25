@@ -989,555 +989,332 @@ setInterval(() => {
   syncPhotoManagerDropdown();
 }, 1000);
 // ==========================================
-// ۱. سیستم صدای حرفه‌ای (اسکن بارکد و ثبت موفق) بدون نیاز به فایل صوتی
+// ماژول یکپارچه: نوار بالا، ترجمه کامل کل سیستم، صدا و تغییر سریع نرخ اجناس (v65)
 // ==========================================
-const ShopAudioFX = {
-  ctx: null,
-  init() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+(function initAllSystemEnhancements() {
+  // ۱. سیستم صدای اسکن و ثبت موفق
+  window.ShopAudioFX = {
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+    },
+    playBeep() {
+      try {
+        this.init();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(1050, this.ctx.currentTime);
+        g.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(); o.stop(this.ctx.currentTime + 0.09);
+      } catch (e) {}
+    },
+    playSuccess() {
+      try {
+        this.init();
+        [587.33, 880].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.1);
+          g.gain.setValueAtTime(0.14, this.ctx.currentTime + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.22);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(this.ctx.currentTime + i * 0.1); o.stop(this.ctx.currentTime + i * 0.1 + 0.22);
+        });
+      } catch (e) {}
     }
-  },
-  playBeep() {
+  };
+
+  document.addEventListener("submit", () => window.ShopAudioFX.playSuccess());
+  document.addEventListener("click", e => {
+    if (e.target.closest(".pos-item-card")) window.ShopAudioFX.playBeep();
+  });
+
+  // ۲. نوار بالای صفحه (تاریخ هجری شمسی و میلادی + آب و هوا + دکمه تغییر زبان)
+  function createTopBar() {
+    if (document.getElementById("topUtilityBar") || !document.body) return;
+
+    const now = new Date();
+    let shamsi = "۱۴۰۵";
     try {
-      this.init();
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(1050, this.ctx.currentTime);
-      gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.09);
+      shamsi = new Intl.DateTimeFormat("fa-AF-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(now);
     } catch (e) {}
-  },
-  playSuccess() {
-    try {
-      this.init();
-      [587.33, 880].forEach((freq, i) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.1);
-        gain.gain.setValueAtTime(0.14, this.ctx.currentTime + i * 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.22);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(this.ctx.currentTime + i * 0.1);
-        osc.stop(this.ctx.currentTime + i * 0.1 + 0.22);
+    const miladi = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "short", day: "numeric" }).format(now);
+
+    const bar = document.createElement("div");
+    bar.id = "topUtilityBar";
+    bar.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#0b1220; border-bottom:1px solid #1e293b; padding:8px 16px; font-size:12px; color:#cbd5e1; position:relative; z-index:999;";
+    bar.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <span style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#34d399;">📅 <strong>هـ.ش:</strong> ${shamsi}</span>
+        <span style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#38bdf8;">🗓️ <strong>میلادی:</strong> ${miladi}</span>
+        <span id="liveWeatherBadge" style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#fbbf24;">🌤️ شبرغان: در حال دریافت...</span>
+      </div>
+      <div>
+        <button type="button" id="sysLangToggleBtn" onclick="window.toggleSystemLanguage()" style="background:#10b981; color:#ffffff; border:none; padding:6px 14px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer; margin:0;">🌐 English</button>
+      </div>
+    `;
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    const wHost = ["api", "open-meteo", "com"].join(".");
+    fetch(`https://${wHost}/v1/forecast?latitude=36.665&longitude=65.752&current_weather=true`)
+      .then(r => r.json())
+      .then(d => {
+        const t = d?.current_weather?.temperature;
+        const wEl = document.getElementById("liveWeatherBadge");
+        if (wEl && t !== undefined) wEl.innerHTML = `🌤️ شبرغان: <strong>${t}°C</strong>`;
+      })
+      .catch(() => {
+        const wEl = document.getElementById("liveWeatherBadge");
+        if (wEl) wEl.innerHTML = `🌤️ شبرغان (افغانستان)`;
       });
-    } catch (e) {}
-  }
-};
-
-// اتصال صدا به دکمه‌های ثبت، لاگین و انتخاب کارت اجناس
-document.addEventListener("submit", () => ShopAudioFX.playSuccess());
-document.addEventListener("click", e => {
-  if (e.target.closest(".pos-item-card")) ShopAudioFX.playBeep();
-  const btn = e.target.closest("button");
-  if (btn && btn.type === "submit") ShopAudioFX.playSuccess();
-});
-
-// ==========================================
-// ۲. موتور ترجمه کامل و سراسری کل سیستم (دری <-> English + تغییر جهت RTL/LTR)
-// ==========================================
-let currentAppLang = "fa";
-
-const FULL_DARI_TO_ENGLISH = {
-  // سرصفحه، ورود و منوها
-  "ورود به سیستم سوپرمارکیت بلال": "Login to Belal Supermarket System",
-  "سوپرمارکیت بلال": "Belal Supermarket",
-  "سیستم جامع مدیریت فروشگاه، گدام و حسابداری | Sirat Digital Services": "Complete Store, Warehouse & Accounting System | Sirat Digital Services",
-  "سیستم مدیریت سوپرمارکیت بلال | Sirat Digital Services": "Belal Supermarket Management System | Sirat Digital Services",
-  "ورود به سیستم": "Login to System",
-  "باز کردن منوی بخش‌های سیستم": "Open System Menu",
-  "بستن منوی بخش‌های سیستم": "Close System Menu",
-  "بستن منو": "Close Menu",
-  "داشبورد": "Dashboard",
-  "بیلانس و مجموع کل": "Grand Balance",
-  "اجناس": "Products",
-  "خرید عمده": "Purchases",
-  "فروش": "Sales POS",
-  "مشتریان": "Customers",
-  "عمده‌فروشان": "Suppliers",
-  "گدام": "Warehouse",
-  "صندوق و سرمایه": "Capital & Cash",
-  "مصارف": "Expenses",
-  "حسابداری": "Accounting",
-  "گزارش‌ها": "Reports",
-  "تنظیمات": "Settings",
-  "خروج": "Logout",
-
-  // عنوان‌های تمام پنل‌ها و بخش‌ها
-  "داشبورد مدیریتی فروشگاه": "Store Management Dashboard",
-  "بیلانس جامع و مجموع کل فروشگاه": "Comprehensive Store Grand Balance",
-  "مدیریت اجناس فروشگاه": "Store Products Management",
-  "ثبت خرید عمده از شرکت‌ها": "Record Wholesale Purchases",
-  "صندوق فروش سریع و تصویری": "Fast Visual Sales POS",
-  "مدیریت مشتریان و دریافت قرضه": "Customers & Debt Collection",
-  "مدیریت عمده‌فروشان و پرداخت بدهی": "Suppliers & Debt Payment",
-  "مدیریت گدام و انبار": "Warehouse & Inventory",
-  "صندوق و سرمایه": "Cash Box & Capital",
-  "ثبت مصارف روزانه فروشگاه": "Daily Store Expenses",
-  "حسابداری فروشگاه": "Store Accounting",
-  "گزارش‌های فروشگاه": "Store Reports",
-  "تنظیمات و پشتیبان‌گیری سیستم": "System Settings & Backup",
-
-  // کارت‌های داشبورد و بیلانس
-  "فروش امروز": "Today's Sales",
-  "مفاد خالص امروز": "Today's Net Profit",
-  "مفاد خالص کل": "Total Net Profit",
-  "ارزش موجودی گدام": "Warehouse Stock Value",
-  "خرید امروز": "Today's Purchases",
-  "مصارف امروز": "Today's Expenses",
-  "قرض مشتریان (طلب ما)": "Customer Debts (Receivable)",
-  "بدهی عمده‌فروشان": "Supplier Debts (Payable)",
-  "تعداد اجناس": "Total Products",
-  "تعداد مشتریان": "Total Customers",
-  "تعداد کل بل‌های فروش": "Total Sales Invoices",
-  "مجموع عمومی فروش (کل)": "Total Overall Sales",
-  "مجموع مفاد خالص کل": "Total Overall Net Profit",
-  "مجموع کل خریدهای عمده": "Total Wholesale Purchases",
-  "مجموع باقیداری مشتریان (طلب ما)": "Total Customer Debts",
-  "مجموع باقیداری دوکان (قرض عمده‌فروشان)": "Total Supplier Debts",
-  "مجموع مصارف دوکان": "Total Store Expenses",
-  "مجموع مصارف + بدهی عمده‌فروشان": "Expenses + Supplier Debts",
-  "ارزش کل سرمایه گدام": "Total Warehouse Value",
-
-  // عنوان‌های چارت‌ها و هشدارها
-  "نمودار مقایسه مالی و عملکرد فروشگاه": "Financial & Performance Chart",
-  "نمودار تحلیلی دایره‌ای و میله‌ای بیلانس کل": "Grand Balance Analytical Chart",
-  "نمودار ستونی پرفروش‌ترین اجناس و فروش‌ها": "Top Sales Column Chart",
-  "نمودار مقایسه پرداخت نقدی و باقی‌مانده قرض در خریدهای عمده": "Wholesale Cash vs Debt Chart",
-  "نمودار بیشترین باقیداری مشتریان": "Top Customer Debts Chart",
-  "نمودار ارزش سرمایه اجناس در گدام": "Warehouse Stock Value Chart",
-  "نمودار دسته‌بندی مصارف فروشگاه": "Store Expenses Breakdown Chart",
-  "هشدار تاریخ انقضا (کمتر از ۳۰ روز)": "Expiry Alert (Under 30 Days)",
-  "هشدار موجودی کم (نیاز به سفارش)": "Low Stock Alert (Reorder Needed)",
-  "آخرین فروش‌های ثبت‌شده": "Recent Recorded Sales",
-
-  // پنل اجناس و اکسل
-  "نام جنس": "Product Name",
-  "بارکد (اسکن با کمره یا بارکدخوان)": "Barcode (Camera or Scanner)",
-  "اسکن کمره": "Camera Scan",
-  "مارک یا برند (اختیاری)": "Brand (Optional)",
-  "واحد جنس": "Product Unit",
-  "قیمت خرید هر واحد (افغانی)": "Purchase Cost per Unit (AFN)",
-  "قیمت فروش هر واحد (افغانی)": "Selling Price per Unit (AFN)",
-  "موجودی فعلی در دوکان": "Current Stock Quantity",
-  "ارزش کل سرمایه این جنس در گدام:": "Total Stock Capital Value:",
-  "حداقل موجودی (برای هشدار)": "Minimum Stock Alert",
-  "تاریخ انقضا (اختیاری)": "Expiry Date (Optional)",
-  "محل نگهداری یا شماره قفسه (اختیاری)": "Shelf / Location (Optional)",
-  "عکس جنس (اختیاری - از گالری یا کمره انتخاب کنید)": "Product Photo (Optional - Gallery or Camera)",
-  "ثبت جنس": "Save Product",
-  "ورود گروهی اجناس از فایل اکسل (CSV)": "Bulk Import Products from Excel (CSV)",
-  "دانلود فایل نمونه اکسل (CSV)": "Download Sample Excel (CSV)",
-  "بارگذاری و ثبت یکجای اجناس": "Upload & Import All Products",
-  "جست‌وجوی سریع در لیست اجناس": "Quick Search in Products List",
-  "تنظیم یا تغییر عکس اجناس (یک بار آپلود کنید برای همیشه می‌ماند)": "Set or Change Product Photo (Upload Once)",
-
-  // پنل خرید عمده
-  "ثبت به عنوان جنس جدید (قبلاً در لیست نیست)": "Register as New Product (Not in List)",
-  "جست‌وجو یا اسکن بارکد جنس موجود": "Search or Scan Existing Product",
-  "اسکن": "Scan",
-  "نام جنس جدید": "New Product Name",
-  "بارکد (اختیاری)": "Barcode (Optional)",
-  "برند (اختیاری)": "Brand (Optional)",
-  "قیمت فروش هر واحد به مشتری (افغانی)": "Selling Price to Customer (AFN)",
-  "تعداد خرید": "Purchase Quantity",
-  "نام عمده‌فروش / شرکت (تایپ کنید یا از لیست انتخاب کنید)": "Supplier / Company Name",
-  "شماره بل / فاکتور عمده‌فروش (اختیاری)": "Supplier Invoice No. (Optional)",
-  "تاریخ خرید": "Purchase Date",
-  "مبلغ پرداخت‌شده نقدی فعلی (افغانی)": "Cash Paid Now (AFN)",
-  "مجموع کل خرید:": "Total Purchase Amount:",
-  "مبلغ باقی‌مانده (قرض ما به عمده‌فروش):": "Remaining Balance (Supplier Debt):",
-  "ثبت خرید عمده": "Save Wholesale Purchase",
-
-  // پنل فروش و سبد خرید
-  "انتخاب سریع اجناس (روی کارت لمس کنید یا بارکد بزنید)": "Quick Product Selection (Tap Card or Scan Barcode)",
-  "اسکن بارکد": "Scan Barcode",
-  "جنس در لیست نیست؟ ثبت سریع همین‌جا": "Not in List? Quick Add Here",
-  "ثبت و افزودن به سبد": "Save & Add to Cart",
-  "سبد خرید فعلی مشتری": "Current Customer Cart",
-  "سبد خرید خالی است.": "Cart is empty.",
-  "تخفیف کل بل (افغانی)": "Total Bill Discount (AFN)",
-  "نام مشتری (برای نسیه/نیمه الزامی است)": "Customer Name (Required for Credit/Partial)",
-  "شماره واتساپ مشتری (برای ارسال بل - اختیاری)": "Customer WhatsApp (Optional)",
-  "نوع پرداخت": "Payment Type",
-  "-- ابتدا نوع پرداخت را انتخاب کنید --": "-- Select Payment Type First --",
-  "نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)": "Cash (Full amount paid -> Goes to Cash Box)",
-  "نسیه (کل مبلغ قرض می‌ماند -> به قرض مشتری می‌رود)": "Credit (Full amount remains as Customer Debt)",
-  "نیمه (بخشی نقد و بخشی قرض می‌ماند)": "Partial (Part Cash & Part Debt)",
-  "مبلغ پرداخت‌شده نقدی همین الان (افغانی)": "Cash Paid Right Now (AFN)",
-  "تاریخ وعده پرداخت مشتری (سررسید قرض)": "Customer Payment Due Date",
-  "ثبت نهایی فروش، ارسال واتساپ و چاپ بل": "Complete Sale, WhatsApp & Print",
-  "تاریخچه فروش‌ها": "Sales History",
-
-  // پنل مشتریان و عمده‌فروشان
-  "جست‌وجوی مشتری یا ثبت مشتری جدید": "Search Customer or Add New",
-  "افزودن مشتری جدید": "Add New Customer",
-  "مبلغ پرداختی برای تسویه قرض (افغانی)": "Debt Payment Amount (AFN)",
-  "ثبت دریافت پول قرضه": "Record Debt Payment",
-  "نام و تخلص مشتری جدید": "New Customer Full Name",
-  "شماره تماس / واتساپ": "Phone / WhatsApp Number",
-  "آدرس یا ملاحظات (اختیاری)": "Address or Notes (Optional)",
-  "ثبت مشتری جدید در سیستم": "Save New Customer",
-  "جست‌وجوی عمده‌فروش یا ثبت شرکت جدید": "Search Supplier or Add New Company",
-  "افزودن عمده‌فروش جدید": "Add New Supplier",
-  "مبلغ پرداختی به عمده‌فروش (افغانی)": "Payment Amount to Supplier (AFN)",
-  "ثبت پرداخت بدهی": "Record Debt Payment",
-  "نام عمده‌فروش یا شرکت جدید": "New Supplier / Company Name",
-  "شماره تماس": "Phone Number",
-  "آدرس یا نوع اجناس (اختیاری)": "Address or Product Type (Optional)",
-  "ثبت عمده‌فروش جدید": "Save New Supplier",
-
-  // پنل گدام، صندوق، مصارف، حسابداری، گزارش‌ها و تنظیمات
-  "انتخاب جنس": "Select Product",
-  "نوع تغییر گدام": "Inventory Adjustment Type",
-  "ضایعات / تاریخ‌گذشته (کاهش موجودی)": "Damaged / Expired (Decrease Stock)",
-  "برگشت از فروش / مرجوعی مشتری (افزایش موجودی)": "Customer Return (Increase Stock)",
-  "تعداد": "Quantity",
-  "علت یا توضیح": "Reason or Note",
-  "ثبت در گدام": "Record in Warehouse",
-  "موجودیت فعلی اجناس در گدام": "Current Warehouse Stock",
-  "موجودی فعلی اجناس در گدام": "Current Warehouse Stock",
-  "تاریخچه ورود و خروج گدام (آخرین ۳۰ حرکت)": "Warehouse Movement History (Last 30)",
-  "شرح دریافت یا پرداخت": "Income or Expense Description",
-  "نوع حرکت مالی": "Transaction Type",
-  "دریافت پول (افزایش صندوق)": "Cash In (Increase Cash Box)",
-  "پرداخت پول (کاهش صندوق)": "Cash Out (Decrease Cash Box)",
-  "مبلغ (افغانی)": "Amount (AFN)",
-  "ثبت حرکت صندوق": "Record Cash Transaction",
-  "نوع مصرف": "Expense Category",
-  "کرایه دوکان": "Shop Rent",
-  "برق و آب": "Electricity & Water",
-  "معاش کارمندان": "Staff Salary",
-  "نان و چای روزانه": "Daily Food & Tea",
-  "کرایه باربری": "Transport & Freight",
-  "سایر مصارف": "Other Expenses",
-  "شرح دقیق مصرف": "Expense Description",
-  "مبلغ مصرف (افغانی)": "Expense Amount (AFN)",
-  "ثبت مصرف": "Save Expense",
-  "از تاریخ": "From Date",
-  "تا تاریخ": "To Date",
-  "نمایش کل تاریخ": "Show All Dates",
-  "چاپ گزارش": "Print Report",
-  "پشتیبان‌گیری و گزارش اکسل": "Backup & Excel Export",
-  "دانلود فایل پشتیبان کامل (JSON)": "Download Full Backup (JSON)",
-  "دانلود فایل اکسل فروش‌ها (CSV)": "Download Sales Excel (CSV)",
-  "شروع مجدد سیستم (حذف اطلاعات آزمایشی)": "System Reset (Clear Test Data)",
-  "پاک کردن کل اطلاعات و شروع از صفر": "Reset All Data & Start Fresh",
-
-  // پیام‌ها و سرتیتر جدول‌ها
-  "هنوز معلوماتی موجود نیست.": "No records available yet.",
-  "هنوز فروشی ثبت نشده است.": "No sales recorded yet.",
-  "هنوز خریدی ثبت نشده است.": "No purchases recorded yet.",
-  "هنوز عمده‌فروشی ثبت نشده است.": "No suppliers recorded yet.",
-  "هنوز حرکتی در گدام ثبت نشده است.": "No warehouse movements yet.",
-  "معلوماتی ثبت نشده است.": "No records found.",
-  "افغانی": "AFN",
-  "عدد": "Pcs",
-  "بسته": "Pack",
-  "کارتن": "Carton",
-  "کیلوگرام": "Kg",
-  "گرام": "Gram",
-  "لیتر": "Liter",
-  "متر": "Meter",
-  "حذف": "Delete",
-  "ویرایش": "Edit"
-};
-
-const EN_TO_DARI_MAP = Object.fromEntries(
-  Object.entries(FULL_DARI_TO_ENGLISH).map(([fa, en]) => [en, fa])
-);
-
-const PLACEHOLDER_MAP = {
-  "ایمیل کاربر": "User Email",
-  "رمز عبور": "Password",
-  "نام، تخلص یا شماره تماس مشتری را تایپ کنید...": "Type customer name or phone...",
-  "نام شرکت، عمده‌فروش یا شماره تماس را تایپ کنید...": "Type supplier name or phone...",
-  "نام جنس را تایپ کنید یا بارکد بزنید...": "Type product name or barcode...",
-  "نام جنس یا شماره بارکد را تایپ کنید...": "Type product name or barcode...",
-  "نام جنس، بارکد یا برند را بنویسید...": "Search product name, barcode or brand...",
-  "مشتری گذری (یا نام مشتری را تایپ کنید)": "Walk-in Customer (or type name)",
-  "مثلاً: 0799123456": "e.g. 0799123456",
-  "تعداد خرید": "Purchase quantity",
-  "قیمت خرید هر واحد": "Unit purchase cost",
-  "مبلغ پرداخت‌شده فعلی": "Cash paid now",
-  "تعداد": "Quantity",
-  "مبلغ": "Amount",
-  "مبلغ مصرف": "Expense amount"
-};
-
-const REVERSE_PLACEHOLDER_MAP = Object.fromEntries(
-  Object.entries(PLACEHOLDER_MAP).map(([fa, en]) => [en, fa])
-);
-
-function translateEntirePageDOM(targetLang) {
-  const dict = targetLang === "en" ? FULL_DARI_TO_ENGLISH : EN_TO_DARI_MAP;
-  const phDict = targetLang === "en" ? PLACEHOLDER_MAP : REVERSE_PLACEHOLDER_MAP;
-
-  document.documentElement.dir = targetLang === "en" ? "ltr" : "rtl";
-  document.documentElement.lang = targetLang === "en" ? "en" : "fa";
-
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-  let node;
-  while ((node = walker.nextNode())) {
-    const raw = node.nodeValue;
-    const trimmed = raw.trim();
-    if (!trimmed) continue;
-
-    if (dict[trimmed]) {
-      node.nodeValue = raw.replace(trimmed, dict[trimmed]);
-    } else if (targetLang === "en" && trimmed.endsWith(" افغانی")) {
-      node.nodeValue = raw.replace(" افغانی", " AFN");
-    } else if (targetLang === "fa" && trimmed.endsWith(" AFN")) {
-      node.nodeValue = raw.replace(" AFN", " افغانی");
-    }
   }
 
-  document.querySelectorAll("input[placeholder]").forEach(inp => {
-    const ph = inp.placeholder.trim();
-    if (phDict[ph]) {
-      inp.placeholder = phDict[ph];
-    } else if (targetLang === "en" && /[\u0600-\u06FF]/.test(ph)) {
-      if (!inp.dataset.origFaPh) inp.dataset.origFaPh = ph;
-      inp.placeholder = "Enter details...";
-    } else if (targetLang === "fa" && inp.dataset.origFaPh) {
-      inp.placeholder = inp.dataset.origFaPh;
-    }
-  });
-}
-
-function toggleSystemLanguage() {
-  currentAppLang = currentAppLang === "fa" ? "en" : "fa";
-  const langBtn = document.getElementById("sysLangToggleBtn");
-  if (langBtn) langBtn.textContent = currentAppLang === "fa" ? "🌐 English" : "🌐 دری";
-
-  translateEntirePageDOM(currentAppLang);
-  if (typeof ShopAudioFX !== "undefined") ShopAudioFX.playBeep();
-}
-
-setInterval(() => {
-  if (currentAppLang === "en") {
-    translateEntirePageDOM("en");
-  }
-}, 600);
-
-
-// ==========================================
-// ۳. نوار متحرک زیر فوتر و پنجره معرفی «خدمات دیجیتلی سیرت»
-// ==========================================
-(function initSiratServicesTickerAndModal() {
-  if (document.getElementById("devMarqueeBar")) return;
-
-  const style = document.createElement("style");
-  style.textContent = `
-    .dev-ticker-wrap {
-      width: 100%;
-      background: linear-gradient(90deg, #090d16 0%, #0f172a 50%, #090d16 100%);
-      border-top: 1px solid #1e293b;
-      padding: 10px 0;
-      overflow: hidden;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    .dev-ticker-wrap:hover {
-      background: #131c2e;
-      border-top-color: #10b981;
-    }
-    .dev-ticker-move {
-      display: inline-block;
-      white-space: nowrap;
-      color: #34d399;
-      font-size: 13px;
-      font-weight: 700;
-      animation: moveLeftToRight 22s linear infinite;
-    }
-    .dev-ticker-wrap:hover .dev-ticker-move {
-      animation-play-state: paused;
-    }
-    @keyframes moveLeftToRight {
-      0% { transform: translateX(-100vw); }
-      100% { transform: translateX(100vw); }
-    }
-    .dev-about-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 15, 0.88);
-      backdrop-filter: blur(8px);
-      z-index: 9999;
-      overflow-y: auto;
-      padding: 20px 14px;
-    }
-    .dev-about-card {
-      max-width: 620px;
-      margin: 25px auto;
-      background: #121a2b;
-      border: 1px solid #263552;
-      border-radius: 22px;
-      padding: 24px 20px;
-      color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      direction: rtl;
-      text-align: right;
-    }
-  `;
-  document.head.appendChild(style);
-
-  const ticker = document.createElement("div");
-  ticker.id = "devMarqueeBar";
-  ticker.className = "dev-ticker-wrap";
-  ticker.innerHTML = `
-    <div class="dev-ticker-move">
-      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاهی و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
-    </div>
-  `;
-  ticker.onclick = () => {
-    const modal = document.getElementById("devAboutModal");
-    if (modal) modal.style.display = "block";
-    ShopAudioFX.playBeep();
+  // ۳. دیکشنری جامع ترجمه تمام پنل‌ها، عنوان‌ها، لیبل‌ها، دکمه‌ها و گزینه‌ها
+  let currentLang = "fa";
+  const DICT_FA_EN = {
+    "ورود به سیستم سوپرمارکیت بلال": "Login to Belal Supermarket",
+    "سوپرمارکیت بلال": "Belal Supermarket",
+    "سیستم جامع مدیریت فروشگاه، گدام و حسابداری | Sirat Digital Services": "Complete Store, Warehouse & Accounting System | Sirat Digital Services",
+    "ورود به سیستم": "Login",
+    "باز کردن منوی بخش‌های سیستم": "Open System Menu",
+    "بستن منوی بخش‌های سیستم": "Close System Menu",
+    "بستن منو": "Close Menu",
+    "داشبورد": "Dashboard",
+    "بیلانس و مجموع کل": "Grand Balance",
+    "اجناس": "Products",
+    "خرید عمده": "Purchases",
+    "فروش": "Sales POS",
+    "مشتریان": "Customers",
+    "عمده‌فروشان": "Suppliers",
+    "گدام": "Warehouse",
+    "صندوق و سرمایه": "Capital & Cash",
+    "مصارف": "Expenses",
+    "حسابداری": "Accounting",
+    "گزارش‌ها": "Reports",
+    "تنظیمات": "Settings",
+    "خروج": "Logout",
+    "داشبورد مدیریتی فروشگاه": "Store Management Dashboard",
+    "بیلانس جامع و مجموع کل فروشگاه": "Comprehensive Store Grand Balance",
+    "مدیریت اجناس فروشگاه": "Store Products Management",
+    "ثبت خرید عمده از شرکت‌ها": "Record Wholesale Purchases",
+    "صندوق فروش سریع و تصویری": "Fast Visual Sales POS",
+    "مدیریت مشتریان و دریافت قرضه": "Customers & Debt Collection",
+    "مدیریت عمده‌فروشان و پرداخت بدهی": "Suppliers & Debt Payment",
+    "مدیریت گدام و انبار": "Warehouse & Inventory",
+    "ثبت مصارف روزانه فروشگاه": "Daily Store Expenses",
+    "حسابداری فروشگاه": "Store Accounting",
+    "گزارش‌های فروشگاه": "Store Reports",
+    "تنظیمات و پشتیبان‌گیری سیستم": "System Settings & Backup",
+    "فروش امروز": "Today's Sales",
+    "مفاد خالص امروز": "Today's Net Profit",
+    "مفاد خالص کل": "Total Net Profit",
+    "ارزش موجودی گدام": "Warehouse Stock Value",
+    "خرید امروز": "Today's Purchases",
+    "مصارف امروز": "Today's Expenses",
+    "قرض مشتریان (طلب ما)": "Customer Debts",
+    "بدهی عمده‌فروشان": "Supplier Debts",
+    "تعداد اجناس": "Total Products",
+    "تعداد مشتریان": "Total Customers",
+    "تعداد کل بل‌های فروش": "Total Invoices",
+    "مجموع عمومی فروش (کل)": "Total Overall Sales",
+    "مجموع مفاد خالص کل": "Total Net Profit",
+    "مجموع کل خریدهای عمده": "Total Purchases",
+    "مجموع باقیداری مشتریان (طلب ما)": "Total Customer Debts",
+    "مجموع باقیداری دوکان (قرض عمده‌فروشان)": "Total Supplier Debts",
+    "مجموع مصارف دوکان": "Total Expenses",
+    "مجموع مصارف + بدهی عمده‌فروشان": "Expenses + Supplier Debts",
+    "ارزش کل سرمایه گدام": "Total Warehouse Value",
+    "تغییر سریع نرخ خرید، نرخ فروش و موجودی جنس": "Quick Update Purchase/Selling Price & Stock",
+    "انتخاب جنس یا اسکن بارکد": "Select Product",
+    "نرخ خرید جدید": "New Purchase Cost",
+    "نرخ فروش جدید": "New Selling Price",
+    "موجودی فعلی": "Current Stock",
+    "ذخیره نرخ جدید": "Save New Price",
+    "تنظیم یا تغییر عکس اجناس (یک بار آپلود کنید برای همیشه می‌ماند)": "Set or Change Product Photo",
+    "نام جنس": "Product Name",
+    "بارکد (اسکن با کمره یا بارکدخوان)": "Barcode",
+    "مارک یا برند (اختیاری)": "Brand (Optional)",
+    "واحد جنس": "Unit",
+    "قیمت خرید هر واحد (افغانی)": "Purchase Cost (AFN)",
+    "قیمت فروش هر واحد (افغانی)": "Selling Price (AFN)",
+    "موجودی فعلی در دوکان": "Current Stock",
+    "حداقل موجودی (برای هشدار)": "Minimum Stock",
+    "تاریخ انقضا (اختیاری)": "Expiry Date (Optional)",
+    "محل نگهداری یا شماره قفسه (اختیاری)": "Shelf Location (Optional)",
+    "ثبت جنس": "Save Product",
+    "ورود گروهی اجناس از فایل اکسل (CSV)": "Bulk Import Products (CSV)",
+    "دانلود فایل نمونه اکسل (CSV)": "Download Sample CSV",
+    "بارگذاری و ثبت یکجای اجناس": "Import CSV Products",
+    "جست‌وجوی سریع در لیست اجناس": "Search Products List",
+    "ثبت به عنوان جنس جدید (قبلاً در لیست نیست)": "Register as New Product",
+    "جست‌وجو یا اسکن بارکد جنس موجود": "Search Existing Product",
+    "تعداد خرید": "Purchase Quantity",
+    "نام عمده‌فروش / شرکت (تایپ کنید یا از لیست انتخاب کنید)": "Supplier / Company Name",
+    "شماره بل / فاکتور عمده‌فروش (اختیاری)": "Invoice No. (Optional)",
+    "تاریخ خرید": "Purchase Date",
+    "مبلغ پرداخت‌شده نقدی فعلی (افغانی)": "Cash Paid Now (AFN)",
+    "ثبت خرید عمده": "Save Purchase",
+    "انتخاب سریع اجناس (روی کارت لمس کنید یا بارکد بزنید)": "Quick Product Selection (Tap or Scan)",
+    "اسکن بارکد": "Scan Barcode",
+    "جنس در لیست نیست؟ ثبت سریع همین‌جا": "Quick Add Product Here",
+    "سبد خرید فعلی مشتری": "Customer Cart",
+    "سبد خرید خالی است.": "Cart is empty.",
+    "تخفیف کل بل (افغانی)": "Bill Discount (AFN)",
+    "نام مشتری (برای نسیه/نیمه الزامی است)": "Customer Name",
+    "شماره واتساپ مشتری (برای ارسال بل - اختیاری)": "Customer WhatsApp (Optional)",
+    "نوع پرداخت": "Payment Type",
+    "ثبت نهایی فروش، ارسال واتساپ و چاپ بل": "Complete Sale, WhatsApp & Print",
+    "تاریخچه فروش‌ها": "Sales History",
+    "جست‌وجوی مشتری یا ثبت مشتری جدید": "Search or Add New Customer",
+    "افزودن مشتری جدید": "Add New Customer",
+    "مبلغ پرداختی برای تسویه قرض (افغانی)": "Debt Payment Amount (AFN)",
+    "ثبت دریافت پول قرضه": "Save Debt Payment",
+    "جست‌وجوی عمده‌فروش یا ثبت شرکت جدید": "Search or Add New Supplier",
+    "افزودن عمده‌فروش جدید": "Add New Supplier",
+    "مبلغ پرداختی به عمده‌فروش (افغانی)": "Supplier Payment Amount (AFN)",
+    "ثبت پرداخت بدهی": "Save Supplier Payment",
+    "انتخاب جنس": "Select Product",
+    "نوع تغییر گدام": "Adjustment Type",
+    "تعداد": "Quantity",
+    "علت یا توضیح": "Reason / Note",
+    "ثبت در گدام": "Record in Warehouse",
+    "موجودیت فعلی اجناس در گدام": "Current Warehouse Stock",
+    "تاریخچه ورود و خروج گدام (آخرین ۳۰ حرکت)": "Warehouse History (Last 30)",
+    "شرح دریافت یا پرداخت": "Description",
+    "نوع حرکت مالی": "Transaction Type",
+    "مبلغ (افغانی)": "Amount (AFN)",
+    "ثبت حرکت صندوق": "Save Transaction",
+    "نوع مصرف": "Expense Category",
+    "شرح دقیق مصرف": "Expense Description",
+    "مبلغ مصرف (افغانی)": "Expense Amount (AFN)",
+    "ثبت مصرف": "Save Expense",
+    "از تاریخ": "From Date",
+    "تا تاریخ": "To Date",
+    "نمایش کل تاریخ": "Show All Dates",
+    "چاپ گزارش": "Print Report",
+    "دانلود فایل پشتیبان کامل (JSON)": "Download Backup (JSON)",
+    "دانلود فایل اکسل فروش‌ها (CSV)": "Download Sales CSV",
+    "پاک کردن کل اطلاعات و شروع از صفر": "Reset All Data"
   };
-  document.body.appendChild(ticker);
 
-  const modal = document.createElement("div");
-  modal.id = "devAboutModal";
-  modal.className = "dev-about-overlay";
-  modal.innerHTML = `
-    <div class="dev-about-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #23304a; padding-bottom:14px; margin-bottom:16px;">
-        <div>
-          <h2 style="margin:0; font-size:19px; color:#34d399;">خدمات دیجیتلی سیرت (Sirat Digital Services)</h2>
-          <p style="margin:4px 0 0; font-size:12.5px; color:#94a3b8;">ارائه‌دهنده راهکارهای نرم‌افزاری، فروشگاهی و دیجیتلی</p>
+  const DICT_EN_FA = Object.fromEntries(Object.entries(DICT_FA_EN).map(([k, v]) => [v, k]));
+
+  function applyTranslation(lang) {
+    const map = lang === "en" ? DICT_FA_EN : DICT_EN_FA;
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+    document.documentElement.lang = lang === "en" ? "en" : "fa";
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let n;
+    while ((n = walker.nextNode())) {
+      const raw = n.nodeValue;
+      const t = raw.trim();
+      if (!t || t.length < 2) continue;
+      if (map[t]) {
+        n.nodeValue = raw.replace(t, map[t]);
+      } else if (lang === "en" && t.includes("افغانی")) {
+        n.nodeValue = raw.replace(/افغانی/g, "AFN");
+      } else if (lang === "fa" && t.includes("AFN")) {
+        n.nodeValue = raw.replace(/AFN/g, "افغانی");
+      }
+    }
+  }
+
+  window.toggleSystemLanguage = function() {
+    currentLang = currentLang === "fa" ? "en" : "fa";
+    const btn = document.getElementById("sysLangToggleBtn");
+    if (btn) btn.textContent = currentLang === "fa" ? "🌐 English" : "🌐 دری";
+    applyTranslation(currentLang);
+    window.ShopAudioFX.playBeep();
+  };
+
+  // ۴. باکس تغییر سریع نرخ خرید، نرخ فروش و موجودی در صفحه اجناس
+  function ensurePriceUpdaterBox() {
+    const target = document.getElementById("productTableSearch");
+    if (!target || document.getElementById("quickPriceUpdaterBox")) return;
+
+    const box = document.createElement("div");
+    box.id = "quickPriceUpdaterBox";
+    box.className = "dashboard-box";
+    box.style.cssText = "margin-bottom:16px; border:1px solid rgba(56,189,248,0.45);";
+    box.innerHTML = `
+      <h3 style="color:#38bdf8;">تغییر سریع نرخ خرید، نرخ فروش و موجودی جنس</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
+        <div style="flex:2; min-width:200px;">
+          <label for="priceEditProductSelect">انتخاب جنس یا اسکن بارکد</label>
+          <select id="priceEditProductSelect" onchange="window.loadSelectedProductPrices(this.value)">
+            <option value="">-- انتخاب جنس برای تغییر نرخ --</option>
+          </select>
         </div>
-        <button type="button" onclick="document.getElementById('devAboutModal').style.display='none'" style="background:rgba(239,68,68,0.18); color:#f87171; border:1px solid rgba(239,68,68,0.4); padding:7px 13px; border-radius:10px; font-weight:bold; cursor:pointer; margin:0;">✕ بستن</button>
+        <div style="flex:1; min-width:115px;">
+          <label for="priceEditCostInput">نرخ خرید جدید</label>
+          <input id="priceEditCostInput" type="number" min="0" step="0.01" placeholder="نرخ خرید">
+        </div>
+        <div style="flex:1; min-width:115px;">
+          <label for="priceEditSellInput">نرخ فروش جدید</label>
+          <input id="priceEditSellInput" type="number" min="0" step="0.01" placeholder="نرخ فروش">
+        </div>
+        <div style="flex:1; min-width:105px;">
+          <label for="priceEditQtyInput">موجودی فعلی</label>
+          <input id="priceEditQtyInput" type="number" min="0" step="0.01" placeholder="تعداد">
+        </div>
+        <button type="button" onclick="window.saveUpdatedProductPrices()" style="background:linear-gradient(135deg,#0284c7,#0369a1); margin-top:0; height:43px;">ذخیره نرخ جدید</button>
       </div>
-
-      <p style="font-size:14px; line-height:1.8; color:#e2e8f0;">
-        <strong>خدمات دیجیتلی سیرت (Sirat Digital Services)</strong> به مدیریت <strong>احمد زوبین سیرت</strong>، در زمینه طراحی و پیاده‌سازی سیستم‌های مدرن فروشگاهی (POS)، مدیریت گدام، حسابداری اصناف، دیتابیس‌های ابری و وب‌سایت‌های تجاری فعالیت می‌کند تا کسب‌وکارها و فروشگاه‌ها بتوانند حساب و کتاب خود را به صورت دقیق، سریع و بدون خطا مدیریت نمایند.
-      </p>
-
-      <div style="background:#090e1a; border:1px solid #1e293b; border-radius:14px; padding:14px 16px; margin:16px 0;">
-        <h3 style="margin:0 0 10px; font-size:15px; color:#38bdf8;">خدمات ما برای فروشگاه‌ها و شرکت‌ها</h3>
-        <ul style="margin:0; padding-right:18px; color:#cbd5e1; font-size:13.5px; line-height:1.9;">
-          <li>طراحی و نصب سیستم‌های مدیریت سوپرمارکیت، دواخانه و عمده‌فروشی</li>
-          <li>اتصال سیستم فروش به بارکدخوان، کمره گوشی و ارسال بل در واتساپ</li>
-          <li>ساخت دیتابیس‌های اختصاصی و سیستم‌های گزارش‌گیری مالی و انبارداری</li>
-          <li>طراحی وب‌سایت و اپلیکیشن‌های تحت وب سازگار با موبایل و کامپیوتر</li>
-        </ul>
-      </div>
-
-      <div style="background:#090e1a; border:1px solid #1e293b; border-radius:14px; padding:14px 16px; margin:16px 0; font-size:13.5px; line-height:1.9;">
-        <h3 style="margin:0 0 8px; font-size:15px; color:#fbbf24;">ارتباط با خدمات دیجیتلی سیرت</h3>
-        <div>📞 <strong>تماس و واتساپ:</strong> <a href="tel:+93787974040" dir="ltr" style="color:#38bdf8; text-decoration:none; font-weight:bold;">+93 787 974 040</a></div>
-        <div>✉️ <strong>ایمیل:</strong> <a href="mailto:zobin.sirat09@gmail.com" style="color:#34d399; text-decoration:none;">zobin.sirat09@gmail.com</a></div>
-        <div>🌐 <strong>وب‌سایت رسمی:</strong> <a href="https://google.com" target="_blank" style="color:#fbbf24; text-decoration:underline;">مشاهده وب‌سایت</a></div>
-      </div>
-
-      <button type="button" onclick="document.getElementById('devAboutModal').style.display='none'" style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; border:none; padding:12px; border-radius:12px; font-size:14px; font-weight:bold; cursor:pointer;">بازگشت به برنامه</button>
-    </div>
-  `;
-  modal.onclick = e => {
-    if (e.target === modal) modal.style.display = "none";
-  };
-  document.body.appendChild(modal);
-})();
-
-document.addEventListener("DOMContentLoaded", initTopStatusBar);
-// ==========================================
-// ابزار تغییر سریع نرخ خرید، نرخ فروش و موجودی اجناس (Price Updater)
-// ==========================================
-function renderQuickPriceUpdaterBox() {
-  const searchInput = document.getElementById("productTableSearch");
-  if (!searchInput || document.getElementById("quickPriceUpdaterBox")) return;
-
-  const box = document.createElement("div");
-  box.id = "quickPriceUpdaterBox";
-  box.className = "dashboard-box";
-  box.style.marginBottom = "16px";
-  box.style.border = "1px solid rgba(56, 189, 248, 0.4)";
-  box.innerHTML = `
-    <h3 style="color:#38bdf8;">تغییر سریع نرخ خرید، نرخ فروش و موجودی جنس</h3>
-    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
-      <div style="flex:2; min-width:200px;">
-        <label for="priceEditProductSelect">انتخاب جنس یا اسکن بارکد</label>
-        <select id="priceEditProductSelect" onchange="loadSelectedProductPrices(this.value)">
-          <option value="">-- انتخاب جنس برای تغییر نرخ --</option>
-        </select>
-      </div>
-      <div style="flex:1; min-width:120px;">
-        <label for="priceEditCostInput">نرخ خرید جدید</label>
-        <input id="priceEditCostInput" type="number" min="0" step="0.01" placeholder="نرخ خرید">
-      </div>
-      <div style="flex:1; min-width:120px;">
-        <label for="priceEditSellInput">نرخ فروش جدید</label>
-        <input id="priceEditSellInput" type="number" min="0" step="0.01" placeholder="نرخ فروش">
-      </div>
-      <div style="flex:1; min-width:110px;">
-        <label for="priceEditQtyInput">موجودی فعلی</label>
-        <input id="priceEditQtyInput" type="number" min="0" step="0.01" placeholder="تعداد">
-      </div>
-      <button type="button" onclick="saveUpdatedProductPrices()" style="background:linear-gradient(135deg, #0284c7, #0369a1); margin-top:0; height:43px;">
-        ذخیره نرخ جدید
-      </button>
-    </div>
-  `;
-  searchInput.parentNode.insertBefore(box, searchInput);
-}
-
-function syncPriceUpdaterDropdown() {
-  const sel = document.getElementById("priceEditProductSelect");
-  if (!sel || typeof appData === "undefined" || !Array.isArray(appData.products)) return;
-  if (sel.options.length - 1 === appData.products.length) return;
-
-  const currentVal = sel.value;
-  sel.innerHTML = `<option value="">-- انتخاب جنس برای تغییر نرخ --</option>` +
-    appData.products.map(p => `<option value="${p.id}">${safeText(p.name)} (فروش فعلی: ${p.price} افغانی)</option>`).join("");
-  sel.value = currentVal;
-}
-
-window.loadSelectedProductPrices = function(prodId) {
-  const p = (appData?.products || []).find(x => Number(x.id) === Number(prodId));
-  if (!p) return;
-  document.getElementById("priceEditCostInput").value = p.costPrice ?? 0;
-  document.getElementById("priceEditSellInput").value = p.price ?? 0;
-  document.getElementById("priceEditQtyInput").value = p.quantity ?? 0;
-};
-
-window.saveUpdatedProductPrices = async function() {
-  const prodId = Number(document.getElementById("priceEditProductSelect")?.value || 0);
-  if (!prodId) return alert("ابتدا نام جنس را از لیست انتخاب کنید.");
-
-  const newCost = Number(document.getElementById("priceEditCostInput").value);
-  const newSell = Number(document.getElementById("priceEditSellInput").value);
-  const newQty = Number(document.getElementById("priceEditQtyInput").value);
-
-  if (!Number.isFinite(newCost) || newCost < 0 || !Number.isFinite(newSell) || newSell <= 0) {
-    return alert("لطفاً نرخ خرید و نرخ فروش معتبر وارد کنید.");
+    `;
+    target.parentNode.insertBefore(box, target);
   }
 
-  const product = appData.products.find(x => Number(x.id) === prodId);
-  if (!product) return;
+  function syncPriceDropdown() {
+    const sel = document.getElementById("priceEditProductSelect");
+    if (!sel || typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+    if (sel.options.length - 1 === appData.products.length) return;
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">-- انتخاب جنس برای تغییر نرخ --</option>` +
+      appData.products.map(p => `<option value="${p.id}">${safeText(p.name)} (فروش: ${p.price})</option>`).join("");
+    sel.value = cur;
+  }
 
-  await updateRecord("products", {
-    ...product,
-    costPrice: newCost,
-    price: newSell,
-    quantity: Number.isFinite(newQty) && newQty >= 0 ? newQty : product.quantity
-  });
+  window.loadSelectedProductPrices = function(id) {
+    const p = (appData?.products || []).find(x => Number(x.id) === Number(id));
+    if (!p) return;
+    document.getElementById("priceEditCostInput").value = p.costPrice ?? 0;
+    document.getElementById("priceEditSellInput").value = p.price ?? 0;
+    document.getElementById("priceEditQtyInput").value = p.quantity ?? 0;
+  };
 
-  if (typeof ShopAudioFX !== "undefined") ShopAudioFX.playSuccess();
-  alert(`نرخ جدید برای «${product.name}» ثبت شد (نرخ فروش: ${newSell} افغانی).`);
-  await refreshApp();
-  if (typeof renderVisualPOSGrid === "function") renderVisualPOSGrid();
-};
+  window.saveUpdatedProductPrices = async function() {
+    const id = Number(document.getElementById("priceEditProductSelect")?.value || 0);
+    if (!id) return alert("ابتدا نام جنس را از لیست انتخاب کنید.");
+    const newCost = Number(document.getElementById("priceEditCostInput").value);
+    const newSell = Number(document.getElementById("priceEditSellInput").value);
+    const newQty = Number(document.getElementById("priceEditQtyInput").value);
+    if (!Number.isFinite(newCost) || newCost < 0 || !Number.isFinite(newSell) || newSell <= 0) {
+      return alert("لطفاً نرخ خرید و نرخ فروش معتبر وارد کنید.");
+    }
+    const p = appData.products.find(x => Number(x.id) === id);
+    if (!p) return;
+    await updateRecord("products", {
+      ...p,
+      costPrice: newCost,
+      price: newSell,
+      quantity: Number.isFinite(newQty) && newQty >= 0 ? newQty : p.quantity
+    });
+    window.ShopAudioFX.playSuccess();
+    alert(`نرخ جدید برای «${p.name}» ثبت شد.`);
+    await refreshApp();
+    if (typeof renderVisualPOSGrid === "function") renderVisualPOSGrid();
+  };
 
-setInterval(() => {
-  renderQuickPriceUpdaterBox();
-  syncPriceUpdaterDropdown();
-}, 1000);
+  // اجرای فوری و دوره‌ای ایمن
+  createTopBar();
+  ensurePriceUpdaterBox();
+  setInterval(() => {
+    createTopBar();
+    ensurePriceUpdaterBox();
+    syncPriceDropdown();
+    if (currentLang === "en") applyTranslation("en");
+  }, 800);
+})();

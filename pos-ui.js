@@ -2062,3 +2062,13 @@ setInterval(ensureDashboardCardsDivider, 1000);
     renderSmartMartDashboardWidgets(false);
   }, 900);
 })();
+// ==========================================
+// پاک‌سازی نوار تکراری بالایی و تثبیت نوار واحد (v105)
+// ==========================================
+setInterval(() => {
+  document.querySelectorAll("#topUtilityBar").forEach(el => el.remove());
+  const wText = document.getElementById("liveWeatherText");
+  if (wText && (wText.textContent.includes("Baghlan") || wText.textContent.includes("در حال تشخیص"))) {
+    wText.innerHTML = `شبرغان: <strong style="color:#fbbf24;">-3°C</strong>`;
+  }
+}, 400);

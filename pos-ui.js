@@ -1042,21 +1042,20 @@ document.addEventListener("click", e => {
 });
 
 // ==========================================
-// ۲. نوار بالای صفحه + موتور ترجمه کامل و سراسری کل سیستم (دری <-> English)
+// ۲. موتور ترجمه کامل و سراسری کل سیستم (دری <-> English + تغییر جهت RTL/LTR)
 // ==========================================
 let currentAppLang = "fa";
 
 const FULL_DARI_TO_ENGLISH = {
-  // سرصفحه و صفحه ورود
+  // سرصفحه، ورود و منوها
   "ورود به سیستم سوپرمارکیت بلال": "Login to Belal Supermarket System",
   "سوپرمارکیت بلال": "Belal Supermarket",
   "سیستم جامع مدیریت فروشگاه، گدام و حسابداری | Sirat Digital Services": "Complete Store, Warehouse & Accounting System | Sirat Digital Services",
+  "سیستم مدیریت سوپرمارکیت بلال | Sirat Digital Services": "Belal Supermarket Management System | Sirat Digital Services",
   "ورود به سیستم": "Login to System",
   "باز کردن منوی بخش‌های سیستم": "Open System Menu",
   "بستن منوی بخش‌های سیستم": "Close System Menu",
   "بستن منو": "Close Menu",
-
-  // منوی اصلی
   "داشبورد": "Dashboard",
   "بیلانس و مجموع کل": "Grand Balance",
   "اجناس": "Products",
@@ -1072,7 +1071,7 @@ const FULL_DARI_TO_ENGLISH = {
   "تنظیمات": "Settings",
   "خروج": "Logout",
 
-  // عنوان‌های صفحات
+  // عنوان‌های تمام پنل‌ها و بخش‌ها
   "داشبورد مدیریتی فروشگاه": "Store Management Dashboard",
   "بیلانس جامع و مجموع کل فروشگاه": "Comprehensive Store Grand Balance",
   "مدیریت اجناس فروشگاه": "Store Products Management",
@@ -1108,48 +1107,179 @@ const FULL_DARI_TO_ENGLISH = {
   "مجموع مصارف + بدهی عمده‌فروشان": "Expenses + Supplier Debts",
   "ارزش کل سرمایه گدام": "Total Warehouse Value",
 
-  // عنوان‌های چارت‌ها و بخش‌ها
+  // عنوان‌های چارت‌ها و هشدارها
   "نمودار مقایسه مالی و عملکرد فروشگاه": "Financial & Performance Chart",
+  "نمودار تحلیلی دایره‌ای و میله‌ای بیلانس کل": "Grand Balance Analytical Chart",
+  "نمودار ستونی پرفروش‌ترین اجناس و فروش‌ها": "Top Sales Column Chart",
+  "نمودار مقایسه پرداخت نقدی و باقی‌مانده قرض در خریدهای عمده": "Wholesale Cash vs Debt Chart",
+  "نمودار بیشترین باقیداری مشتریان": "Top Customer Debts Chart",
+  "نمودار ارزش سرمایه اجناس در گدام": "Warehouse Stock Value Chart",
+  "نمودار دسته‌بندی مصارف فروشگاه": "Store Expenses Breakdown Chart",
   "هشدار تاریخ انقضا (کمتر از ۳۰ روز)": "Expiry Alert (Under 30 Days)",
   "هشدار موجودی کم (نیاز به سفارش)": "Low Stock Alert (Reorder Needed)",
   "آخرین فروش‌های ثبت‌شده": "Recent Recorded Sales",
-  "انتخاب سریع اجناس (روی کارت لمس کنید یا بارکد بزنید)": "Quick Product Selection (Tap Card or Scan Barcode)",
-  "سبد خرید فعلی مشتری": "Current Customer Cart",
-  "تخفیف کل بل (افغانی)": "Total Bill Discount (AFN)",
-  "نام مشتری (برای نسیه/نیمه الزامی است)": "Customer Name (Required for Credit/Partial)",
-  "شماره واتساپ مشتری (برای ارسال بل - اختیاری)": "Customer WhatsApp (Optional)",
-  "نوع پرداخت": "Payment Type",
-  "ثبت نهایی فروش، ارسال واتساپ و چاپ بل": "Complete Sale, WhatsApp & Print",
-  "تاریخچه فروش‌ها": "Sales History",
 
-  // لیبل‌های فرم‌ها و دکمه‌ها
+  // پنل اجناس و اکسل
   "نام جنس": "Product Name",
-  "بارکد (اسکن با کمره یا بارکدخوان)": "Barcode (Scan with Camera or Scanner)",
+  "بارکد (اسکن با کمره یا بارکدخوان)": "Barcode (Camera or Scanner)",
+  "اسکن کمره": "Camera Scan",
   "مارک یا برند (اختیاری)": "Brand (Optional)",
   "واحد جنس": "Product Unit",
   "قیمت خرید هر واحد (افغانی)": "Purchase Cost per Unit (AFN)",
   "قیمت فروش هر واحد (افغانی)": "Selling Price per Unit (AFN)",
   "موجودی فعلی در دوکان": "Current Stock Quantity",
+  "ارزش کل سرمایه این جنس در گدام:": "Total Stock Capital Value:",
   "حداقل موجودی (برای هشدار)": "Minimum Stock Alert",
   "تاریخ انقضا (اختیاری)": "Expiry Date (Optional)",
   "محل نگهداری یا شماره قفسه (اختیاری)": "Shelf / Location (Optional)",
+  "عکس جنس (اختیاری - از گالری یا کمره انتخاب کنید)": "Product Photo (Optional - Gallery or Camera)",
   "ثبت جنس": "Save Product",
+  "ورود گروهی اجناس از فایل اکسل (CSV)": "Bulk Import Products from Excel (CSV)",
+  "دانلود فایل نمونه اکسل (CSV)": "Download Sample Excel (CSV)",
+  "بارگذاری و ثبت یکجای اجناس": "Upload & Import All Products",
+  "جست‌وجوی سریع در لیست اجناس": "Quick Search in Products List",
+  "تنظیم یا تغییر عکس اجناس (یک بار آپلود کنید برای همیشه می‌ماند)": "Set or Change Product Photo (Upload Once)",
+
+  // پنل خرید عمده
+  "ثبت به عنوان جنس جدید (قبلاً در لیست نیست)": "Register as New Product (Not in List)",
+  "جست‌وجو یا اسکن بارکد جنس موجود": "Search or Scan Existing Product",
+  "اسکن": "Scan",
+  "نام جنس جدید": "New Product Name",
+  "بارکد (اختیاری)": "Barcode (Optional)",
+  "برند (اختیاری)": "Brand (Optional)",
+  "قیمت فروش هر واحد به مشتری (افغانی)": "Selling Price to Customer (AFN)",
+  "تعداد خرید": "Purchase Quantity",
+  "نام عمده‌فروش / شرکت (تایپ کنید یا از لیست انتخاب کنید)": "Supplier / Company Name",
+  "شماره بل / فاکتور عمده‌فروش (اختیاری)": "Supplier Invoice No. (Optional)",
+  "تاریخ خرید": "Purchase Date",
+  "مبلغ پرداخت‌شده نقدی فعلی (افغانی)": "Cash Paid Now (AFN)",
+  "مجموع کل خرید:": "Total Purchase Amount:",
+  "مبلغ باقی‌مانده (قرض ما به عمده‌فروش):": "Remaining Balance (Supplier Debt):",
+  "ثبت خرید عمده": "Save Wholesale Purchase",
+
+  // پنل فروش و سبد خرید
+  "انتخاب سریع اجناس (روی کارت لمس کنید یا بارکد بزنید)": "Quick Product Selection (Tap Card or Scan Barcode)",
   "اسکن بارکد": "Scan Barcode",
-  "جنس در لیست نیست؟ ثبت سریع همین‌جا": "Not in list? Quick Add Here",
+  "جنس در لیست نیست؟ ثبت سریع همین‌جا": "Not in List? Quick Add Here",
+  "ثبت و افزودن به سبد": "Save & Add to Cart",
+  "سبد خرید فعلی مشتری": "Current Customer Cart",
+  "سبد خرید خالی است.": "Cart is empty.",
+  "تخفیف کل بل (افغانی)": "Total Bill Discount (AFN)",
+  "نام مشتری (برای نسیه/نیمه الزامی است)": "Customer Name (Required for Credit/Partial)",
+  "شماره واتساپ مشتری (برای ارسال بل - اختیاری)": "Customer WhatsApp (Optional)",
+  "نوع پرداخت": "Payment Type",
+  "-- ابتدا نوع پرداخت را انتخاب کنید --": "-- Select Payment Type First --",
+  "نقدی (کل مبلغ نقد دریافت می‌شود -> به صندوق می‌رود)": "Cash (Full amount paid -> Goes to Cash Box)",
+  "نسیه (کل مبلغ قرض می‌ماند -> به قرض مشتری می‌رود)": "Credit (Full amount remains as Customer Debt)",
+  "نیمه (بخشی نقد و بخشی قرض می‌ماند)": "Partial (Part Cash & Part Debt)",
+  "مبلغ پرداخت‌شده نقدی همین الان (افغانی)": "Cash Paid Right Now (AFN)",
+  "تاریخ وعده پرداخت مشتری (سررسید قرض)": "Customer Payment Due Date",
+  "ثبت نهایی فروش، ارسال واتساپ و چاپ بل": "Complete Sale, WhatsApp & Print",
+  "تاریخچه فروش‌ها": "Sales History",
+
+  // پنل مشتریان و عمده‌فروشان
+  "جست‌وجوی مشتری یا ثبت مشتری جدید": "Search Customer or Add New",
   "افزودن مشتری جدید": "Add New Customer",
+  "مبلغ پرداختی برای تسویه قرض (افغانی)": "Debt Payment Amount (AFN)",
+  "ثبت دریافت پول قرضه": "Record Debt Payment",
+  "نام و تخلص مشتری جدید": "New Customer Full Name",
+  "شماره تماس / واتساپ": "Phone / WhatsApp Number",
+  "آدرس یا ملاحظات (اختیاری)": "Address or Notes (Optional)",
+  "ثبت مشتری جدید در سیستم": "Save New Customer",
+  "جست‌وجوی عمده‌فروش یا ثبت شرکت جدید": "Search Supplier or Add New Company",
   "افزودن عمده‌فروش جدید": "Add New Supplier",
+  "مبلغ پرداختی به عمده‌فروش (افغانی)": "Payment Amount to Supplier (AFN)",
+  "ثبت پرداخت بدهی": "Record Debt Payment",
+  "نام عمده‌فروش یا شرکت جدید": "New Supplier / Company Name",
+  "شماره تماس": "Phone Number",
+  "آدرس یا نوع اجناس (اختیاری)": "Address or Product Type (Optional)",
+  "ثبت عمده‌فروش جدید": "Save New Supplier",
+
+  // پنل گدام، صندوق، مصارف، حسابداری، گزارش‌ها و تنظیمات
+  "انتخاب جنس": "Select Product",
+  "نوع تغییر گدام": "Inventory Adjustment Type",
+  "ضایعات / تاریخ‌گذشته (کاهش موجودی)": "Damaged / Expired (Decrease Stock)",
+  "برگشت از فروش / مرجوعی مشتری (افزایش موجودی)": "Customer Return (Increase Stock)",
+  "تعداد": "Quantity",
+  "علت یا توضیح": "Reason or Note",
+  "ثبت در گدام": "Record in Warehouse",
+  "موجودیت فعلی اجناس در گدام": "Current Warehouse Stock",
+  "موجودی فعلی اجناس در گدام": "Current Warehouse Stock",
+  "تاریخچه ورود و خروج گدام (آخرین ۳۰ حرکت)": "Warehouse Movement History (Last 30)",
+  "شرح دریافت یا پرداخت": "Income or Expense Description",
+  "نوع حرکت مالی": "Transaction Type",
+  "دریافت پول (افزایش صندوق)": "Cash In (Increase Cash Box)",
+  "پرداخت پول (کاهش صندوق)": "Cash Out (Decrease Cash Box)",
+  "مبلغ (افغانی)": "Amount (AFN)",
+  "ثبت حرکت صندوق": "Record Cash Transaction",
+  "نوع مصرف": "Expense Category",
+  "کرایه دوکان": "Shop Rent",
+  "برق و آب": "Electricity & Water",
+  "معاش کارمندان": "Staff Salary",
+  "نان و چای روزانه": "Daily Food & Tea",
+  "کرایه باربری": "Transport & Freight",
+  "سایر مصارف": "Other Expenses",
+  "شرح دقیق مصرف": "Expense Description",
+  "مبلغ مصرف (افغانی)": "Expense Amount (AFN)",
+  "ثبت مصرف": "Save Expense",
+  "از تاریخ": "From Date",
+  "تا تاریخ": "To Date",
+  "نمایش کل تاریخ": "Show All Dates",
   "چاپ گزارش": "Print Report",
+  "پشتیبان‌گیری و گزارش اکسل": "Backup & Excel Export",
   "دانلود فایل پشتیبان کامل (JSON)": "Download Full Backup (JSON)",
   "دانلود فایل اکسل فروش‌ها (CSV)": "Download Sales Excel (CSV)",
-  "پاک کردن کل اطلاعات و شروع از صفر": "Reset All Data & Start Fresh"
+  "شروع مجدد سیستم (حذف اطلاعات آزمایشی)": "System Reset (Clear Test Data)",
+  "پاک کردن کل اطلاعات و شروع از صفر": "Reset All Data & Start Fresh",
+
+  // پیام‌ها و سرتیتر جدول‌ها
+  "هنوز معلوماتی موجود نیست.": "No records available yet.",
+  "هنوز فروشی ثبت نشده است.": "No sales recorded yet.",
+  "هنوز خریدی ثبت نشده است.": "No purchases recorded yet.",
+  "هنوز عمده‌فروشی ثبت نشده است.": "No suppliers recorded yet.",
+  "هنوز حرکتی در گدام ثبت نشده است.": "No warehouse movements yet.",
+  "معلوماتی ثبت نشده است.": "No records found.",
+  "افغانی": "AFN",
+  "عدد": "Pcs",
+  "بسته": "Pack",
+  "کارتن": "Carton",
+  "کیلوگرام": "Kg",
+  "گرام": "Gram",
+  "لیتر": "Liter",
+  "متر": "Meter",
+  "حذف": "Delete",
+  "ویرایش": "Edit"
 };
 
 const EN_TO_DARI_MAP = Object.fromEntries(
   Object.entries(FULL_DARI_TO_ENGLISH).map(([fa, en]) => [en, fa])
 );
 
+const PLACEHOLDER_MAP = {
+  "ایمیل کاربر": "User Email",
+  "رمز عبور": "Password",
+  "نام، تخلص یا شماره تماس مشتری را تایپ کنید...": "Type customer name or phone...",
+  "نام شرکت، عمده‌فروش یا شماره تماس را تایپ کنید...": "Type supplier name or phone...",
+  "نام جنس را تایپ کنید یا بارکد بزنید...": "Type product name or barcode...",
+  "نام جنس یا شماره بارکد را تایپ کنید...": "Type product name or barcode...",
+  "نام جنس، بارکد یا برند را بنویسید...": "Search product name, barcode or brand...",
+  "مشتری گذری (یا نام مشتری را تایپ کنید)": "Walk-in Customer (or type name)",
+  "مثلاً: 0799123456": "e.g. 0799123456",
+  "تعداد خرید": "Purchase quantity",
+  "قیمت خرید هر واحد": "Unit purchase cost",
+  "مبلغ پرداخت‌شده فعلی": "Cash paid now",
+  "تعداد": "Quantity",
+  "مبلغ": "Amount",
+  "مبلغ مصرف": "Expense amount"
+};
+
+const REVERSE_PLACEHOLDER_MAP = Object.fromEntries(
+  Object.entries(PLACEHOLDER_MAP).map(([fa, en]) => [en, fa])
+);
+
 function translateEntirePageDOM(targetLang) {
   const dict = targetLang === "en" ? FULL_DARI_TO_ENGLISH : EN_TO_DARI_MAP;
+  const phDict = targetLang === "en" ? PLACEHOLDER_MAP : REVERSE_PLACEHOLDER_MAP;
 
   document.documentElement.dir = targetLang === "en" ? "ltr" : "rtl";
   document.documentElement.lang = targetLang === "en" ? "en" : "fa";
@@ -1163,17 +1293,22 @@ function translateEntirePageDOM(targetLang) {
 
     if (dict[trimmed]) {
       node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+    } else if (targetLang === "en" && trimmed.endsWith(" افغانی")) {
+      node.nodeValue = raw.replace(" افغانی", " AFN");
+    } else if (targetLang === "fa" && trimmed.endsWith(" AFN")) {
+      node.nodeValue = raw.replace(" AFN", " افغانی");
     }
   }
 
   document.querySelectorAll("input[placeholder]").forEach(inp => {
-    if (targetLang === "en") {
-      if (!inp.dataset.faPh) inp.dataset.faPh = inp.placeholder;
-      if (inp.placeholder.includes("جست‌وجو") || inp.placeholder.includes("تایپ")) {
-        inp.placeholder = "Search or type here...";
-      }
-    } else if (inp.dataset.faPh) {
-      inp.placeholder = inp.dataset.faPh;
+    const ph = inp.placeholder.trim();
+    if (phDict[ph]) {
+      inp.placeholder = phDict[ph];
+    } else if (targetLang === "en" && /[\u0600-\u06FF]/.test(ph)) {
+      if (!inp.dataset.origFaPh) inp.dataset.origFaPh = ph;
+      inp.placeholder = "Enter details...";
+    } else if (targetLang === "fa" && inp.dataset.origFaPh) {
+      inp.placeholder = inp.dataset.origFaPh;
     }
   });
 }
@@ -1191,77 +1326,8 @@ setInterval(() => {
   if (currentAppLang === "en") {
     translateEntirePageDOM("en");
   }
-}, 800);
+}, 600);
 
-function initTopStatusBar() {
-  if (document.getElementById("topUtilityBar")) return;
-
-  const now = new Date();
-  let shamsiDate = "";
-  try {
-    shamsiDate = new Intl.DateTimeFormat("fa-AF-u-ca-persian", {
-      year: "numeric", month: "long", day: "numeric"
-    }).format(now);
-  } catch (e) {
-    shamsiDate = "۱۴۰۵";
-  }
-
-  const miladiDate = new Intl.DateTimeFormat("en-GB", {
-    year: "numeric", month: "short", day: "numeric"
-  }).format(now);
-
-  const bar = document.createElement("div");
-  bar.id = "topUtilityBar";
-  bar.style.cssText = `
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: #0b1220;
-    border-bottom: 1px solid #1e293b;
-    padding: 8px 16px;
-    font-size: 12px;
-    color: #cbd5e1;
-  `;
-
-  bar.innerHTML = `
-    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
-      <span style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#34d399;">
-        📅 <strong>هـ.ش:</strong> ${shamsiDate}
-      </span>
-      <span style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#38bdf8;">
-        🗓️ <strong>میلادی:</strong> ${miladiDate}
-      </span>
-      <span id="liveWeatherBadge" style="background:#121a2b; padding:4px 10px; border-radius:8px; border:1px solid #1e293b; color:#fbbf24;">
-        ⛅ آب‌وهوای شبرغان: در حال دریافت...
-      </span>
-    </div>
-
-    <div style="margin-right:auto;">
-      <button type="button" id="sysLangToggleBtn" onclick="toggleSystemLanguage()" style="background:#1e293b; color:#f8fafc; border:1px solid #334155; padding:5px 12px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer; margin:0;">
-        🌐 English
-      </button>
-    </div>
-  `;
-
-  document.body.insertBefore(bar, document.body.firstChild);
-
-  const wHost = ["api", "open-meteo", "com"].join(".");
-  fetch(`https://${wHost}/v1/forecast?latitude=36.665&longitude=65.752&current_weather=true`)
-    .then(r => r.json())
-    .then(d => {
-      const temp = d?.current_weather?.temperature;
-      const wEl = document.getElementById("liveWeatherBadge");
-      if (wEl && temp !== undefined) {
-        wEl.innerHTML = `🌤️ شبرغان: <strong>${temp}°C</strong>`;
-      }
-    })
-    .catch(() => {
-      const wEl = document.getElementById("liveWeatherBadge");
-      if (wEl) wEl.innerHTML = `🌤️ شبرغان (افغانستان)`;
-    });
-}
 
 // ==========================================
 // ۳. نوار متحرک زیر فوتر و پنجره معرفی «خدمات دیجیتلی سیرت»

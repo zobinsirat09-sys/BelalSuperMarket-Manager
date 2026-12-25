@@ -1449,3 +1449,95 @@ setInterval(() => {
 })();
 
 document.addEventListener("DOMContentLoaded", initTopStatusBar);
+// ==========================================
+// ابزار تغییر سریع نرخ خرید، نرخ فروش و موجودی اجناس (Price Updater)
+// ==========================================
+function renderQuickPriceUpdaterBox() {
+  const searchInput = document.getElementById("productTableSearch");
+  if (!searchInput || document.getElementById("quickPriceUpdaterBox")) return;
+
+  const box = document.createElement("div");
+  box.id = "quickPriceUpdaterBox";
+  box.className = "dashboard-box";
+  box.style.marginBottom = "16px";
+  box.style.border = "1px solid rgba(56, 189, 248, 0.4)";
+  box.innerHTML = `
+    <h3 style="color:#38bdf8;">تغییر سریع نرخ خرید، نرخ فروش و موجودی جنس</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
+      <div style="flex:2; min-width:200px;">
+        <label for="priceEditProductSelect">انتخاب جنس یا اسکن بارکد</label>
+        <select id="priceEditProductSelect" onchange="loadSelectedProductPrices(this.value)">
+          <option value="">-- انتخاب جنس برای تغییر نرخ --</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:120px;">
+        <label for="priceEditCostInput">نرخ خرید جدید</label>
+        <input id="priceEditCostInput" type="number" min="0" step="0.01" placeholder="نرخ خرید">
+      </div>
+      <div style="flex:1; min-width:120px;">
+        <label for="priceEditSellInput">نرخ فروش جدید</label>
+        <input id="priceEditSellInput" type="number" min="0" step="0.01" placeholder="نرخ فروش">
+      </div>
+      <div style="flex:1; min-width:110px;">
+        <label for="priceEditQtyInput">موجودی فعلی</label>
+        <input id="priceEditQtyInput" type="number" min="0" step="0.01" placeholder="تعداد">
+      </div>
+      <button type="button" onclick="saveUpdatedProductPrices()" style="background:linear-gradient(135deg, #0284c7, #0369a1); margin-top:0; height:43px;">
+        ذخیره نرخ جدید
+      </button>
+    </div>
+  `;
+  searchInput.parentNode.insertBefore(box, searchInput);
+}
+
+function syncPriceUpdaterDropdown() {
+  const sel = document.getElementById("priceEditProductSelect");
+  if (!sel || typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+  if (sel.options.length - 1 === appData.products.length) return;
+
+  const currentVal = sel.value;
+  sel.innerHTML = `<option value="">-- انتخاب جنس برای تغییر نرخ --</option>` +
+    appData.products.map(p => `<option value="${p.id}">${safeText(p.name)} (فروش فعلی: ${p.price} افغانی)</option>`).join("");
+  sel.value = currentVal;
+}
+
+window.loadSelectedProductPrices = function(prodId) {
+  const p = (appData?.products || []).find(x => Number(x.id) === Number(prodId));
+  if (!p) return;
+  document.getElementById("priceEditCostInput").value = p.costPrice ?? 0;
+  document.getElementById("priceEditSellInput").value = p.price ?? 0;
+  document.getElementById("priceEditQtyInput").value = p.quantity ?? 0;
+};
+
+window.saveUpdatedProductPrices = async function() {
+  const prodId = Number(document.getElementById("priceEditProductSelect")?.value || 0);
+  if (!prodId) return alert("ابتدا نام جنس را از لیست انتخاب کنید.");
+
+  const newCost = Number(document.getElementById("priceEditCostInput").value);
+  const newSell = Number(document.getElementById("priceEditSellInput").value);
+  const newQty = Number(document.getElementById("priceEditQtyInput").value);
+
+  if (!Number.isFinite(newCost) || newCost < 0 || !Number.isFinite(newSell) || newSell <= 0) {
+    return alert("لطفاً نرخ خرید و نرخ فروش معتبر وارد کنید.");
+  }
+
+  const product = appData.products.find(x => Number(x.id) === prodId);
+  if (!product) return;
+
+  await updateRecord("products", {
+    ...product,
+    costPrice: newCost,
+    price: newSell,
+    quantity: Number.isFinite(newQty) && newQty >= 0 ? newQty : product.quantity
+  });
+
+  if (typeof ShopAudioFX !== "undefined") ShopAudioFX.playSuccess();
+  alert(`نرخ جدید برای «${product.name}» ثبت شد (نرخ فروش: ${newSell} افغانی).`);
+  await refreshApp();
+  if (typeof renderVisualPOSGrid === "function") renderVisualPOSGrid();
+};
+
+setInterval(() => {
+  renderQuickPriceUpdaterBox();
+  syncPriceUpdaterDropdown();
+}, 1000);

@@ -1542,56 +1542,181 @@ function renderDualModernCharts() {
 
 setInterval(renderDualModernCharts, 1500);
 // ==========================================
-// دکمه گرافیکی تغییر حالت شب (تیره) و روز (سفید 3D) در گوشه چپ بالا
+// نوار لوکس سه‌بعدی 3D: آب‌وهوای زنده با لوکیشن خودکار + کنترل صدا (Mute/Unmute) + شب/روز + زبان
 // ==========================================
-(function initDayNightThemeSwitcher() {
-  const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
-  const MOON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+(function initLuxury3DTopBarAndAudioControl() {
+  // حذف نوار ساده قبلی اگر وجود داشت
+  const oldBar = document.getElementById("topUtilityBar");
+  if (oldBar) oldBar.remove();
 
-  window.toggleDayNightTheme = function() {
-    const isDay = document.body.classList.toggle("day-mode");
-    localStorage.setItem("belal_theme_mode", isDay ? "day" : "night");
-    updateThemeButtonUI();
-    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  // ۱. مدیریت وضعیت صدا (فعال یا بی‌صدا در کل برنامه)
+  let isSystemMuted = localStorage.getItem("belal_sound_muted") === "true";
+
+  // اتصال کنترل بی‌صدا به تمام صداهای سیستم
+  if (window.ShopAudioFX) {
+    const origBeep = window.ShopAudioFX.playBeep.bind(window.ShopAudioFX);
+    const origSuccess = window.ShopAudioFX.playSuccess.bind(window.ShopAudioFX);
+    window.ShopAudioFX.playBeep = function () {
+      if (!isSystemMuted) origBeep();
+    };
+    window.ShopAudioFX.playSuccess = function () {
+      if (!isSystemMuted) origSuccess();
+    };
+  }
+
+  // پخش صدای ملایم هنگام کلیک روی دکمه‌ها (اگر سیستم بی‌صدا نباشد)
+  document.addEventListener("click", e => {
+    if (isSystemMuted) return;
+    const btn = e.target.closest("button");
+    if (btn && btn.id !== "soundMuteToggleBtn" && window.ShopAudioFX) {
+      window.ShopAudioFX.playBeep();
+    }
+  });
+
+  const SVG_ASSETS = {
+    calShamsi: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+    calMiladi: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+    weather: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.3"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>`,
+    soundOn: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.3"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`,
+    soundOff: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.3"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`,
+    sun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>`,
+    moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+    globe: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
   };
 
-  function updateThemeButtonUI() {
+  window.toggleSystemSoundMute = function () {
+    isSystemMuted = !isSystemMuted;
+    localStorage.setItem("belal_sound_muted", isSystemMuted ? "true" : "false");
+    updateSoundBtnUI();
+    if (!isSystemMuted && window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  function updateSoundBtnUI() {
+    const btn = document.getElementById("soundMuteToggleBtn");
+    if (!btn) return;
+    if (isSystemMuted) {
+      btn.classList.add("muted-state");
+      btn.innerHTML = `${SVG_ASSETS.soundOff}<span>بی‌صدا</span>`;
+    } else {
+      btn.classList.remove("muted-state");
+      btn.innerHTML = `${SVG_ASSETS.soundOn}<span>صدادار</span>`;
+    }
+  }
+
+  function updateThemeBtn3D() {
     const btn = document.getElementById("dayNightToggleBtn");
     if (!btn) return;
     const isDay = document.body.classList.contains("day-mode");
     btn.innerHTML = isDay
-      ? `${MOON_SVG}<span>حالت شب</span>`
-      : `${SUN_SVG}<span>حالت روز</span>`;
+      ? `${SVG_ASSETS.moon}<span>حالت شب</span>`
+      : `${SVG_ASSETS.sun}<span>حالت روز</span>`;
   }
 
-  function injectThemeButtonUnderLang() {
-    const topBar = document.getElementById("topUtilityBar");
-    const langBtn = document.getElementById("sysLangToggleBtn");
-    if (!topBar || !langBtn || document.getElementById("dayNightToggleBtn")) return;
+  window.toggleDayNightTheme = function () {
+    const isDay = document.body.classList.toggle("day-mode");
+    localStorage.setItem("belal_theme_mode", isDay ? "day" : "night");
+    updateThemeBtn3D();
+    if (!isSystemMuted && window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
 
-    const rightControlsWrap = langBtn.parentElement;
-    rightControlsWrap.style.display = "flex";
-    rightControlsWrap.style.flexDirection = "column";
-    rightControlsWrap.style.alignItems = "flex-end";
-    rightControlsWrap.style.gap = "6px";
+  // ۲. تشخیص خودکار موقعیت مکانی (GPS یا IP) و دریافت آب‌وهوای زنده همان شهر
+  function fetchLocationBasedWeather() {
+    const wText = document.getElementById("liveWeatherText");
+    if (!wText) return;
 
-    const themeBtn = document.createElement("button");
-    themeBtn.type = "button";
-    themeBtn.id = "dayNightToggleBtn";
-    themeBtn.className = "theme-toggle-pill";
-    themeBtn.onclick = window.toggleDayNightTheme;
+    const loadWeatherByCoords = (lat, lon, cityName) => {
+      const wHost = ["api", "open-meteo", "com"].join(".");
+      fetch(`https://${wHost}/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`)
+        .then(r => r.json())
+        .then(d => {
+          const temp = d?.current_weather?.temperature;
+          if (temp !== undefined) {
+            wText.innerHTML = `${cityName}: <strong style="color:#fbbf24;">${temp}°C</strong>`;
+          }
+        })
+        .catch(() => {
+          wText.textContent = cityName;
+        });
+    };
 
-    rightControlsWrap.appendChild(themeBtn);
+    const fallbackToIPOrDefault = () => {
+      const ipHost = ["ipapi", "co"].join(".");
+      fetch(`https://${ipHost}/json/`)
+        .then(r => r.json())
+        .then(loc => {
+          if (loc?.latitude && loc?.longitude) {
+            loadWeatherByCoords(loc.latitude, loc.longitude, loc.city || "موقعیت شما");
+          } else {
+            loadWeatherByCoords(36.665, 65.752, "شبرغان");
+          }
+        })
+        .catch(() => loadWeatherByCoords(36.665, 65.752, "شبرغان"));
+    };
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          const geoHost = ["nominatim", "openstreetmap", "org"].join(".");
+          fetch(`https://${geoHost}/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+            .then(r => r.json())
+            .then(g => {
+              const city = g?.address?.city || g?.address?.town || g?.address?.state || "موقعیت شما";
+              loadWeatherByCoords(latitude, longitude, city);
+            })
+            .catch(() => loadWeatherByCoords(latitude, longitude, "موقعیت شما"));
+        },
+        () => fallbackToIPOrDefault(),
+        { timeout: 5000 }
+      );
+    } else {
+      fallbackToIPOrDefault();
+    }
+  }
+
+  // ۳. ساخت نوار سه‌بعدی لوکس در بالاترین نقطه صفحه
+  function buildLuxury3DBar() {
+    if (document.getElementById("proTopControlBar") || !document.body) return;
+    const oldBar = document.getElementById("topUtilityBar");
+    if (oldBar) oldBar.remove();
+
+    const now = new Date();
+    let shamsi = "۱۴۰۵";
+    try {
+      shamsi = new Intl.DateTimeFormat("fa-AF-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(now);
+    } catch (e) {}
+    const miladi = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "short", day: "numeric" }).format(now);
+
+    const bar = document.createElement("div");
+    bar.id = "proTopControlBar";
+    bar.innerHTML = `
+      <div class="pro-info-group">
+        <div class="pro-3d-badge">${SVG_ASSETS.calShamsi}<span>هـ.ش: ${shamsi}</span></div>
+        <div class="pro-3d-badge">${SVG_ASSETS.calMiladi}<span>میلادی: ${miladi}</span></div>
+        <div class="pro-3d-badge">${SVG_ASSETS.weather}<span id="liveWeatherText">در حال تشخیص موقعیت...</span></div>
+      </div>
+
+      <div class="pro-action-group">
+        <button type="button" id="soundMuteToggleBtn" class="pro-3d-ctrl-btn" onclick="window.toggleSystemSoundMute()"></button>
+        <button type="button" id="dayNightToggleBtn" class="pro-3d-ctrl-btn" onclick="window.toggleDayNightTheme()"></button>
+        <button type="button" id="sysLangToggleBtn" class="pro-3d-ctrl-btn" onclick="window.toggleSystemLanguage()">${SVG_ASSETS.globe}<span>English</span></button>
+      </div>
+    `;
+
+    document.body.insertBefore(bar, document.body.firstChild);
 
     if (localStorage.getItem("belal_theme_mode") === "day") {
       document.body.classList.add("day-mode");
     }
-    updateThemeButtonUI();
+    updateSoundBtnUI();
+    updateThemeBtn3D();
+    fetchLocationBasedWeather();
   }
 
-  injectThemeButtonUnderLang();
-  setInterval(injectThemeButtonUnderLang, 700);
+  buildLuxury3DBar();
+  setInterval(buildLuxury3DBar, 800);
 })();
+
 // ==========================================
 // دکمه یکپارچه «ادامه کارت‌ها» در داشبورد لپ‌تاپ و موبایل
 // ==========================================

@@ -1259,3 +1259,81 @@ body.day-mode .btn-modern-quick:hover {
     font-size: 11.5px !important;
   }
 }
+/* ==========================================
+   نمایش ۴ کارت اول در لپ‌تاپ (۱ سطر) و موبایل (۲ سطر) + دکمه «ادامه کارت‌ها»
+   ========================================== */
+@media (min-width: 769px) {
+  #dashboard .cards {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #dashboard .cards {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  #dashboard .cards .card {
+    min-height: 132px !important;
+    padding: 14px 8px !important;
+  }
+
+  #dashboard .cards .card p {
+    font-size: 17px !important;
+  }
+
+  #dashboard .cards .card h3 {
+    font-size: 12.5px !important;
+  }
+}
+
+/* پنهان ماندن کارت پنجم به بعد در لپ‌تاپ و موبایل تا زمان کلیک روی «ادامه کارت‌ها» */
+#dashboard .cards:not(.expanded-cards) .card:nth-child(n+5) {
+  display: none !important;
+}
+
+/* خط جداکننده نازک و دکمه باز/بسته کردن کارت‌ها در لپ‌تاپ و موبایل */
+.dashboard-cards-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0 22px;
+  width: 100%;
+}
+
+.dashboard-cards-divider::before,
+.dashboard-cards-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #334155, transparent);
+}
+
+.dashboard-cards-divider button {
+  background: #121a2b;
+  color: #34d399;
+  border: 1px solid #10b981;
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.dashboard-cards-divider button:hover {
+  background: rgba(16, 185, 129, 0.15);
+  transform: translateY(-1px);
+}
+
+body.day-mode .dashboard-cards-divider button {
+  background: #ffffff !important;
+  color: #059669 !important;
+  border: 1px solid #10b981 !important;
+}

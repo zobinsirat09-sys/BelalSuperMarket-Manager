@@ -2132,3 +2132,26 @@ function setupAlertTablesCollapse() {
 }
 
 setInterval(setupAlertTablesCollapse, 800);
+// ==========================================
+// باز و بسته شدن دقیق منوی موبایل و مخفی ماندن در صفحه ورود (v118)
+// ==========================================
+window.toggleMobileMenu = function () {
+  const menu = document.querySelector(".menu");
+  const btn = document.getElementById("mobileMenuBtn");
+  if (!menu) return;
+  const isOpen = menu.classList.toggle("open-mobile");
+  if (btn) {
+    btn.querySelector("span").textContent = isOpen ? "بستن منو" : "منوی بخش‌های سیستم";
+  }
+};
+
+document.addEventListener("click", e => {
+  if (e.target.closest(".menu button")) {
+    const menu = document.querySelector(".menu");
+    const btn = document.getElementById("mobileMenuBtn");
+    if (menu) menu.classList.remove("open-mobile");
+    if (btn && btn.querySelector("span")) {
+      btn.querySelector("span").textContent = "منوی بخش‌های سیستم";
+    }
+  }
+});

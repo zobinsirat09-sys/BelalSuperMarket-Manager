@@ -905,7 +905,7 @@ input[type="file"]::file-selector-button:hover {
   box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4) !important;
 }
 /* ==========================================
-   دیزاین جدید کارت‌های رنگی یکدست، منوی درشت و چارت‌های دوتایی (مطابق تصویر)
+   حفظ رنگ تیره قبلی کارت‌ها + بزرگ‌تر کردن اندازه کارت‌ها، فونت‌ها و منو
    ========================================== */
 
 /* ۱. بزرگ‌تر کردن فونت و آیکون‌های منو (در لپ‌تاپ و موبایل) */
@@ -921,10 +921,9 @@ input[type="file"]::file-selector-button:hover {
   width: 24px !important;
   height: 24px !important;
   stroke-width: 2.3 !important;
-  color: #ffffff !important;
 }
 
-/* ۲. کارت‌های بزرگ رنگی یکدست با آیکون سفید در بالا و اعداد درشت */
+/* ۲. بزرگ‌تر کردن اندازه کارت‌ها و نوشته‌ها با حفظ رنگ تیره قبلی */
 .cards {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
@@ -933,6 +932,8 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .cards .card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
   border-radius: 18px !important;
   padding: 24px 18px !important;
   text-align: center !important;
@@ -940,35 +941,29 @@ input[type="file"]::file-selector-button:hover {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 175px !important;
-  border: none !important;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  min-height: 170px !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease !important;
 }
 
 .cards .card:hover {
   transform: translateY(-4px) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5) !important;
+  border-color: var(--primary) !important;
 }
 
 .cards .card .card-icon {
-  background: transparent !important;
-  width: auto !important;
-  height: auto !important;
-  margin-bottom: 10px !important;
-  padding: 0 !important;
+  width: 54px !important;
+  height: 54px !important;
+  margin-bottom: 12px !important;
 }
 
 .cards .card .card-icon svg {
-  width: 44px !important;
-  height: 44px !important;
-  stroke: #ffffff !important;
-  stroke-width: 2.2 !important;
+  width: 34px !important;
+  height: 34px !important;
 }
 
 .cards .card h3 {
-  color: rgba(255, 255, 255, 0.95) !important;
-  font-size: 16px !important;
+  font-size: 15.5px !important;
   font-weight: 700 !important;
   margin: 4px 0 8px !important;
   justify-content: center !important;
@@ -979,22 +974,9 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .cards .card p {
-  color: #ffffff !important;
-  font-size: 26px !important;
+  font-size: 24px !important;
   font-weight: 900 !important;
   margin: 0 !important;
-  letter-spacing: 0.5px;
-}
-
-/* رنگ‌بندی اختصاصی کارت‌ها (سبز، آبی، نارنجی، بنفش) */
-.cards .card:nth-child(3n+1) {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-}
-.cards .card:nth-child(3n+2) {
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
-}
-.cards .card:nth-child(3n+3) {
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
 }
 
 /* ۳. چیدمان دوتایی چارت‌ها (چارت ستونی-خطی + چارت دایره‌ای کامل) */
@@ -1015,13 +997,13 @@ input[type="file"]::file-selector-button:hover {
   }
   .cards .card {
     padding: 18px 10px !important;
-    min-height: 150px !important;
+    min-height: 145px !important;
   }
   .cards .card p {
-    font-size: 20px !important;
+    font-size: 19px !important;
   }
   .cards .card h3 {
-    font-size: 14px !important;
+    font-size: 13.5px !important;
   }
 }
 

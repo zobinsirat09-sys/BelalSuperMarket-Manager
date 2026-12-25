@@ -1592,3 +1592,35 @@ setInterval(renderDualModernCharts, 1500);
   injectThemeButtonUnderLang();
   setInterval(injectThemeButtonUnderLang, 700);
 })();
+// ==========================================
+// دکمه یکپارچه «ادامه کارت‌ها» در داشبورد لپ‌تاپ و موبایل
+// ==========================================
+function ensureDashboardCardsDivider() {
+  const cardsContainer = document.querySelector("#dashboard .cards");
+  if (!cardsContainer || document.getElementById("dashboardCardsDivider")) return;
+
+  const oldDiv = document.getElementById("mobileCardsDivider");
+  if (oldDiv) oldDiv.remove();
+
+  const divider = document.createElement("div");
+  divider.id = "dashboardCardsDivider";
+  divider.className = "dashboard-cards-divider";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.innerHTML = "⌄ ادامه کارت‌ها (ادامه داشبورد)";
+
+  btn.onclick = function () {
+    const isExpanded = cardsContainer.classList.toggle("expanded-cards");
+    btn.innerHTML = isExpanded
+      ? "⌃ بستن کارت‌های اضافی"
+      : "⌄ ادامه کارت‌ها (ادامه داشبورد)";
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  divider.appendChild(btn);
+  cardsContainer.parentNode.insertBefore(divider, cardsContainer.nextSibling);
+}
+
+ensureDashboardCardsDivider();
+setInterval(ensureDashboardCardsDivider, 1000);

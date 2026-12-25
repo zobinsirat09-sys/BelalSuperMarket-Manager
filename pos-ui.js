@@ -1378,3 +1378,78 @@ function upgradeProfessionalButtonsAndInputs() {
 }
 
 setInterval(upgradeProfessionalButtonsAndInputs, 700);
+// ==========================================
+// بازگردانی و تثبیت نوار متحرک معرفی خدمات دیجیتلی سیرت زیر تمام پنل‌ها
+// ==========================================
+function ensureFixedBottomSiratTicker() {
+  const old = document.getElementById("devMarqueeBar");
+  if (old) old.remove();
+
+  if (!document.getElementById("siratTickerStyle")) {
+    const st = document.createElement("style");
+    st.id = "siratTickerStyle";
+    st.textContent = `
+      .sirat-bottom-ticker {
+        width: 100%;
+        background: linear-gradient(90deg, #070b14 0%, #111c33 50%, #070b14 100%);
+        border-top: 1px solid #1e293b;
+        border-bottom: 1px solid #1e293b;
+        padding: 11px 0;
+        overflow: hidden;
+        cursor: pointer;
+        margin-top: 18px;
+        position: relative;
+        z-index: 50;
+      }
+      .sirat-bottom-ticker:hover {
+        border-top-color: #10b981;
+        background: #13203b;
+      }
+      .sirat-bottom-track {
+        display: inline-block;
+        white-space: nowrap;
+        color: #34d399;
+        font-size: 13.5px;
+        font-weight: 700;
+        padding-left: 100%;
+        animation: siratSlideLTR 20s linear infinite;
+      }
+      .sirat-bottom-ticker:hover .sirat-bottom-track {
+        animation-play-state: paused;
+      }
+      @keyframes siratSlideLTR {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  const bar = document.createElement("div");
+  bar.id = "devMarqueeBar";
+  bar.className = "sirat-bottom-ticker";
+  bar.innerHTML = `
+    <div class="sirat-bottom-track">
+      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاهی و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
+    </div>
+  `;
+  bar.onclick = () => {
+    const modal = document.getElementById("devAboutModal");
+    if (modal) {
+      modal.style.display = "block";
+    } else {
+      window.open("https://google.com", "_blank");
+    }
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  const footer = document.querySelector("footer");
+  if (footer && footer.parentNode) {
+    footer.parentNode.insertBefore(bar, footer.nextSibling);
+  } else {
+    document.body.appendChild(bar);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", ensureFixedBottomSiratTicker);
+setTimeout(ensureFixedBottomSiratTicker, 600);

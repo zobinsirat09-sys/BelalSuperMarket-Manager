@@ -1318,3 +1318,63 @@ setInterval(() => {
     if (currentLang === "en") applyTranslation("en");
   }, 800);
 })();
+// ==========================================
+// ارتقای حرفه‌ای دکمه‌های گزارش‌ها، تنظیمات، ذخیره نرخ و حذف تولتیپ اعداد
+// ==========================================
+function upgradeProfessionalButtonsAndInputs() {
+  // ۱. حذف پیام پیش‌فرض مرورگر (Please enter a number / valid value) روی کادرهای عددی
+  document.querySelectorAll("input[type='number']").forEach(inp => {
+    if (!inp.dataset.noTooltip) {
+      inp.setAttribute("title", "");
+      inp.addEventListener("invalid", e => e.preventDefault());
+      inp.dataset.noTooltip = "yes";
+    }
+  });
+
+  // ۲. ارتقای دکمه‌های اختصاصی با آیکون‌های گرافیکی SVG مدرن
+  document.querySelectorAll("button").forEach(btn => {
+    if (btn.dataset.proUpgraded) return;
+    const oc = btn.getAttribute("onclick") || "";
+    const txt = btn.textContent.trim();
+
+    // دکمه ذخیره نرخ جدید
+    if (oc.includes("saveUpdatedProductPrices")) {
+      btn.className = "btn-pro-action btn-pro-blue";
+      btn.style.height = "44px";
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>ذخیره نرخ جدید</span>`;
+      btn.dataset.proUpgraded = "yes";
+    }
+    // دکمه نمایش کل تاریخ در گزارش‌ها
+    else if (oc.includes("reportStartDate")) {
+      btn.className = "btn-pro-action btn-pro-slate";
+      btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>نمایش کل تاریخ</span>`;
+      btn.dataset.proUpgraded = "yes";
+    }
+    // دکمه چاپ گزارش
+    else if (oc.includes("window.print")) {
+      btn.className = "btn-pro-action btn-pro-emerald";
+      btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>چاپ گزارش رسمی</span>`;
+      btn.dataset.proUpgraded = "yes";
+    }
+    // دکمه دانلود فایل پشتیبان JSON
+    else if (oc.includes("downloadBackupJSON")) {
+      btn.className = "btn-pro-action btn-pro-blue";
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>دانلود فایل پشتیبان کامل (JSON)</span>`;
+      btn.dataset.proUpgraded = "yes";
+    }
+    // دکمه دانلود فایل اکسل CSV
+    else if (oc.includes("downloadSalesCSV")) {
+      btn.className = "btn-pro-action btn-pro-emerald";
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>دانلود فایل اکسل فروش‌ها (CSV)</span>`;
+      btn.dataset.proUpgraded = "yes";
+    }
+    // دکمه پاک کردن کل اطلاعات و شروع از صفر
+    else if (oc.includes("resetAllSystemData") || txt.includes("پاک کردن کل اطلاعات")) {
+      btn.className = "btn-pro-action btn-pro-danger";
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg><span>پاک کردن کل اطلاعات و شروع از صفر</span>`;
+      btn.dataset.proUpgraded = "yes";
+    }
+  });
+}
+
+setInterval(upgradeProfessionalButtonsAndInputs, 700);

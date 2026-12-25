@@ -1453,3 +1453,91 @@ function ensureFixedBottomSiratTicker() {
 
 document.addEventListener("DOMContentLoaded", ensureFixedBottomSiratTicker);
 setTimeout(ensureFixedBottomSiratTicker, 600);
+// ==========================================
+// رسم چارت ترکیبی ستونی-خطی + چارت دایره‌ای کامل (مطابق دیزاین تصویر)
+// ==========================================
+function renderDualModernCharts() {
+  const dashBox = document.getElementById("animatedFinanceChart");
+  if (!dashBox || typeof appData === "undefined" || !Array.isArray(appData.sales)) return;
+
+  const totalSales = appData.sales.reduce((s, x) => s + Number(x.total || 0), 0);
+  const totalExpenses = appData.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const totalCost = appData.sales.reduce((s, x) => s + Number(x.costTotal || 0), 0);
+  const netProfit = Math.max(0, totalSales - totalCost - totalExpenses);
+
+  // ساخت داده‌های ۷ روز یا ۷ فروش اخیر برای نمودار ستونی-خطی
+  const recent = [...appData.sales].slice(-8);
+  const points = recent.length
+    ? recent.map((s, idx) => ({ label: `#${s.id || idx + 1}`, val: Number(s.total || 0) }))
+    : [
+        { label: "شنبه", val: 3500 },
+        { label: "یکشنبه", val: 5200 },
+        { label: "دوشنبه", val: 6800 },
+        { label: "سه‌شنبه", val: 6100 },
+        { label: "چهارشنبه", val: 8900 },
+        { label: "پنج‌شنبه", val: 11200 },
+        { label: "جمعه", val: 12450 }
+      ];
+
+  const maxV = Math.max(...points.map(p => p.val), 1);
+  const svgW = 460, svgH = 210, padB = 28, padT = 28;
+  const chartH = svgH - padB - padT;
+  const stepX = svgW / points.length;
+
+  let barsSVG = "";
+  let linePoints = [];
+  let dotsSVG = "";
+  let labelsSVG = "";
+
+  points.forEach((pt, i) => {
+    const barH = Math.max(14, (pt.val / maxV) * (chartH * 0.78));
+    const xCenter = i * stepX + stepX / 2;
+    const barW = Math.min(28, stepX * 0.52);
+    const barY = svgH - padB - barH;
+    const lineY = barY - 16;
+
+    barsSVG += `<rect x="${xCenter - barW / 2}" y="${barY}" width="${barW}" height="${barH}" rx="4" fill="#0ea5e9" opacity="0.92"></rect>`;
+    linePoints.push(`${xCenter},${lineY}`);
+    dotsSVG += `<circle cx="${xCenter}" cy="${lineY}" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="2"></circle>`;
+    labelsSVG += `<text x="${xCenter}" y="${svgH - 8}" text-anchor="middle" fill="#94a3b8" font-size="11">${safeText(pt.label)}</text>`;
+  });
+
+  const comboChartHTML = `
+    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:14px;">
+      <h4 style="margin:0 0 10px; color:#38bdf8; font-size:14px;">روند فروش و رشد عواید</h4>
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:auto; display:block;">
+        <line x1="0" y1="${svgH - padB}" x2="${svgW}" y2="${svgH - padB}" stroke="#334155" stroke-width="1"></line>
+        ${barsSVG}
+        <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${linePoints.join(" ")}"></polyline>
+        ${dotsSVG}
+        ${labelsSVG}
+      </svg>
+    </div>
+  `;
+
+  // محاسبه زاویه‌های چارت دایره‌ای کامل (سبز: فروش، آبی: مصارف، نارنجی: مفاد خالص)
+  const v1 = Math.max(totalSales, 1);
+  const v2 = Math.max(totalExpenses, 0);
+  const v3 = Math.max(netProfit, 0);
+  const sum = v1 + v2 + v3;
+
+  const deg1 = (v1 / sum) * 360;
+  const deg2 = deg1 + (v2 / sum) * 360;
+
+  const pieChartHTML = `
+    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:14px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <h4 style="margin:0 0 12px; color:#f8fafc; font-size:14px; align-self:flex-start;">توزیع مالی فروشگاه</h4>
+      <div style="width:165px; height:165px; border-radius:50%; background:conic-gradient(#0ea5e9 0deg ${deg1}deg, #10b981 ${deg1}deg ${deg2}deg, #f97316 ${deg2}deg 360deg); border:3px solid #1e293b; box-shadow:0 8px 22px rgba(0,0,0,0.45);"></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px; font-size:12px;">
+        <span style="display:flex; align-items:center; gap:5px;"><i style="width:10px; height:10px; background:#0ea5e9; border-radius:2px; display:inline-block;"></i>فروش کل</span>
+        <span style="display:flex; align-items:center; gap:5px;"><i style="width:10px; height:10px; background:#10b981; border-radius:2px; display:inline-block;"></i>مصارف</span>
+        <span style="display:flex; align-items:center; gap:5px;"><i style="width:10px; height:10px; background:#f97316; border-radius:2px; display:inline-block;"></i>مفاد خالص</span>
+      </div>
+    </div>
+  `;
+
+  dashBox.className = "dual-charts-grid";
+  dashBox.innerHTML = comboChartHTML + pieChartHTML;
+}
+
+setInterval(renderDualModernCharts, 1500);

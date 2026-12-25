@@ -1337,3 +1337,120 @@ body.day-mode .dashboard-cards-divider button {
   color: #059669 !important;
   border: 1px solid #10b981 !important;
 }
+/* ==========================================
+   نوار ابزار لوکس و سه‌بعدی 3D (تاریخ‌ها، آب‌وهوای GPS، صدا، شب/روز و زبان)
+   ========================================== */
+#proTopControlBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
+  border-bottom: 1px solid #23314d;
+  padding: 10px 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 999;
+}
+
+.pro-info-group,
+.pro-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* کادرهای سه‌بعدی 3D اطلاعات (تاریخ هجری، میلادی و آب‌وهوا) */
+.pro-3d-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(180deg, #162036 0%, #0d1424 100%);
+  border: 1px solid #2a3b5c;
+  border-bottom: 3px solid #1e293b;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f1f5f9;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* دکمه‌های کنترلی سه‌بعدی 3D (صدا، شب/روز، زبان) */
+.pro-3d-ctrl-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  border: 1px solid #334155 !important;
+  border-bottom: 3px solid #020617 !important;
+  border-radius: 12px !important;
+  padding: 6px 13px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+
+.pro-3d-ctrl-btn:hover {
+  transform: translateY(-2px);
+  border-color: #10b981 !important;
+  box-shadow: 0 7px 18px rgba(16, 185, 129, 0.25) !important;
+}
+
+.pro-3d-ctrl-btn:active {
+  transform: translateY(1px);
+  border-bottom-width: 1px !important;
+}
+
+.pro-3d-ctrl-btn.muted-state {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  color: #f87171 !important;
+}
+
+/* هماهنگی کامل با حالت روز (Day Mode - سفید سه‌بعدی با نوشته‌های مشکی) */
+body.day-mode #proTopControlBar {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.day-mode .pro-3d-badge,
+body.day-mode .pro-3d-ctrl-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+  border: 1px solid #94a3b8 !important;
+  border-bottom: 3px solid #64748b !important;
+  color: #0f172a !important;
+  text-shadow: none !important;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff !important;
+}
+
+@media (max-width: 768px) {
+  #proTopControlBar {
+    padding: 8px 10px !important;
+    gap: 7px !important;
+  }
+  .pro-info-group,
+  .pro-action-group {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  .pro-3d-badge {
+    flex: 1 !important;
+    justify-content: center !important;
+    font-size: 10.5px !important;
+    padding: 5px 6px !important;
+  }
+  .pro-3d-ctrl-btn {
+    flex: 1 !important;
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+  }
+}

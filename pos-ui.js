@@ -2611,3 +2611,120 @@ function makeSiratTickerSeamless() {
 
 makeSiratTickerSeamless();
 setInterval(makeSiratTickerSeamless, 1000);
+// ==========================================
+// سیستم دسته‌بندی حرفه‌ای اجناس (مواد غذایی، نوشیدنی، بهداشتی و...) (v185)
+// ==========================================
+(function initProductCategoriesSystem() {
+  const CATEGORIES = [
+    "مواد غذایی",
+    "نوشیدنی و آبمیوه",
+    "بهداشتی و شوینده",
+    "لبنیات و صبحانه",
+    "تنقلات و شیرینی‌جات",
+    "حبوبات و غلات",
+    "لوازم مصرفی و متفرقه"
+  ];
+
+  let selectedPOSCategory = "همه";
+
+  // تشخیص خودکار دسته برای اجناس قبلی بر اساس نام آن‌ها
+  function guessCategoryByName(name) {
+    const n = String(name || "").toLowerCase();
+    if (/شیر|پنیر|ماست|قیماق|مسکه|تخم/.test(n)) return "لبنیات و صبحانه";
+    if (/نوشابه|جوس|انرژی|آب|دوغ|چای|قهوه/.test(n)) return "نوشیدنی و آبمیوه";
+    if (/صابون|شامپو|پودر|مایع|شوینده|دستمال|واسلین|تیزاب|شیشه پاک/.test(n)) return "بهداشتی و شوینده";
+    if (/بیسکویت|بسکویت|کیک|چاکلیت|ساجق|آدامس|پفک|چیپس/.test(n)) return "تنقلات و شیرینی‌جات";
+    if (/برنج|لوبیا|نخود|ماش|عدس|آرد|ماکارونی|آش/.test(n)) return "حبوبات و غلات";
+    if (/روغن|مربا|عسل|رب|روب|ترشی|سرکه|ماینیس|کیچپ|تون|خرما/.test(n)) return "مواد غذایی";
+    return "لوازم مصرفی و متفرقه";
+  }
+
+  // ۱. افزودن فیلد «دسته‌بندی جنس» به فرم ثبت جنس در صفحه اجناس
+  function injectCategoryIntoProductForm() {
+    const pForm = document.getElementById("productForm");
+    if (!pForm || document.getElementById("productCategorySelect")) return;
+
+    const unitEl = document.getElementById("productUnit");
+    if (!unitEl) return;
+
+    const label = document.createElement("label");
+    label.setAttribute("for", "productCategorySelect");
+    label.textContent = "دسته‌بندی جنس";
+
+    const sel = document.createElement("select");
+    sel.id = "productCategorySelect";
+    sel.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+
+    unitEl.parentNode.insertBefore(label, unitEl);
+    unitEl.parentNode.insertBefore(sel, unitEl);
+
+    // ذخیره دسته‌بندی هنگام ثبت جنس جدید
+    pForm.addEventListener("submit", () => {
+      const chosenCat = sel.value;
+      setTimeout(async () => {
+        if (typeof appData !== "undefined" && appData.products?.length) {
+          const latest = appData.products[appData.products.length - 1];
+          if (latest && !latest.category) {
+            await updateRecord("products", { ...latest, category: chosenCat });
+          }
+        }
+      }, 900);
+    });
+  }
+
+  // ۲. افزودن نوار فیلتر دسته‌بندی به صفحه فروش (POS)
+  function injectPOSCategoryFilterBar() {
+    const posGrid = document.getElementById("visualPosGrid") || document.getElementById("posQuickSearch")?.parentElement;
+    if (!posGrid || document.getElementById("posCategoryTabsBar")) return;
+
+    const bar = document.createElement("div");
+    bar.id = "posCategoryTabsBar";
+    bar.style.cssText = "display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; padding:6px 0;";
+
+    const allCats = ["همه", ...CATEGORIES];
+    bar.innerHTML = allCats.map(cat => `
+      <button type="button" onclick="window.filterPOSByCategory('${cat}', this)" style="padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; margin:0; border:1px solid #334155; background:${cat === 'همه' ? '#10b981' : '#162036'}; color:${cat === 'همه' ? '#ffffff' : '#cbd5e1'};">
+        ${cat}
+      </button>
+    `).join("");
+
+    posGrid.parentNode.insertBefore(bar, posGrid);
+  }
+
+  window.filterPOSByCategory = function (cat, clickedBtn) {
+    selectedPOSCategory = cat;
+    const bar = document.getElementById("posCategoryTabsBar");
+    if (bar) {
+      bar.querySelectorAll("button").forEach(b => {
+        b.style.background = "#162036";
+        b.style.color = "#cbd5e1";
+      });
+    }
+    if (clickedBtn) {
+      clickedBtn.style.background = "#10b981";
+      clickedBtn.style.color = "#ffffff";
+    }
+
+    // فیلتر کردن کارت‌های اجناس در صفحه فروش
+    const cards = document.querySelectorAll(".pos-item-card");
+    cards.forEach(card => {
+      const nameEl = card.querySelector("strong, .pos-item-name") || card;
+      const itemName = nameEl.textContent.trim();
+      const prodObj = (appData?.products || []).find(p => itemName.includes(p.name));
+      const itemCat = prodObj?.category || guessCategoryByName(itemName);
+
+      if (cat === "همه" || itemCat === cat) {
+        card.style.display = "";
+      } else {
+        card.style.display = "none";
+      }
+    });
+
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
+  setInterval(() => {
+    injectCategoryIntoProductForm();
+    injectPOSCategoryFilterBar();
+  }, 900);
+})();

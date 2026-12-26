@@ -1433,3 +1433,45 @@ body.login-active {
     width: 100% !important;
   }
 }
+/* ==========================================
+   عنوان سه‌بعدی «منوی اصلی» در لپ‌تاپ + تک‌دکمه بستن در موبایل (v82)
+   ========================================== */
+.desktop-main-menu-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #162238 0%, #0d1524 100%);
+  border: 1px solid #2a3b5c;
+  border-bottom: 3px solid #10b981;
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #34d399;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+body.day-mode .desktop-main-menu-title {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border: 1px solid #94a3b8 !important;
+  border-bottom: 3px solid #10b981 !important;
+  color: #047857 !important;
+  text-shadow: none !important;
+}
+
+@media (min-width: 821px) {
+  #drawerCloseBtnMobile,
+  #mobileMenuBtn,
+  .menu button[onclick*="toggleMobileMenu"] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .desktop-main-menu-title {
+    display: none !important;
+  }
+}

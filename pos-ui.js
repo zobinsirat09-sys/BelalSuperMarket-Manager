@@ -1438,7 +1438,7 @@ function ensureFixedBottomSiratTicker() {
     if (modal) {
       modal.style.display = "block";
     } else {
-      window.open("https://google.com", "_blank");
+      window.open("https://www.facebook.com/profile.php?id=100064033897284", "_blank");
     }
     if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
   };

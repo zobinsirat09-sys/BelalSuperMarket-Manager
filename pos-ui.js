@@ -2276,3 +2276,166 @@ document.addEventListener("click", e => {
   cleanDuplicateMenuCloseAndAddTitle();
   setInterval(cleanDuplicateMenuCloseAndAddTitle, 800);
 })();
+// ==========================================
+// موتور جست‌وجوی هوشمند و زنده سرصفحه (Live Global Search Dropdown) (v132)
+// ==========================================
+(function initLiveGlobalHeaderSearch() {
+  function setupLiveSearchUI() {
+    const wrap = document.getElementById("headerQuickSearchWrap");
+    const input = document.getElementById("globalHeaderSearchInput");
+    if (!wrap || !input || wrap.dataset.liveReady) return;
+
+    wrap.style.position = "relative";
+    wrap.dataset.liveReady = "yes";
+
+    // حذف رویداد قدیمی که فقط با Enter کار می‌کرد
+    input.removeAttribute("onkeyup");
+
+    const dropdown = document.createElement("div");
+    dropdown.id = "globalSearchResultsDropdown";
+    dropdown.style.cssText = `
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      min-width: 290px;
+      max-height: 340px;
+      overflow-y: auto;
+      background: #121a2b;
+      border: 1.5px solid #10b981;
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 99999;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+    `;
+    wrap.appendChild(dropdown);
+
+    const PAGES_INDEX = [
+      { id: "dashboard", title: "داشبورد مدیریتی", keywords: "داشبورد خانه اصلی dashboard" },
+      { id: "summaryPage", title: "بیلانس و مجموع کل", keywords: "بیلانس مجموع کل مفاد balance" },
+      { id: "products", title: "مدیریت اجناس", keywords: "اجناس کالا نرخ قیمت بارکد products" },
+      { id: "purchases", title: "خرید عمده", keywords: "خرید عمده شرکت فاکتور purchases" },
+      { id: "sales", title: "صندوق فروش (POS)", keywords: "فروش سبد خرید بل فاکتور sales pos" },
+      { id: "customers", title: "مشتریان و قرضه‌ها", keywords: "مشتری قرض نسیه تسویه customers" },
+      { id: "suppliers", title: "عمده‌فروشان", keywords: "عمده فروش شرکت بدهی suppliers" },
+      { id: "warehouse", title: "گدام و انبار", keywords: "گدام انبار موجودی ضایعات warehouse" },
+      { id: "capital", title: "صندوق و سرمایه", keywords: "صندوق سرمایه پول نقد capital" },
+      { id: "expenses", title: "مصارف روزانه", keywords: "مصارف هزینه کرایه برق expenses" },
+      { id: "accounting", title: "حسابداری فروشگاه", keywords: "حسابداری سود زیان accounting" },
+      { id: "reports", title: "گزارش‌های فروشگاه", keywords: "گزارش تاریخ چاپ reports" },
+      { id: "settings", title: "تنظیمات سیستم", keywords: "تنظیمات زبان شب روز پشتیبان اکسل settings" }
+    ];
+
+    function runLiveSearch(rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase();
+      if (!q) {
+        dropdown.style.display = "none";
+        return;
+      }
+
+      let html = "";
+
+      // ۱. جست‌وجو در بخش‌ها و پنل‌های برنامه
+      const matchedPages = PAGES_INDEX.filter(p => p.title.toLowerCase().includes(q) || p.keywords.includes(q));
+      if (matchedPages.length) {
+        html += `<div style="font-size:11px; color:#38bdf8; font-weight:bold; padding:4px 8px;">📂 بخش‌های برنامه</div>`;
+        matchedPages.forEach(pg => {
+          html += `
+            <div onclick="window.openGlobalSearchResult('page', '${pg.id}', '')" style="padding:8px 10px; border-radius:9px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">
+              <strong style="font-size:13px; color:#f8fafc;">${pg.title}</strong>
+              <span style="font-size:11px; color:#10b981;">باز کردن ↵</span>
+            </div>`;
+        });
+      }
+
+      // ۲. جست‌وجو در اجناس و بارکدها
+      if (typeof appData !== "undefined" && Array.isArray(appData.products)) {
+        const matchedProds = appData.products.filter(p =>
+          String(p.name || "").toLowerCase().includes(q) ||
+          String(p.barcode || "").toLowerCase().includes(q) ||
+          String(p.brand || "").toLowerCase().includes(q)
+        ).slice(0, 6);
+
+        if (matchedProds.length) {
+          html += `<div style="font-size:11px; color:#34d399; font-weight:bold; padding:6px 8px 4px;">📦 اجناس فروشگاه</div>`;
+          matchedProds.forEach(pr => {
+            html += `
+              <div onclick="window.openGlobalSearchResult('product', '${pr.id}', '${safeText(pr.name)}')" style="padding:8px 10px; border-radius:9px; cursor:pointer; border-bottom:1px solid #1e293b;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">
+                <div style="display:flex; justify-content:space-between; font-size:13px;">
+                  <strong style="color:#f8fafc;">${safeText(pr.name)}</strong>
+                  <span style="color:#fbbf24; font-weight:bold;">${money(pr.price)}</span>
+                </div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">موجودی: ${pr.quantity} ${pr.unit || "عدد"} | بارکد: ${pr.barcode || "-"}</div>
+              </div>`;
+          });
+        }
+      }
+
+      // ۳. جست‌وجو در مشتریان
+      if (typeof appData !== "undefined" && Array.isArray(appData.customers)) {
+        const matchedCusts = appData.customers.filter(c =>
+          String(c.name || "").toLowerCase().includes(q) ||
+          String(c.phone || "").toLowerCase().includes(q)
+        ).slice(0, 5);
+
+        if (matchedCusts.length) {
+          html += `<div style="font-size:11px; color:#fb923c; font-weight:bold; padding:6px 8px 4px;">👥 مشتریان</div>`;
+          matchedCusts.forEach(cu => {
+            html += `
+              <div onclick="window.openGlobalSearchResult('customer', '${cu.id}', '${safeText(cu.name)}')" style="padding:8px 10px; border-radius:9px; cursor:pointer; border-bottom:1px solid #1e293b;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">
+                <div style="display:flex; justify-content:space-between; font-size:13px;">
+                  <strong style="color:#f8fafc;">${safeText(cu.name)}</strong>
+                  <span style="color:#f87171; font-weight:bold;">قرض: ${money(cu.debt || 0)}</span>
+                </div>
+                <div style="font-size:11px; color:#94a3b8;">تماس: ${cu.phone || "-"}</div>
+              </div>`;
+          });
+        }
+      }
+
+      if (!html) {
+        html = `<div style="padding:12px; text-align:center; color:#94a3b8; font-size:12.5px;">نتیجه‌ای برای «${safeText(rawQuery)}» یافت نشد.</div>`;
+      }
+
+      dropdown.innerHTML = html;
+      dropdown.style.display = "block";
+    }
+
+    input.addEventListener("input", e => runLiveSearch(e.target.value));
+    input.addEventListener("focus", e => { if (e.target.value.trim()) runLiveSearch(e.target.value); });
+
+    document.addEventListener("click", e => {
+      if (!wrap.contains(e.target)) dropdown.style.display = "none";
+    });
+  }
+
+  window.openGlobalSearchResult = function (type, id, name) {
+    const dropdown = document.getElementById("globalSearchResultsDropdown");
+    const input = document.getElementById("globalHeaderSearchInput");
+    if (dropdown) dropdown.style.display = "none";
+    if (input) input.value = "";
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+
+    if (type === "page") {
+      if (typeof showPage === "function") showPage(id);
+    } else if (type === "product") {
+      if (typeof showPage === "function") showPage("products");
+      const prodSearch = document.getElementById("productTableSearch");
+      if (prodSearch) {
+        prodSearch.value = name;
+        if (typeof renderProducts === "function") renderProducts();
+      }
+    } else if (type === "customer") {
+      if (typeof showPage === "function") showPage("customers");
+      const custSearch = document.getElementById("smartCustomerSearch");
+      if (custSearch) {
+        custSearch.value = name;
+        if (typeof handleSmartCustomerSearch === "function") handleSmartCustomerSearch(name);
+      }
+    }
+  };
+
+  setupLiveSearchUI();
+  setInterval(setupLiveSearchUI, 800);
+})();

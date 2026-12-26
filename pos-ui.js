@@ -869,7 +869,7 @@ function replaceAllRemainingEmojisWithSVG() {
     btn.dataset.cleanedBtn = "yes";
   });
 
-   const footerP = document.querySelector("footer p");
+    const footerP = document.querySelector("footer p");
   if (footerP && !footerP.dataset.styled) {
     footerP.innerHTML = `
       <div style="display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; background:#121a2b; padding:10px 18px; border-radius:16px; border:1px solid #1e293b; color:#cbd5e1; font-size:12px;">
@@ -880,15 +880,12 @@ function replaceAllRemainingEmojisWithSVG() {
         <span>|</span>
         <a href="tel:+93787974040" dir="ltr" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📞 +93 787 974 040</a>
         <span>|</span>
-        <a href="https://wa.me" target="_blank" style="color:#10b981; text-decoration:none; font-weight:bold;">💬 واتساپ</a>
-        <span>|</span>
-        <a href="https://www.facebook.com/profile.php?id=100064033897284" target="_blank" style="color:#60a5fa; text-decoration:none; font-weight:bold;">📘 فیسبوک</a>
+        <a href="https://wa.me" target="_blank" style="color:#10b981; text-decoration:none; font-weight:bold;">💬 واتساپ پشتیبانی</a>
         <span>|</span>
         <a href="mailto:zobin.sirat09@gmail.com" style="color:#fbbf24; text-decoration:none;">✉️ zobin.sirat09@gmail.com</a>
       </div>`;
     footerP.dataset.styled = "yes";
   }
-
 
 
 }
@@ -1433,12 +1430,15 @@ function ensureFixedBottomSiratTicker() {
   bar.className = "sirat-bottom-ticker";
   bar.innerHTML = `
     <div class="sirat-bottom-track">
-      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاها،دفاتر،کیلینیک ها و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
-      bar.onclick = () => {
-    window.open("https://www.facebook.com/profile.php?id=100064033897284", "_blank");
-    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
-  };
-
+      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاهی و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
+    </div>
+  `;
+  bar.onclick = () => {
+    const modal = document.getElementById("devAboutModal");
+    if (modal) {
+      modal.style.display = "block";
+    } else {
+      window.open("https://google.com", "_blank");
     }
     if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
   };
@@ -2611,37 +2611,3 @@ function makeSiratTickerSeamless() {
 
 makeSiratTickerSeamless();
 setInterval(makeSiratTickerSeamless, 1000);
-// ==========================================
-// تثبیت قطعی داشبورد، فوتر، لینک فیسبوک و جلوگیری از تداخل اسکریپت‌ها (v175)
-// ==========================================
-(function emergencyStabilizerV175() {
-  const ticker = document.getElementById("devMarqueeBar");
-  if (ticker) {
-    ticker.onclick = function () {
-      window.open("https://facebook.com", "_blank");
-    };
-  }
-
-  const dash = document.getElementById("dashboard");
-  const cardsWrap = dash ? dash.querySelector(".cards") : null;
-  const divBtn = document.querySelector("#dashboardCardsDivider button");
-
-  if (dash && cardsWrap && divBtn && !divBtn.dataset.v175Fixed) {
-    divBtn.dataset.v175Fixed = "yes";
-    divBtn.onclick = function () {
-      const isOpen = cardsWrap.classList.toggle("expanded-cards");
-      dash.classList.toggle("all-cards-open", isOpen);
-      const splitGrid = document.getElementById("dashTopSplitGrid");
-      const alertBox = document.getElementById("dashLowStockMiniBox");
-      const divider = document.getElementById("dashboardCardsDivider");
-
-      if (isOpen) {
-        if (alertBox && divider) cardsWrap.parentNode.insertBefore(alertBox, divider);
-        divBtn.innerHTML = "⌃ بستن کارت‌های اضافی";
-      } else {
-        if (alertBox && splitGrid) splitGrid.appendChild(alertBox);
-        divBtn.innerHTML = "⌄ ادامه کارت‌ها (ادامه داشبورد)";
-      }
-    };
-  }
-})();

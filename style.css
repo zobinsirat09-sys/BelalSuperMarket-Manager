@@ -1658,3 +1658,81 @@ body.day-mode .sirat-seamless-loop span {
     transform: translateX(0%);
   }
 }
+/* ==========================================
+   قرارگیری باکس «هشدارها» و «محصولات پرفروش» در پهلوی هم با اندازه و عکس یکسان (v102)
+   ========================================== */
+.dash-alerts-bestsellers-pair {
+  grid-column: 3 / 5 !important;
+  grid-row: 1 !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+.dash-alerts-bestsellers-pair .dash-low-stock-mini-box,
+.dash-alerts-bestsellers-pair .dash-bestsellers-mini-box {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  background: #121a2b !important;
+  border: 1px solid #263552 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.smart-bestseller-gold-header {
+  background: linear-gradient(90deg, #d97706 0%, #b45309 100%) !important;
+  color: #ffffff !important;
+  padding: 9px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.smart-bestseller-gold-header span,
+.smart-bestseller-gold-header strong {
+  color: #ffffff !important;
+}
+
+.clickable-mini-product-row {
+  cursor: pointer !important;
+  transition: background 0.15s ease, transform 0.15s ease !important;
+  border-radius: 8px !important;
+  padding: 5px 4px !important;
+}
+
+.clickable-mini-product-row:hover {
+  background: rgba(56, 189, 248, 0.12) !important;
+  transform: translateX(-2px) !important;
+}
+
+/* حالت باز (وقتی دکمه ادامه کارت‌ها زده می‌شود) */
+#dashboard.all-cards-open .dash-alerts-bestsellers-pair {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  margin-bottom: 14px !important;
+}
+
+body.day-mode .dash-bestsellers-mini-box {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+@media (max-width: 960px) {
+  .dash-alerts-bestsellers-pair {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-alerts-bestsellers-pair {
+    grid-template-columns: 1fr !important;
+  }
+}

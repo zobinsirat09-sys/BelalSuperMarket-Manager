@@ -2611,3 +2611,37 @@ function makeSiratTickerSeamless() {
 
 makeSiratTickerSeamless();
 setInterval(makeSiratTickerSeamless, 1000);
+// ==========================================
+// تثبیت قطعی داشبورد، فوتر، لینک فیسبوک و جلوگیری از تداخل اسکریپت‌ها (v175)
+// ==========================================
+(function emergencyStabilizerV175() {
+  const ticker = document.getElementById("devMarqueeBar");
+  if (ticker) {
+    ticker.onclick = function () {
+      window.open("https://facebook.com", "_blank");
+    };
+  }
+
+  const dash = document.getElementById("dashboard");
+  const cardsWrap = dash ? dash.querySelector(".cards") : null;
+  const divBtn = document.querySelector("#dashboardCardsDivider button");
+
+  if (dash && cardsWrap && divBtn && !divBtn.dataset.v175Fixed) {
+    divBtn.dataset.v175Fixed = "yes";
+    divBtn.onclick = function () {
+      const isOpen = cardsWrap.classList.toggle("expanded-cards");
+      dash.classList.toggle("all-cards-open", isOpen);
+      const splitGrid = document.getElementById("dashTopSplitGrid");
+      const alertBox = document.getElementById("dashLowStockMiniBox");
+      const divider = document.getElementById("dashboardCardsDivider");
+
+      if (isOpen) {
+        if (alertBox && divider) cardsWrap.parentNode.insertBefore(alertBox, divider);
+        divBtn.innerHTML = "⌃ بستن کارت‌های اضافی";
+      } else {
+        if (alertBox && splitGrid) splitGrid.appendChild(alertBox);
+        divBtn.innerHTML = "⌄ ادامه کارت‌ها (ادامه داشبورد)";
+      }
+    };
+  }
+})();

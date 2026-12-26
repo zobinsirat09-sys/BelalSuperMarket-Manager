@@ -1433,15 +1433,12 @@ function ensureFixedBottomSiratTicker() {
   bar.className = "sirat-bottom-ticker";
   bar.innerHTML = `
     <div class="sirat-bottom-track">
-      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاهی و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
-    </div>
-  `;
-  bar.onclick = () => {
-    const modal = document.getElementById("devAboutModal");
-    if (modal) {
-      modal.style.display = "block";
-    } else {
-      window.open("https://www.facebook.com/profile.php?id=100064033897284", "_blank");
+      ✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاها،دفاتر،کیلینیک ها و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨
+      bar.onclick = () => {
+    window.open("https://www.facebook.com/profile.php?id=100064033897284", "_blank");
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  };
+
     }
     if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
   };

@@ -2728,3 +2728,167 @@ setInterval(makeSiratTickerSeamless, 1000);
     injectPOSCategoryFilterBar();
   }, 900);
 })();
+// ==========================================
+// قرارگیری باکس «محصولات پرفروش» در پهلوی «هشدارها» + باز کردن مستقیم صفحه جنس با کلیک (v190)
+// ==========================================
+(function initSideBySideAlertsAndBestSellers() {
+  // تابع باز کردن مستقیم صفحه همان جنس با کلیک روی ردیف هشدار یا پرفروش
+  window.openProductDetailsFromDashboard = function (prodId, prodName) {
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+    if (typeof showPage === "function") showPage("products");
+
+    const searchBox = document.getElementById("productTableSearch");
+    if (searchBox) {
+      searchBox.value = prodName;
+      if (typeof renderProducts === "function") renderProducts();
+    }
+
+    // انتخاب خودکار همان جنس در باکس تغییر سریع نرخ و موجودی
+    const priceSel = document.getElementById("priceEditProductSelect");
+    if (priceSel) {
+      priceSel.value = String(prodId);
+      if (typeof window.loadSelectedProductPrices === "function") {
+        window.loadSelectedProductPrices(prodId);
+      }
+    }
+  };
+
+  function buildSideBySidePair() {
+    const splitGrid = document.getElementById("dashTopSplitGrid");
+    const alertBox = document.getElementById("dashLowStockMiniBox");
+    if (!splitGrid || !alertBox) return;
+
+    let pairWrap = document.getElementById("dashAlertsBestSellersPair");
+    if (!pairWrap) {
+      pairWrap = document.createElement("div");
+      pairWrap.id = "dashAlertsBestSellersPair";
+      pairWrap.className = "dash-alerts-bestsellers-pair";
+
+      const bestBox = document.createElement("div");
+      bestBox.id = "dashBestSellersMiniBox";
+      bestBox.className = "dash-bestsellers-mini-box";
+
+      splitGrid.appendChild(pairWrap);
+      pairWrap.appendChild(alertBox);
+      pairWrap.appendChild(bestBox);
+    }
+
+    // به‌روزرسانی محتوای هر دو باکس با اندازه و عکس یکسان (44x44)
+    if (typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+    const dash = document.getElementById("dashboard");
+    const isExpanded = dash && dash.classList.contains("all-cards-open");
+
+    // ۱. پر کردن باکس هشدارها (با قابلیت کلیک روی هر جنس)
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const in30Days = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    const combinedAlerts = [];
+
+    appData.products.forEach(p => {
+      const qty = Number(p.quantity || 0);
+      const min = Number(p.minStock || 5);
+      const exp = String(p.expiryDate || "").trim();
+      if (qty <= min) {
+        combinedAlerts.push({ product: p, status: "موجودی کم", badgeClass: "alert-pill-low", detail: `${qty} ${p.unit || "عدد"}` });
+      } else if (exp && exp >= todayStr && exp <= in30Days) {
+        combinedAlerts.push({ product: p, status: "نزدیک به انقضا", badgeClass: "alert-pill-exp", detail: exp });
+      }
+    });
+
+    const visAlerts = isExpanded ? combinedAlerts : combinedAlerts.slice(0, 2);
+    alertBox.innerHTML = `
+      <div class="smart-alert-red-header">
+        <span>⚠️ <strong>هشدارها (${combinedAlerts.length})</strong></span>
+        <span onclick="if(typeof showPage==='function') showPage('warehouse')" style="font-size:11px; cursor:pointer;">گدام ↵</span>
+      </div>
+      <div class="smart-alert-body">
+        ${visAlerts.length ? visAlerts.map(al => {
+          const p = al.product;
+          const hasImg = p.image && String(p.image).startsWith("data:image");
+          return `
+            <div class="smart-alert-row clickable-mini-product-row" onclick="window.openProductDetailsFromDashboard(${p.id}, '${safeText(p.name)}')" title="برای باز کردن و ویرایش این جنس کلیک کنید">
+              <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                ${hasImg
+                  ? `<img src="${p.image}" style="width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #334155; flex-shrink:0;">`
+                  : `<div style="width:44px; height:44px; border-radius:10px; background:#1e293b; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">📦</div>`
+                }
+                <div style="min-width:0;">
+                  <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeText(p.name)}</div>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${safeText(al.detail)}</div>
+                </div>
+              </div>
+              <span class="${al.badgeClass}">${al.status}</span>
+            </div>
+          `;
+        }).join("") : "<div style='padding:12px 4px; font-size:12px; color:#34d399; text-align:center;'>✅ موردی نیست</div>"}
+      </div>
+    `;
+
+    // ۲. پر کردن باکس محصولات پرفروش (دقیقاً هم‌اندازه هشدارها و با قابلیت کلیک روی هر جنس)
+    const bestBox = document.getElementById("dashBestSellersMiniBox");
+    if (bestBox) {
+      const salesCountMap = {};
+      (appData.sales || []).forEach(s => {
+        (s.items || []).forEach(it => {
+          const key = Number(it.productId);
+          if (!salesCountMap[key]) salesCountMap[key] = { id: key, name: it.productName, qty: 0 };
+          salesCountMap[key].qty += Number(it.quantity || 0);
+        });
+      });
+
+      const sortedTop = Object.values(salesCountMap).sort((a, b) => b.qty - a.qty);
+      const visTop = isExpanded ? sortedTop.slice(0, 6) : sortedTop.slice(0, 2);
+
+      bestBox.innerHTML = `
+        <div class="smart-bestseller-gold-header">
+          <span>⭐ <strong>پرفروش‌ترین‌ها</strong></span>
+          <span onclick="if(typeof showPage==='function') showPage('sales')" style="font-size:11px; cursor:pointer;">فروش ↵</span>
+        </div>
+        <div class="smart-alert-body">
+          ${visTop.length ? visTop.map(tp => {
+            const p = appData.products.find(x => Number(x.id) === tp.id) || { id: tp.id, name: tp.name };
+            const hasImg = p.image && String(p.image).startsWith("data:image");
+            return `
+              <div class="smart-alert-row clickable-mini-product-row" onclick="window.openProductDetailsFromDashboard(${p.id}, '${safeText(p.name)}')" title="برای باز کردن و ویرایش این جنس کلیک کنید">
+                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                  ${hasImg
+                    ? `<img src="${p.image}" style="width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #334155; flex-shrink:0;">`
+                    : `<div style="width:44px; height:44px; border-radius:10px; background:#1e293b; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">🏆</div>`
+                  }
+                  <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeText(p.name)}</div>
+                    <div style="font-size:11px; color:#34d399; margin-top:2px;">فروش: ${tp.qty} ${p.unit || "عدد"}</div>
+                  </div>
+                </div>
+                <span style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.4); padding:2px 8px; border-radius:99px; font-size:11px; font-weight:800;">پرفروش</span>
+              </div>
+            `;
+          }).join("") : "<div style='padding:12px 4px; font-size:12px; color:#94a3b8; text-align:center;'>هنوز فروشی ثبت نشده</div>"}
+        </div>
+      `;
+    }
+  }
+
+  // اطمینان از انتقال کل جفت باکس هنگام باز و بسته کردن دکمه «ادامه کارت‌ها»
+  const divBtn = document.querySelector("#dashboardCardsDivider button");
+  if (divBtn) {
+    divBtn.addEventListener("click", () => {
+      setTimeout(() => {
+        const dash = document.getElementById("dashboard");
+        const cardsWrap = dash ? dash.querySelector(".cards") : null;
+        const splitGrid = document.getElementById("dashTopSplitGrid");
+        const pairWrap = document.getElementById("dashAlertsBestSellersPair");
+        const divider = document.getElementById("dashboardCardsDivider");
+        if (!dash || !pairWrap) return;
+
+        if (dash.classList.contains("all-cards-open")) {
+          if (divider) cardsWrap.parentNode.insertBefore(pairWrap, divider);
+        } else {
+          if (splitGrid) splitGrid.appendChild(pairWrap);
+        }
+      }, 30);
+    });
+  }
+
+  buildSideBySidePair();
+  setInterval(buildSideBySidePair, 900);
+})();

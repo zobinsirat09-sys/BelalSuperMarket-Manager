@@ -2155,3 +2155,54 @@ document.addEventListener("click", e => {
     }
   }
 });
+// ==========================================
+// مخفی‌سازی عناصر اضافی در صفحه ورود + چیدمان اختصاصی نوار بالا و فوتر موبایل (v122)
+// ==========================================
+(function manageLoginAndMobileLayout() {
+  function syncLoginStateAndMobileMeta() {
+    // ۱. تشخیص باز بودن صفحه ورود (Login)
+    const loginSec = document.getElementById("loginSection");
+    const isLoginVisible = loginSec && window.getComputedStyle(loginSec).display !== "none";
+    document.body.classList.toggle("login-active", !!isLoginVisible);
+
+    // ۲. برچسب‌گذاری چیپ‌های میلادی و آب‌وهوا در نوار بالا
+    document.querySelectorAll("#proTopControlBar .pro-3d-badge").forEach(badge => {
+      const txt = badge.textContent || "";
+      if (txt.includes("میلادی")) badge.classList.add("badge-miladi");
+      if (badge.querySelector("#liveWeatherText")) badge.classList.add("badge-weather");
+    });
+
+    // ۳. انتقال تاریخ میلادی و آب‌وهوا به انتهای فوتر (زیر ایمیل) برای نمایش در موبایل
+    const footerBox = document.querySelector("footer p > div") || document.querySelector("footer p");
+    const weatherEl = document.getElementById("liveWeatherText");
+    if (footerBox && !document.getElementById("mobileFooterMetaBox")) {
+      const miladiStr = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "short", day: "numeric" }).format(new Date());
+      const metaDiv = document.createElement("div");
+      metaDiv.id = "mobileFooterMetaBox";
+      metaDiv.className = "mobile-footer-meta";
+      metaDiv.innerHTML = `
+        <span>🗓️ میلادی: <strong>${miladiStr}</strong></span>
+        <span>|</span>
+        <span id="footerMobileWeather">🌤️ ${weatherEl ? weatherEl.textContent : "شبرغان"}</span>
+      `;
+      footerBox.appendChild(metaDiv);
+    } else if (weatherEl && document.getElementById("footerMobileWeather")) {
+      document.getElementById("footerMobileWeather").innerHTML = `🌤️ ${weatherEl.innerHTML}`;
+    }
+
+    // ۴. اضافه کردن دکمه ضربدر بستن در بالای منوی کشویی موبایل
+    const menu = document.querySelector(".menu");
+    if (menu && !document.getElementById("drawerCloseBtnMobile")) {
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.id = "drawerCloseBtnMobile";
+      closeBtn.style.cssText = "background:rgba(239,68,68,0.16); color:#f87171; border:1px solid rgba(239,68,68,0.35); justify-content:center; margin-bottom:8px;";
+      closeBtn.innerHTML = "✕ بستن منو";
+      closeBtn.onclick = () => menu.classList.remove("open-mobile");
+      menu.prepend(closeBtn);
+    }
+  }
+
+  syncLoginStateAndMobileMeta();
+  setInterval(syncLoginStateAndMobileMeta, 600);
+})();

@@ -2533,7 +2533,7 @@ document.addEventListener("click", e => {
       }
     });
 
-    const visibleList = isExpanded ? combinedAlerts : combinedAlerts.slice(0, 3);
+    const visibleList = isExpanded ? combinedAlerts : combinedAlerts.slice(0, 2);
 
     alertBox.innerHTML = `
       <div class="smart-alert-red-header">
@@ -2544,25 +2544,26 @@ document.addEventListener("click", e => {
         <span onclick="if(typeof showPage==='function') showPage('warehouse')" style="font-size:11.5px; cursor:pointer; opacity:0.95;">گدام ↵</span>
       </div>
       <div class="smart-alert-body">
-        ${visibleList.length ? visibleList.map(al => {
+               ${visibleList.length ? visibleList.map(al => {
           const p = al.product;
           const hasImg = p.image && String(p.image).startsWith("data:image");
           return `
-            <div class="smart-alert-row">
-              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <div class="smart-alert-row" style="padding:6px 0;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
                 ${hasImg
-                  ? `<img src="${p.image}" style="width:30px; height:30px; border-radius:7px; object-fit:cover; border:1px solid #334155; flex-shrink:0;">`
-                  : `<div style="width:30px; height:30px; border-radius:7px; background:#1e293b; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0;">📦</div>`
+                  ? `<img src="${p.image}" style="width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #334155; flex-shrink:0; background:#090e1a;">`
+                  : `<div style="width:44px; height:44px; border-radius:10px; background:#1e293b; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">📦</div>`
                 }
                 <div style="min-width:0;">
-                  <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeText(p.name)}</div>
-                  <div style="font-size:10.5px; color:#94a3b8;">${safeText(al.detail)}</div>
+                  <div style="font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeText(p.name)}</div>
+                  <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${safeText(al.detail)}</div>
                 </div>
               </div>
               <span class="${al.badgeClass}">${al.status}</span>
             </div>
           `;
         }).join("") : "<div style='padding:14px 6px; font-size:12.5px; color:#34d399; text-align:center;'>✅ هیچ کالای کم‌موجود یا نزدیک به انقضا وجود ندارد.</div>"}
+
       </div>
     `;
   }

@@ -2754,10 +2754,6 @@ setInterval(makeSiratTickerSeamless, 1000);
   };
 
   function buildSideBySidePair() {
-        const snapKey = `${appData.products.length}_${appData.sales?.length || 0}_${isExpanded}`;
-    if (pairWrap.dataset.lastSnap === snapKey) return;
-    pairWrap.dataset.lastSnap = snapKey;
-
     const splitGrid = document.getElementById("dashTopSplitGrid");
     const alertBox = document.getElementById("dashLowStockMiniBox");
     if (!splitGrid || !alertBox) return;
@@ -2895,4 +2891,26 @@ setInterval(makeSiratTickerSeamless, 1000);
 
   buildSideBySidePair();
   setInterval(buildSideBySidePair, 900);
+})();
+// ==========================================
+// توقف کامل لرزش و بازنویسی تکراری باکس هشدارها و پرفروش‌ها (v195)
+// ==========================================
+(function stopMiniBoxesFlicker() {
+  let lastSnapshot = "";
+  const alertBox = document.getElementById("dashLowStockMiniBox");
+  const bestBox = document.getElementById("dashBestSellersMiniBox");
+
+  // جلوگیری از بازنویسی مجدد وقتی داده‌ها تغییری نکرده‌اند
+  setInterval(() => {
+    if (typeof appData === "undefined" || !Array.isArray(appData.products)) return;
+    const isExpanded = document.getElementById("dashboard")?.classList.contains("all-cards-open") ? "1" : "0";
+    const currentSnap = `${appData.products.length}_${appData.sales?.length || 0}_${isExpanded}`;
+
+    if (currentSnap === lastSnapshot) {
+      if (alertBox) alertBox.style.minHeight = alertBox.offsetHeight + "px";
+      if (bestBox) bestBox.style.minHeight = bestBox.offsetHeight + "px";
+    } else {
+      lastSnapshot = currentSnap;
+    }
+  }, 500);
 })();

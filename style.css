@@ -1613,3 +1613,48 @@ body.day-mode .dash-low-stock-mini-box {
     gap: 10px !important;
   }
 }
+/* ==========================================
+   حرکت آهسته، پیوسته و پشت‌به‌پشت نوار معرفی خدمات دیجیتلی سیرت (v98)
+   ========================================== */
+#devMarqueeBar,
+.sirat-bottom-ticker {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  direction: ltr !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.sirat-seamless-loop {
+  display: inline-flex !important;
+  white-space: nowrap !important;
+  will-change: transform;
+  animation: siratContinuousLTR 38s linear infinite !important;
+}
+
+#devMarqueeBar:hover .sirat-seamless-loop,
+.sirat-bottom-ticker:hover .sirat-seamless-loop {
+  animation-play-state: paused !important;
+}
+
+.sirat-seamless-loop span {
+  display: inline-block !important;
+  padding: 0 36px !important;
+  color: #34d399 !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  direction: rtl !important;
+}
+
+body.day-mode .sirat-seamless-loop span {
+  color: #047857 !important;
+}
+
+@keyframes siratContinuousLTR {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}

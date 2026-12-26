@@ -2206,3 +2206,73 @@ document.addEventListener("click", e => {
   syncLoginStateAndMobileMeta();
   setInterval(syncLoginStateAndMobileMeta, 600);
 })();
+// ==========================================
+// فعال‌سازی قطعی حالت شب/روز + عنوان سه‌بعدی «منوی اصلی» در لپ‌تاپ + تک‌دکمه بستن در موبایل (v128)
+// ==========================================
+(function fixThemeAndMenuHeaders() {
+  const SUN_3D = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>`;
+  const MOON_3D = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+  function syncThemeButtonLabel() {
+    const btn = document.getElementById("dayNightToggleBtn");
+    if (!btn) return;
+    const isDay = document.body.classList.contains("day-mode");
+    btn.innerHTML = isDay ? `${MOON_3D}<span>حالت شب</span>` : `${SUN_3D}<span>حالت روز</span>`;
+  }
+
+  // تضمین کارکرد دکمه شب و روز در تمام صفحات (لپ‌تاپ و گوشی)
+  document.addEventListener("click", e => {
+    const tBtn = e.target.closest("#dayNightToggleBtn");
+    if (!tBtn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const isDay = document.body.classList.toggle("day-mode");
+    localStorage.setItem("belal_theme_mode", isDay ? "day" : "night");
+    syncThemeButtonLabel();
+    if (window.ShopAudioFX) window.ShopAudioFX.playBeep();
+  }, true);
+
+  function cleanDuplicateMenuCloseAndAddTitle() {
+    const menu = document.querySelector(".menu");
+    if (!menu) return;
+
+    // ۱. حذف دکمه اضافی و تکراری «بستن منو» داخل منو و نگه داشتن فقط یک دکمه
+    const allBtns = Array.from(menu.querySelectorAll("button"));
+    let keptOneClose = false;
+    allBtns.forEach(b => {
+      const txt = b.textContent.trim();
+      if (txt.includes("بستن منو") || b.id === "drawerCloseBtnMobile") {
+        if (!keptOneClose) {
+          b.id = "drawerCloseBtnMobile";
+          b.innerHTML = "✕ بستن منو";
+          b.onclick = () => menu.classList.remove("open-mobile");
+          keptOneClose = true;
+        } else {
+          b.remove();
+        }
+      }
+    });
+
+    // ۲. افزودن عنوان سه‌بعدی «منوی اصلی» با آیکون 3D در بالای منو (برای لپ‌تاپ)
+    if (!document.getElementById("desktopMainMenuHeader")) {
+      const titleBox = document.createElement("div");
+      titleBox.id = "desktopMainMenuHeader";
+      titleBox.className = "desktop-main-menu-title";
+      titleBox.innerHTML = `
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.3">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>منوی اصلی</span>
+      `;
+      menu.prepend(titleBox);
+    }
+
+    syncThemeButtonLabel();
+  }
+
+  cleanDuplicateMenuCloseAndAddTitle();
+  setInterval(cleanDuplicateMenuCloseAndAddTitle, 800);
+})();

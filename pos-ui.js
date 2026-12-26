@@ -2440,9 +2440,36 @@ document.addEventListener("click", e => {
   setInterval(setupLiveSearchUI, 800);
 })();
 // ==========================================
-// ویجت هشدارها مطابق تصویر SmartMart + باز و بسته شدن منظم کارت‌ها و هشدارها در ردیف خود (v148)
+// ویجت هشدارها با عکس بزرگ + باز و بسته شدن سالم کارت‌ها + ریست خودکار هنگام تغییر پنل (v155)
 // ==========================================
-(function setupSmartMartAlertWidget() {
+(function setupSmartMartAlertWidgetFixed() {
+  function resetDashboardToCompactState() {
+    const dash = document.getElementById("dashboard");
+    const cardsWrap = dash ? dash.querySelector(".cards") : null;
+    const splitGrid = document.getElementById("dashTopSplitGrid");
+    const alertBox = document.getElementById("dashLowStockMiniBox");
+    const divBtn = document.querySelector("#dashboardCardsDivider button");
+
+    if (dash) dash.classList.remove("all-cards-open");
+    if (cardsWrap) cardsWrap.classList.remove("expanded-cards");
+
+    if (splitGrid && alertBox && alertBox.parentNode !== splitGrid) {
+      splitGrid.appendChild(alertBox);
+    }
+    if (divBtn) {
+      divBtn.innerHTML = "⌄ ادامه کارت‌ها (ادامه داشبورد)";
+    }
+    renderAlertItemsContent();
+  }
+
+  // ریست خودکار داشبورد به حالت جمع‌وجور اولیه هنگام جابه‌جایی بین پنل‌های منو
+  document.addEventListener("click", e => {
+    const menuBtn = e.target.closest(".menu button");
+    if (menuBtn) {
+      setTimeout(resetDashboardToCompactState, 50);
+    }
+  });
+
   function syncDashboardCardsAndAlerts() {
     const dash = document.getElementById("dashboard");
     const cardsWrap = dash ? dash.querySelector(".cards") : null;
@@ -2458,6 +2485,7 @@ document.addEventListener("click", e => {
       splitGrid.className = "dash-top-split-grid";
       cardsWrap.parentNode.insertBefore(splitGrid, cardsWrap);
 
+      // کارت ۱ و ۲ همیشه در جای خود باقی می‌مانند تا هنگام بستن هرگز مخفی نشوند
       allCards[0].classList.add("card-slot-1");
       allCards[1].classList.add("card-slot-2");
       splitGrid.appendChild(allCards[0]);
@@ -2474,33 +2502,25 @@ document.addEventListener("click", e => {
       }
     }
 
-    // اتصال دکمه «ادامه کارت‌ها» به باز و بسته کردن ردیف کامل کارت‌ها و هشدارها
     const divBtn = document.querySelector("#dashboardCardsDivider button");
-    if (divBtn && !divBtn.dataset.smartBound) {
-      divBtn.dataset.smartBound = "yes";
+    if (divBtn && !divBtn.dataset.smartBoundV2) {
+      divBtn.dataset.smartBoundV2 = "yes";
       divBtn.onclick = function () {
         const isOpen = cardsWrap.classList.toggle("expanded-cards");
         dash.classList.toggle("all-cards-open", isOpen);
 
-        const c1 = splitGrid.querySelector(".card-slot-1");
-        const c2 = splitGrid.querySelector(".card-slot-2");
         const alertBox = document.getElementById("dashLowStockMiniBox");
         const divider = document.getElementById("dashboardCardsDivider");
 
         if (isOpen) {
-          // انتقال کارت ۱ و ۲ به ابتدای ردیف اصلی تا همه کارت‌ها کنار هم ردیف شوند
-          if (c2) cardsWrap.prepend(c2);
-          if (c1) cardsWrap.prepend(c1);
-          // انتقال باکس هشدارها به ردیف کامل زیر کارت‌ها
           if (alertBox && divider) {
             cardsWrap.parentNode.insertBefore(alertBox, divider);
           }
           divBtn.innerHTML = "⌃ بستن کارت‌های اضافی";
         } else {
-          // بازگرداندن کارت ۱، ۲ و هشدارها به ردیف اول جمع‌وجور
-          if (c1) splitGrid.appendChild(c1);
-          if (c2) splitGrid.appendChild(c2);
-          if (alertBox) splitGrid.appendChild(alertBox);
+          if (alertBox && splitGrid) {
+            splitGrid.appendChild(alertBox);
+          }
           divBtn.innerHTML = "⌄ ادامه کارت‌ها (ادامه داشبورد)";
         }
         renderAlertItemsContent();
@@ -2544,7 +2564,7 @@ document.addEventListener("click", e => {
         <span onclick="if(typeof showPage==='function') showPage('warehouse')" style="font-size:11.5px; cursor:pointer; opacity:0.95;">گدام ↵</span>
       </div>
       <div class="smart-alert-body">
-               ${visibleList.length ? visibleList.map(al => {
+        ${visibleList.length ? visibleList.map(al => {
           const p = al.product;
           const hasImg = p.image && String(p.image).startsWith("data:image");
           return `
@@ -2563,7 +2583,6 @@ document.addEventListener("click", e => {
             </div>
           `;
         }).join("") : "<div style='padding:14px 6px; font-size:12.5px; color:#34d399; text-align:center;'>✅ هیچ کالای کم‌موجود یا نزدیک به انقضا وجود ندارد.</div>"}
-
       </div>
     `;
   }

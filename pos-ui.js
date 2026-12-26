@@ -2439,3 +2439,76 @@ document.addEventListener("click", e => {
   setupLiveSearchUI();
   setInterval(setupLiveSearchUI, 800);
 })();
+// ==========================================
+// ردیف اول داشبورد: ۲ کارت اول + باکس هشدار موجودی با عکس کوچک در جای کارت ۳ و ۴ (v142)
+// ==========================================
+(function setupInlineDashboardAlertCards() {
+  function arrangeTopRow() {
+    const dash = document.getElementById("dashboard");
+    const cardsWrap = dash ? dash.querySelector(".cards") : null;
+    if (!dash || !cardsWrap) return;
+
+    let splitGrid = document.getElementById("dashTopSplitGrid");
+    if (!splitGrid) {
+      const allCards = Array.from(cardsWrap.querySelectorAll(".card"));
+      if (allCards.length < 3) return;
+
+      splitGrid = document.createElement("div");
+      splitGrid.id = "dashTopSplitGrid";
+      splitGrid.className = "dash-top-split-grid";
+      cardsWrap.parentNode.insertBefore(splitGrid, cardsWrap);
+
+      // فقط ۲ کارت اول در ستون ۱ و ۲ قرار می‌گیرند
+      allCards[0].classList.add("card-slot-1");
+      allCards[1].classList.add("card-slot-2");
+      splitGrid.appendChild(allCards[0]);
+      splitGrid.appendChild(allCards[1]);
+
+      // باکس هشدار موجودی کم دقیقاً در جای کارت ۳ و ۴ در همان ردیف اول
+      const lowBox = document.createElement("div");
+      lowBox.id = "dashLowStockMiniBox";
+      lowBox.className = "dash-low-stock-mini-box";
+      splitGrid.appendChild(lowBox);
+
+      // قرار دادن دکمه «ادامه کارت‌ها» دقیقاً زیر این ردیف اول
+      const oldDivider = document.getElementById("dashboardCardsDivider");
+      if (oldDivider) {
+        cardsWrap.parentNode.insertBefore(oldDivider, cardsWrap);
+      }
+    }
+
+    // به‌روزرسانی لیست اجناس کم‌موجود با عکس کوچک (مطابق تصویر SmartMart)
+    const lowBox = document.getElementById("dashLowStockMiniBox");
+    if (lowBox && typeof appData !== "undefined" && Array.isArray(appData.products)) {
+      const lowItems = appData.products.filter(p => Number(p.quantity || 0) <= Number(p.minStock || 5));
+      lowBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid rgba(245,158,11,0.2); padding-bottom:5px;">
+          <strong style="color:#fbbf24; font-size:13px; display:flex; align-items:center; gap:5px;">
+            <span>⚠️</span><span>هشدار موجودی کم (${lowItems.length})</span>
+          </strong>
+          <span onclick="if(typeof showPage==='function') showPage('warehouse')" style="font-size:11px; color:#38bdf8; cursor:pointer; font-weight:bold;">گدام ↵</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:6px; max-height:110px; overflow-y:auto;">
+          ${lowItems.length ? lowItems.slice(0, 4).map(item => {
+            const hasImg = item.image && String(item.image).startsWith("data:image");
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(15,23,42,0.6); padding:4px 7px; border-radius:8px; border:1px solid rgba(245,158,11,0.25);">
+                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                  ${hasImg
+                    ? `<img src="${item.image}" style="width:26px; height:26px; border-radius:6px; object-fit:cover; flex-shrink:0; border:1px solid #334155;">`
+                    : `<div style="width:26px; height:26px; border-radius:6px; background:#1e293b; display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0;">📦</div>`
+                  }
+                  <span style="font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeText(item.name)}</span>
+                </div>
+                <span style="font-size:10.5px; background:rgba(239,68,68,0.2); color:#f87171; padding:2px 6px; border-radius:6px; font-weight:bold; white-space:nowrap;">${item.quantity} ${item.unit || "عدد"}</span>
+              </div>
+            `;
+          }).join("") : "<span style='font-size:12px; color:#34d399; padding:8px 0;'>✅ موجودی تمام اجناس کافی است.</span>"}
+        </div>
+      `;
+    }
+  }
+
+  arrangeTopRow();
+  setInterval(arrangeTopRow, 900);
+})();

@@ -2590,3 +2590,24 @@ document.addEventListener("click", e => {
   syncDashboardCardsAndAlerts();
   setInterval(syncDashboardCardsAndAlerts, 900);
 })();
+// ==========================================
+// تبدیل نوار متحرک پایین صفحه به حرکت پیوسته، آهسته و بدون وقفه از چپ به راست (v160)
+// ==========================================
+function makeSiratTickerSeamless() {
+  const bar = document.getElementById("devMarqueeBar");
+  if (!bar || bar.dataset.seamlessDone) return;
+
+  const text = "✨ طراحی و پشتیبانی سیستم‌های هوشمند فروشگاهی و حسابداری توسط خدمات دیجیتلی سیرت (Sirat Digital Services) — برای آشنایی با خدمات ما کلیک کنید ✨";
+  bar.innerHTML = `
+    <div class="sirat-seamless-loop">
+      <span>${text}</span>
+      <span>${text}</span>
+      <span>${text}</span>
+      <span>${text}</span>
+    </div>
+  `;
+  bar.dataset.seamlessDone = "yes";
+}
+
+makeSiratTickerSeamless();
+setInterval(makeSiratTickerSeamless, 1000);

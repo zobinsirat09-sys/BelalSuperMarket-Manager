@@ -2754,6 +2754,10 @@ setInterval(makeSiratTickerSeamless, 1000);
   };
 
   function buildSideBySidePair() {
+        const snapKey = `${appData.products.length}_${appData.sales?.length || 0}_${isExpanded}`;
+    if (pairWrap.dataset.lastSnap === snapKey) return;
+    pairWrap.dataset.lastSnap = snapKey;
+
     const splitGrid = document.getElementById("dashTopSplitGrid");
     const alertBox = document.getElementById("dashLowStockMiniBox");
     if (!splitGrid || !alertBox) return;
